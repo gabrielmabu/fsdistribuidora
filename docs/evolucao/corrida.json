@@ -440,9 +440,45 @@
    "apoio": "produto",
    "item": "Troca de água avariada no cliente (pedido do dono)",
    "rodada": 10
+  },
+  {
+   "hora": "2026-12-16T22:19:52.009Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade — rodando loop verificar antes de mexer",
+   "rodada": 10
+  },
+  {
+   "hora": "2026-12-16T22:20:02.654Z",
+   "tipo": "passo",
+   "texto": "Passo 2: lendo domínio, telas e testes pra desenhar a troca de avariada no pedido",
+   "rodada": 10
+  },
+  {
+   "hora": "2026-12-16T22:22:17.814Z",
+   "tipo": "passo",
+   "texto": "Passo 2: tela — troca de avariada no pedido do motorista e a origem das avariadas no confronto",
+   "rodada": 10
+  },
+  {
+   "hora": "2026-12-16T22:23:29.833Z",
+   "tipo": "passo",
+   "texto": "Apoio produto: conferindo o estudo de capacidades e a fila da Prioridade alta",
+   "rodada": 10
+  },
+  {
+   "hora": "2026-12-16T22:23:53.400Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar e portão",
+   "rodada": 10
+  },
+  {
+   "hora": "2026-12-16T22:24:40.542Z",
+   "tipo": "passo",
+   "texto": "Passo 3: diário, backlog, site e commit",
+   "rodada": 10
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T22:19:29.710Z"
+ "atualizado": "2026-12-16T22:24:40.542Z"
 }

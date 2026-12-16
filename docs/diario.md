@@ -3,6 +3,53 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-16 19:24 — Troca de água avariada no cliente (Dev + Produto)
+
+- **Pedido do dono** (`produto.decidido_pelo_dono.avariadas`): "Água baixa e verde pode ser identificada no ato da
+  entrega do cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e
+  ambas devem passar pela conferência no final da rota".
+- **Entrou:**
+  - no **Novo pedido** do motorista, atrás de um toque, "Troca de água avariada (baixa ou verde)": Crystal baixa,
+    Crystal verde, Iaiá baixa, Iaiá verde. **A troca não é venda**: não cobra e não mexe no comodato (saiu um
+    garrafão cheio da marca, voltou um da mesma marca). A boa sai da carga ("No caminhão" desconta) e a avariada
+    volta no caminhão. Pedido só de troca é aceito (sem cobrança); a linha do pedido diz "Trocou avariada: …";
+  - na **conferência da volta**, o resumo mostra "Avariadas trocadas nos clientes (voltam no caminhão)" antes de
+    contar; o **confronto** mantém o total cheio = saída − vendidas e separa as avariadas pelas duas origens:
+    "Avariadas trocadas nos clientes (lançadas nos pedidos)" e "Avariadas achadas na carga (contadas − trocadas)".
+    A API dá também `esperado_boas` = saída − vendidas − trocadas. Se voltaram menos avariadas que as trocadas
+    (uma boa no lugar), o total bate mas o confronto **não bate** ("Faltando N" na linha das achadas). As linhas de
+    avariada só aparecem na marca que teve troca ou avariada;
+  - **banco antigo** (arquivo `vai-e-volta.db` de antes) ganha as 4 colunas `troca_*` em `pedidos` ao abrir
+    (`ALTER TABLE … ADD COLUMN`, só as que faltam);
+  - **demonstração**: a Rota 6 voltou com 2 verdes Crystal trocadas nos clientes e 1 baixa achada na carga, e bate.
+- **Decisão (com critério):** a origem "achada na carga" não é um campo novo pro conferente — ele conta as avariadas
+  como já contava (baixa/verde) e o app tira as trocadas lançadas nos pedidos; um campo a mais na volta de ~700
+  garrafões seria uma contagem a mais pra errar.
+- **Caso congelado mudou de propósito:** `pedido-com-vazios` ganhou só os 4 campos `troca_*` = 0 no pedido (diff no commit).
+- **Teste:** API "troca de avariada no cliente não cobra nem mexe no comodato", "a conferência espera as avariadas
+  trocadas no cliente", "um banco antigo (arquivo sem as colunas da troca) ganha as colunas ao abrir" (este falha
+  sem o `ALTER TABLE` — conferido ao contrário); e2e "motorista lança troca de água verde no pedido", "conferente vê
+  as avariadas trocadas nos clientes antes de contar", "confronto separa as avariadas trocadas nos clientes das
+  achadas na carga" e as duas de rolagem lateral a 327px.
+- **Produto (apoio):** nada a mudar no estudo (cobertura 64%, essenciais 3 de 7); a troca reforça
+  `conferencia-carga`, que já é "tem". A Prioridade alta segue com 5 itens abertos: nada subiu.
+- **Guia web:** `forms` (fieldset com legend como primeiro filho), `content-first-noise-reduction` (a troca, que é
+  exceção, atrás de um `details`).
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/#/motorista/1 — toque em "Troca de água avariada
+  (baixa ou verde)" no Novo pedido; o confronto com as duas origens em #/conferente/6. Pasta: `docs/evolucao/2026-12-16-1924-dev`.
+- **Portão:** PASSA — nada piorou em relação a 2026-12-16-1918-dev (testes do servidor 27 → 30, conferências no
+  navegador 66 → 71; acessibilidade, toque, contraste, texto cortado e rolagem lateral 0).
+- **Prova** (`node loop/cli.js verificar`, commit desta entrada):
+
+```
+  ok — nenhum erro de JavaScript na página
+  tudo certo
+VERDE — node loop/cli.js repetir
+  IGUAL — pedido-com-vazios
+  nada mexeu
+tudo verde
+```
+
 ## 2026-12-16 19:18 — Padrões comuns de tela e Quem cobrar compacto (Dev + Arquiteto, chamado pelo vigia)
 
 - **Por que o arquiteto:** o vigia acusou "o juiz não melhora há 3 medidas (35 → 50 → 43)". Por tela foi 5,0 → 4,5 →

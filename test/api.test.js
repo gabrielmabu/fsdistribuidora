@@ -487,3 +487,82 @@ test("a lista de rotas da saúde (loop.config.json) é a mesma que a API atende"
   const daApi = Dominio.rotasDaApi.map((r) => r.split(" ")[1].replace(/^\^/, "").replace(/\$$/, "").replace(/\\\//g, "/").replace(/\(\\d\+\)/g, ":id"));
   assert.deepEqual([...daApi].sort(), [...lista].sort());
 });
+
+// ── troca de água avariada no cliente (pedido do dono: "Água baixa e verde pode ser identificada no ato da entrega do
+// cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e ambas devem
+// passar pela conferência no final da rota")
+test("troca de avariada no cliente não cobra nem mexe no comodato", async () => {
+  const a = await subir();
+  const dia0 = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo.resumo;
+  // Dona Lourdes devolveu 1 Crystal verde e 1 Crystal baixa e levou 2 boas da carga: só a troca, sem venda
+  const r = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_verde_crystal: 1, troca_baixa_crystal: 1, pagamento: { tipo: "total", forma: "dinheiro" } });
+  assert.equal(r.status, 201);
+  assert.equal(r.corpo.pedido.total_centavos, 0);
+  assert.equal(r.corpo.pedido.troca_verde_crystal, 1);
+  assert.equal(r.corpo.pedido.troca_baixa_crystal, 1);
+  assert.deepEqual(r.corpo.cliente.comodato, { crystal: 2, iaia: 0 }); // o mesmo de antes
+  assert.equal(r.corpo.cliente.devendo_centavos, 0);
+  // troca junto com uma venda: cobra só a venda; o comodato só anda pela venda e pelos vazios
+  const v = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, crystal: 1, troca_verde_crystal: 1, pagamento: { tipo: "fiado" } });
+  assert.equal(v.corpo.pedido.total_centavos, 1400);
+  assert.deepEqual(v.corpo.cliente.comodato, { crystal: 3, iaia: 0 });
+  const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo.resumo;
+  assert.equal(dia.total_centavos, dia0.total_centavos + 1400);
+  assert.equal(dia.dinheiro_centavos, dia0.dinheiro_centavos);
+  // as 3 boas que saíram nas trocas não estão mais no caminhão, nem a vendida
+  assert.equal(dia.na_carga_crystal, dia0.na_carga_crystal - 3 - 1);
+  assert.equal(dia.trocadas_crystal, 3);
+  const ruim = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_verde_iaia: -1, pagamento: { tipo: "total" } });
+  assert.match(ruim.corpo.erro, /Troca Iaiá verde precisa ser um número inteiro/);
+  a.fechar();
+});
+
+test("a conferência espera as avariadas trocadas no cliente", async () => {
+  const a = await subir();
+  // Rota 1: saiu 400 Crystal, vendeu 178; agora 2 Crystal avariadas trocadas nos clientes
+  await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_verde_crystal: 1, troca_baixa_crystal: 1, pagamento: { tipo: "total" } });
+  // no caminhão: 219 boas, 1 verde e 2 baixas (uma baixa achada na própria carga)
+  const r = await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 219, verde_crystal: 1, baixa_crystal: 2, vazios_crystal: 172, cheias_iaia: 176, vazios_iaia: 120 });
+  const [c] = r.corpo.confronto.linhas;
+  assert.equal(c.esperado_cheias, 222); // total cheio = saída − vendidas
+  assert.equal(c.esperado_boas, 220); // boas = saída − vendidas − trocadas
+  assert.equal(c.trocadas, 2);
+  assert.equal(c.trocadas_verde, 1);
+  assert.equal(c.avariadas, 3);
+  assert.equal(c.achadas_na_carga, 1); // contadas − trocadas
+  assert.equal(c.diferenca_avariadas, 0);
+  assert.equal(r.corpo.confronto.bate, true);
+  a.fechar();
+  // a avariada trocada que não voltou no caminhão aparece, mesmo com o total de cheias batendo (veio uma boa no lugar)
+  const b = await subir();
+  await b.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_verde_crystal: 2, pagamento: { tipo: "total" } });
+  const s = await b.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 221, verde_crystal: 1, vazios_crystal: 172, cheias_iaia: 176, vazios_iaia: 120 });
+  const [c2] = s.corpo.confronto.linhas;
+  assert.equal(c2.diferenca_cheias, 0);
+  assert.equal(c2.diferenca_avariadas, -1);
+  assert.equal(s.corpo.confronto.bate, false);
+  // a demonstração: a Rota 6 voltou com 2 verdes trocadas nos clientes e 1 baixa achada na carga, e bate
+  const d6 = (await b.chamar("GET", `/api/rotas/6/dia?data=${DATA}`)).corpo.confronto;
+  assert.equal(d6.bate, true);
+  assert.equal(d6.linhas[0].trocadas, 2);
+  assert.equal(d6.linhas[0].achadas_na_carga, 1);
+  b.fechar();
+});
+
+test("um banco antigo (arquivo sem as colunas da troca) ganha as colunas ao abrir", async () => {
+  const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+  const { DatabaseSync } = require("node:sqlite");
+  const Dominio = require("../public/shared/dominio.js");
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "fs-banco-")), arquivo = path.join(pasta, "antigo.db");
+  const antigo = new DatabaseSync(arquivo);
+  const semTroca = Dominio.ESQUEMA.replace(/\s*troca_baixa_crystal[^\n]*\n\s*troca_verde_crystal[^\n]*\n/, "\n");
+  assert.ok(!semTroca.includes("troca_"));
+  antigo.exec(semTroca);
+  antigo.close();
+  const a = await subir({ banco: arquivo, demo: true, data: DATA });
+  const r = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_baixa_iaia: 1, pagamento: { tipo: "total" } });
+  assert.equal(r.status, 201);
+  assert.equal(r.corpo.pedido.troca_baixa_iaia, 1);
+  a.fechar();
+  fs.rmSync(pasta, { recursive: true, force: true });
+});

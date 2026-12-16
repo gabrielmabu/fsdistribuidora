@@ -33,6 +33,8 @@
     id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL REFERENCES viagens(id), cliente_id INTEGER NOT NULL REFERENCES clientes(id),
     crystal INTEGER NOT NULL DEFAULT 0, iaia INTEGER NOT NULL DEFAULT 0,
     vazios_crystal INTEGER NOT NULL DEFAULT 0, vazios_iaia INTEGER NOT NULL DEFAULT 0,
+    troca_baixa_crystal INTEGER NOT NULL DEFAULT 0, troca_baixa_iaia INTEGER NOT NULL DEFAULT 0,
+    troca_verde_crystal INTEGER NOT NULL DEFAULT 0, troca_verde_iaia INTEGER NOT NULL DEFAULT 0,
     total_centavos INTEGER NOT NULL, recebido_centavos INTEGER NOT NULL DEFAULT 0,
     forma TEXT NOT NULL, situacao TEXT NOT NULL, criado_em TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS vales (
@@ -48,7 +50,15 @@
   `;
 
   // ── dados ──────────────────────────────────────────────────────────────────────────
-  function preparar(db) { db.exec(ESQUEMA); }
+  // a troca de água avariada no cliente (baixa ou verde, por marca) entrou depois: o banco que já existia num arquivo
+  // ganha as colunas novas aqui (o CREATE TABLE IF NOT EXISTS não mexe em tabela que já existe)
+  const TROCAS = ["troca_baixa_crystal", "troca_baixa_iaia", "troca_verde_crystal", "troca_verde_iaia"];
+  function preparar(db) {
+    db.exec(ESQUEMA);
+    const tem = db.all("PRAGMA table_info(pedidos)").map((c) => c.name);
+    TROCAS.filter((col) => !tem.includes(col))
+      .forEach((col) => db.exec(`ALTER TABLE pedidos ADD COLUMN ${col} INTEGER NOT NULL DEFAULT 0`));
+  }
 
   function hojeLocal(agora) {
     const d = agora ? new Date(agora) : new Date();
@@ -104,11 +114,15 @@
       const crystal = [4, 6, 8, 10, 12][(i + k) % 5], iaia = [2, 4, 6, 8][(i * 3 + k) % 4];
       const jeito = (i + k) % 10;
       const pagamento = jeito <= 6 ? { tipo: "total", forma: "dinheiro" } : jeito <= 8 ? { tipo: "total", forma: "pix" } : { tipo: "fiado" };
-      lancarPedido(db, rotaId, { data, cliente_id: id, crystal, iaia, vazios_crystal: crystal, vazios_iaia: iaia, pagamento });
+      // na Rota 6, dois clientes devolveram água verde e levaram uma boa da carga (a troca no pedido, sem cobrar)
+      const troca = k === 0 && (i === 3 || i === 11) ? { troca_verde_crystal: 1 } : {};
+      lancarPedido(db, rotaId, Object.assign({ data, cliente_id: id, crystal, iaia, vazios_crystal: crystal, vazios_iaia: iaia, pagamento }, troca));
     }
     const s = somaVendas(db, viagemDoDia(db, rotaId, data, false).id);
-    conferirVolta(db, rotaId, { data, cheias_crystal: carga.crystal - s.crystal, cheias_iaia: carga.iaia - s.iaia,
-      vazios_crystal: s.vazios_crystal, vazios_iaia: s.vazios_iaia });
+    // a volta bate: as verdes trocadas voltam no caminhão e, na 6, o conferente ainda achou uma baixa na carga
+    const achada = k === 0 ? 1 : 0;
+    conferirVolta(db, rotaId, { data, cheias_crystal: carga.crystal - s.crystal - trocadas(s, "crystal") - achada, cheias_iaia: carga.iaia - s.iaia,
+      verde_crystal: s.troca_verde_crystal, baixa_crystal: achada, vazios_crystal: s.vazios_crystal, vazios_iaia: s.vazios_iaia });
   }
 
   // mais 41 clientes na Rota 1, cada um com o pedido de hoje — sem sorteio: tudo sai do número do cliente (i),
@@ -198,7 +212,12 @@
       crystal: inteiro(c.crystal, "Crystal cheias", MAX_PEDIDO), iaia: inteiro(c.iaia, "Iaiá cheias", MAX_PEDIDO),
       vazios_crystal: inteiro(c.vazios_crystal, "Vazios Crystal", MAX_PEDIDO), vazios_iaia: inteiro(c.vazios_iaia, "Vazios Iaiá", MAX_PEDIDO),
     };
-    if (q.crystal + q.iaia + q.vazios_crystal + q.vazios_iaia === 0) throw new Recusa("O pedido está vazio: informe as águas entregues ou os vazios recolhidos.");
+    // a troca: água baixa ou verde que o cliente devolveu e levou uma boa da carga na hora. Não é venda (não cobra)
+    // e não mexe no comodato (saiu um garrafão cheio da marca, voltou um da mesma marca); a avariada volta no caminhão
+    TROCAS.forEach((k) => { const [, tipo, marca] = k.split("_");
+      q[k] = inteiro(c[k], `Troca ${marca === "iaia" ? "Iaiá" : "Crystal"} ${tipo}`, MAX_PEDIDO); });
+    if (TROCAS.concat(["crystal", "iaia", "vazios_crystal", "vazios_iaia"]).every((k) => q[k] === 0))
+      throw new Recusa("O pedido está vazio: informe as águas entregues, os vazios recolhidos ou a troca de avariada.");
     const v = viagemDoDia(db, Number(rotaId), data, true);
     caixaAberto(db, v, "pedido");
     if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: não dá mais pra lançar pedido nela hoje.", 409);
@@ -221,9 +240,9 @@
       } else throw new Recusa("Diga como o cliente pagou: tudo, uma parte ou fiado.");
     }
     const criado = new Date().toISOString();
-    db.run(`INSERT INTO pedidos (viagem_id, cliente_id, crystal, iaia, vazios_crystal, vazios_iaia, total_centavos, recebido_centavos, forma, situacao, criado_em)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [v.id, cliente.id, q.crystal, q.iaia, q.vazios_crystal, q.vazios_iaia, total, recebido, forma, situacao, criado]);
+    db.run(`INSERT INTO pedidos (viagem_id, cliente_id, crystal, iaia, vazios_crystal, vazios_iaia, ${TROCAS.join(", ")},
+              total_centavos, recebido_centavos, forma, situacao, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [v.id, cliente.id, q.crystal, q.iaia, q.vazios_crystal, q.vazios_iaia, ...TROCAS.map((k) => q[k]), total, recebido, forma, situacao, criado]);
     const id = db.get("SELECT MAX(id) AS id FROM pedidos").id;
     return { pedido: pedidoPorId(db, id), cliente: contaDoCliente(db, cliente.id) };
   }
@@ -263,6 +282,7 @@
   function somaVendas(db, viagemId) {
     return db.get(`SELECT COALESCE(SUM(crystal),0) AS crystal, COALESCE(SUM(iaia),0) AS iaia,
       COALESCE(SUM(vazios_crystal),0) AS vazios_crystal, COALESCE(SUM(vazios_iaia),0) AS vazios_iaia,
+      ${TROCAS.map((k) => `COALESCE(SUM(${k}),0) AS ${k}`).join(", ")},
       COALESCE(SUM(total_centavos),0) AS total_centavos,
       COALESCE(SUM(CASE WHEN forma = 'dinheiro' THEN recebido_centavos ELSE 0 END),0) AS dinheiro_centavos,
       COALESCE(SUM(CASE WHEN forma = 'pix' THEN recebido_centavos ELSE 0 END),0) AS pix_centavos,
@@ -270,24 +290,35 @@
       COUNT(*) AS pedidos FROM pedidos WHERE viagem_id = ?`, [viagemId]);
   }
 
-  // o confronto do conferente: o que devia voltar (carga − vendido; vazios lançados) contra o que está no caminhão
+  // o confronto do conferente: o que devia voltar (carga − vendido; vazios lançados) contra o que está no caminhão.
+  // Avariada (baixa ou verde) tem duas origens: a trocada no cliente (lançada no pedido: a boa saiu da carga e a
+  // avariada voltou no lugar) e a achada na própria carga (o conferente conta; é o que passa das trocadas).
+  // Cheia no total continua saída − vendida; boas esperadas = saída − vendidas − trocadas (− as achadas na carga).
+  const trocadas = (s, k) => s["troca_baixa_" + k] + s["troca_verde_" + k];
   function confronto(v, s) {
     if (v.conferida_em == null) return null;
     const linhas = MARCAS.map((m) => {
       const k = m.id;
       const esperado_cheias = v["saida_" + k] - s[k];
-      const contado_cheias = v["volta_cheias_" + k] + v["volta_baixa_" + k] + v["volta_verde_" + k];
+      const avariadas = v["volta_baixa_" + k] + v["volta_verde_" + k];
+      const contado_cheias = v["volta_cheias_" + k] + avariadas;
+      const t = trocadas(s, k);
       return {
         marca: k, nome: m.nome,
         saiu: v["saida_" + k], vendido: s[k],
         esperado_cheias, contado_cheias, boas: v["volta_cheias_" + k],
         baixa: v["volta_baixa_" + k], verde: v["volta_verde_" + k],
         diferenca_cheias: contado_cheias - esperado_cheias,
+        trocadas: t, trocadas_baixa: s["troca_baixa_" + k], trocadas_verde: s["troca_verde_" + k],
+        esperado_boas: esperado_cheias - t, avariadas,
+        achadas_na_carga: Math.max(0, avariadas - t),
+        // as trocadas nos clientes têm de voltar no caminhão: menos avariadas que trocas é avariada sumida
+        diferenca_avariadas: Math.min(0, avariadas - t),
         esperado_vazios: s["vazios_" + k], contado_vazios: v["volta_vazios_" + k],
         diferenca_vazios: v["volta_vazios_" + k] - s["vazios_" + k],
       };
     });
-    return { linhas, bate: linhas.every((l) => l.diferenca_cheias === 0 && l.diferenca_vazios === 0) };
+    return { linhas, bate: linhas.every((l) => l.diferenca_cheias === 0 && l.diferenca_vazios === 0 && l.diferenca_avariadas === 0) };
   }
 
   function conferirVolta(db, rotaId, c) {
@@ -322,7 +353,9 @@
     const vales = db.all("SELECT * FROM vales WHERE viagem_id = ? ORDER BY id DESC", [v.id]);
     const valesCentavos = vales.reduce((t, x) => t + x.valor_centavos, 0);
     const resumo = Object.assign({}, s, {
-      na_carga_crystal: v.saida_crystal - s.crystal, na_carga_iaia: v.saida_iaia - s.iaia,
+      // no caminhão: as boas que sobraram (a boa que saiu numa troca não está mais na carga)
+      na_carga_crystal: v.saida_crystal - s.crystal - trocadas(s, "crystal"), na_carga_iaia: v.saida_iaia - s.iaia - trocadas(s, "iaia"),
+      trocadas_crystal: trocadas(s, "crystal"), trocadas_iaia: trocadas(s, "iaia"),
       vales_centavos: valesCentavos, dinheiro_a_entregar_centavos: s.dinheiro_centavos - valesCentavos,
     });
     return { rota, data, viagem: v, pedidos, vales, clientes, resumo, confronto: confronto(v, s), fechamento: fechamentoDa(db, v.id) };

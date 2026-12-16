@@ -1,0 +1,384 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 0847cb2..4eca2c5 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -6,7 +6,7 @@ cadastro ou decisão do dono — a linha diz o quê).
+ 
+ ## Prioridade alta
+ 
+-- [ ] Troca de água avariada no cliente: no pedido, o motorista lança quantas águas baixas ou verdes o cliente devolveu (por marca e tipo) e trocou na hora por uma boa da carga, sem cobrar; na conferência da volta, o confronto separa as avariadas que vieram de troca (lançadas nos pedidos) das achadas na própria carga, e as cheias boas esperadas descontam as trocas (boas esperadas = saída − vendidas − trocas; avariadas esperadas = trocas; total cheio = saída − vendidas). Serve: pedido do dono ("Água baixa e verde pode ser identificada no ato da entrega do cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e ambas devem passar pela conferência no final da rota"), tarefas 1 e 2. Pronto quando: teste da API "troca de avariada no cliente entra no confronto da volta" e conferência no e2e "motorista lança troca de água verde no pedido".
++- [~] Troca de água avariada no cliente: no pedido, o motorista lança quantas águas baixas ou verdes o cliente devolveu (por marca e tipo) e trocou na hora por uma boa da carga, sem cobrar; na conferência da volta, o confronto separa as avariadas que vieram de troca (lançadas nos pedidos) das achadas na própria carga, e as cheias boas esperadas descontam as trocas (boas esperadas = saída − vendidas − trocas; avariadas esperadas = trocas; total cheio = saída − vendidas). Serve: pedido do dono ("Água baixa e verde pode ser identificada no ato da entrega do cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e ambas devem passar pela conferência no final da rota"), tarefas 1 e 2. Pronto quando: teste da API "troca de avariada no cliente entra no confronto da volta" e conferência no e2e "motorista lança troca de água verde no pedido".
+ - [ ] (arquitetura) Padrões comuns, passo 2: a lista em linhas (`.lista.com-valor`, fio entre as linhas, nome que quebra entre palavras) também nas Rotas do conferente e no extrato da conta do cliente, com UMA ação por item na linha ("Conferir", "Abrir") e a faixa de resumo (`.faixa`) no topo das Rotas do conferente (quantas na rua, sem carga, conferidas). Passo 2 da proposta `docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md`. Pronto quando: o juiz cego deixa de acusar "uma ação principal por item" e "estado no topo" nas Rotas do conferente e o e2e confere "rotas do conferente mostram o resumo no topo e uma ação em cada rota".
+ - [x] (2026-12-16, commit "Padrões comuns de tela e Quem cobrar compacto") (design) Quem cobrar compacto: o resumo numa faixa só (A receber grande e os contadores numa linha), os filtros de tipo em pílulas numa fileira (radio de 44px), a rota num select; cada pendência numa linha dividida por fio (ícone da situação, nome, rota e há quantos dias, valor à direita) com a ação ("Receber" ou "Confirmar pix") num botão pequeno de 44px que abre o formulário só quando tocado. Passo 1 da proposta `docs/decisoes/2026-12-16-1905-design-quem-cobrar-compacto.md`. Pronto quando: o juiz cego cai de 7 pra no máximo 3 itens que não atendem em "Quem cobrar" e o e2e confere "quem cobrar mostra 5 pendências na primeira tela" a 327px. Entregue junto com o passo 1 da proposta do arquiteto `docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md`; o e2e confere "quem cobrar mostra a primeira pendência sem rolar e 5 pendências numa tela" (a 327×740 cabem 3 na primeira tela com o botão de 48px em cada linha; 5 cabem numa tela de rolagem).
+ - [x] (2026-12-16, commit "Vales e fechamento de caixa em public/shared/caixa.js") (arquitetura) Vales e fechamento de caixa saem do `public/shared/dominio.js` para `public/shared/caixa.js`, pelo `Dominio.estender` (passo 2 da proposta `docs/decisoes/2026-12-16-1840-dominio-em-modulos.md`). Pronto quando: `npm test` e `npm run e2e` verdes sem mudar nenhum teste, e `dominio.js` abaixo de 400 linhas.
+diff --git a/public/app.css b/public/app.css
+index 803e056..e849444 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -224,3 +224,8 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ .receber[open] summary { margin: .25rem 0 .5rem auto; }
+ .faixa p .ic { margin-right: .3em; }
+ .botao.pequeno { border-color: var(--primaria); }
++/* a troca de água avariada no pedido: atrás de um toque, pra não alongar o pedido comum */
++.troca { margin: 0 0 1rem; }
++.troca summary { display: flex; align-items: center; min-height: 48px; padding: 0 1rem; border-radius: 12px;
++  border: 1px solid var(--borda); color: var(--primaria); font-weight: 600; cursor: pointer; }
++.troca[open] summary { margin-bottom: .5rem; }
+diff --git a/public/js/app.js b/public/js/app.js
+index 6ba7b2e..4d7f0d0 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -22,6 +22,10 @@
+   // (o título já vem escapado por quem chama)
+   const cabecalho = (titulo, apoio) => `<header class="cab-tela"><div><h1>${titulo}</h1>${apoio ? `<p class="apoio">${apoio}</p>` : ""}</div>${ramo("mini")}</header>`;
+   const seloEtapa = (e, extra) => `<span class="selo selo-${e}">${ic(ETAPA_IC[e])}${ETAPA[e]}${extra || ""}</span>`;
++  // a troca de água avariada no cliente: baixa ou verde, por marca (os mesmos nomes da API)
++  const TROCAS = [["troca_baixa_crystal", "Crystal baixa"], ["troca_verde_crystal", "Crystal verde"],
++    ["troca_baixa_iaia", "Iaiá baixa"], ["troca_verde_iaia", "Iaiá verde"]];
++  const textoTroca = (p) => TROCAS.filter(([k]) => p[k]).map(([k, nome]) => `${p[k]} ${nome}`).join(" + ");
+   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
+   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
+   const TIPOS_VALE = [{ id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
+@@ -151,6 +155,7 @@
+       ${bola(SIT_IC[p.situacao] || "relogio")}<strong class="nome">${esc(p.cliente)}</strong>
+       <span class="valor">${reais(p.total_centavos)}</span>
+       <span>Entregou ${ent} · vazios: ${vaz}</span>
++      ${textoTroca(p) ? `<span>Trocou avariada: ${textoTroca(p)}</span>` : ""}
+       <span><span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
+     </a></li>`;
+   }
+@@ -260,6 +265,13 @@
+       <fieldset><legend>Garrafões vazios que subiram no caminhão</legend>
+         ${MARCAS.map((m) => contador("vazios_" + m.id, "Vazios " + m.nome.replace(" 20L", ""), 0, MAX.pedido, "garrafao")).join("")}
+       </fieldset>
++      <details class="troca" id="troca">
++        <summary>${ic("alerta")}Troca de água avariada (baixa ou verde)</summary>
++        <fieldset><legend>Avariadas que o cliente devolveu e trocou por uma boa da carga</legend>
++          <p class="apoio">Não cobra e não muda os garrafões do cliente. A boa sai da carga e a avariada volta no caminhão pra conferência.</p>
++          ${TROCAS.map(([k, nome]) => contador(k, nome, 0, MAX.pedido, "alerta")).join("")}
++        </fieldset>
++      </details>
+       <p class="total">Total do pedido: <strong id="total">${reais(0)}</strong></p>
+       <fieldset><legend>Pagamento</legend>
+         <div class="opcoes">
+@@ -300,6 +312,7 @@
+       const corpo = {
+         cliente_id: form.elements.cliente_id.value, crystal: num(form, "crystal"), iaia: num(form, "iaia"),
+         vazios_crystal: num(form, "vazios_crystal"), vazios_iaia: num(form, "vazios_iaia"),
++        ...Object.fromEntries(TROCAS.map(([k]) => [k, num(form, k)])),
+         pagamento: { tipo, forma: form.elements.forma.value },
+       };
+       if (tipo === "parcial") corpo.pagamento.valor = centavos(form.elements.valor.value);
+@@ -307,8 +320,8 @@
+       const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
+       try {
+         const r = await api("POST", `api/rotas/${d.rota.id}/pedidos`, corpo);
+-        const c = r.cliente;
+-        await diaMotorista(d.rota.id, `<p class="cartao sucesso">Pedido lançado para <strong>${esc(c.nome)}</strong>. Garrafões com ele agora: <strong>${c.comodato.crystal} Crystal</strong> e <strong>${c.comodato.iaia} Iaiá</strong>. <a href="#/cliente/${c.id}">Ver conta do cliente</a></p>`);
++        const c = r.cliente, troca = textoTroca(r.pedido);
++        await diaMotorista(d.rota.id, `<p class="cartao sucesso">Pedido lançado para <strong>${esc(c.nome)}</strong>. Garrafões com ele agora: <strong>${c.comodato.crystal} Crystal</strong> e <strong>${c.comodato.iaia} Iaiá</strong>.${troca ? ` Troca de avariada: <strong>${troca}</strong>, sem cobrar; a avariada volta no caminhão.` : ""} <a href="#/cliente/${c.id}">Ver conta do cliente</a></p>`);
+         $("#aviso").focus();
+       } catch (ex) { erro.textContent = ex.message; erro.hidden = false; botao.disabled = false; }
+     });
+@@ -430,6 +443,7 @@
+     <section class="resumo" aria-label="Carga e vendas">
+       <div><span>${ic("caminhao")}Saiu de manhã (${esc(v.placa)})</span><strong>${v.saida_crystal} Crystal · ${v.saida_iaia} Iaiá</strong></div>
+       <div><span>${ic("dinheiro")}Vendido nos pedidos</span><strong>${r.crystal} Crystal · ${r.iaia} Iaiá</strong></div>
++      ${r.trocadas_crystal + r.trocadas_iaia ? `<div class="largo"><span>${ic("alerta")}Avariadas trocadas nos clientes (voltam no caminhão)</span><strong>${r.trocadas_crystal} Crystal · ${r.trocadas_iaia} Iaiá</strong></div>` : ""}
+     </section>
+     <form id="form-volta" class="cartao" novalidate aria-labelledby="t-volta">
+       <h2 id="t-volta">${ic("prancheta")}Conferência da volta</h2>
+@@ -460,6 +474,8 @@
+             <tr><th scope="row">Vendida nos pedidos</th><td>${l.vendido}</td></tr>
+             <tr><th scope="row">Devia voltar cheia</th><td>${l.esperado_cheias}</td></tr>
+             <tr><th scope="row">Voltou cheia (${l.boas} boas, ${l.baixa} baixa, ${l.verde} verde)</th><td>${l.contado_cheias} ${dif(l.diferenca_cheias)}</td></tr>
++            ${l.trocadas + l.avariadas ? `<tr><th scope="row">Avariadas trocadas nos clientes (lançadas nos pedidos)</th><td>${l.trocadas}</td></tr>
++            <tr><th scope="row">Avariadas achadas na carga (contadas − trocadas)</th><td>${l.diferenca_avariadas ? `${l.achadas_na_carga} ${dif(l.diferenca_avariadas)}` : l.achadas_na_carga}</td></tr>` : ""}
+             <tr><th scope="row">Vazios lançados nos pedidos</th><td>${l.esperado_vazios}</td></tr>
+             <tr><th scope="row">Vazios no caminhão</th><td>${l.contado_vazios} ${dif(l.diferenca_vazios)}</td></tr>
+           </tbody>
+diff --git a/public/shared/dominio.js b/public/shared/dominio.js
+index 64735fa..12b52d2 100644
+--- a/public/shared/dominio.js
++++ b/public/shared/dominio.js
+@@ -33,6 +33,8 @@
+     id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL REFERENCES viagens(id), cliente_id INTEGER NOT NULL REFERENCES clientes(id),
+     crystal INTEGER NOT NULL DEFAULT 0, iaia INTEGER NOT NULL DEFAULT 0,
+     vazios_crystal INTEGER NOT NULL DEFAULT 0, vazios_iaia INTEGER NOT NULL DEFAULT 0,
++    troca_baixa_crystal INTEGER NOT NULL DEFAULT 0, troca_baixa_iaia INTEGER NOT NULL DEFAULT 0,
++    troca_verde_crystal INTEGER NOT NULL DEFAULT 0, troca_verde_iaia INTEGER NOT NULL DEFAULT 0,
+     total_centavos INTEGER NOT NULL, recebido_centavos INTEGER NOT NULL DEFAULT 0,
+     forma TEXT NOT NULL, situacao TEXT NOT NULL, criado_em TEXT NOT NULL);
+   CREATE TABLE IF NOT EXISTS vales (
+@@ -48,7 +50,15 @@
+   `;
+ 
+   // ── dados ──────────────────────────────────────────────────────────────────────────
+-  function preparar(db) { db.exec(ESQUEMA); }
++  // a troca de água avariada no cliente (baixa ou verde, por marca) entrou depois: o banco que já existia num arquivo
++  // ganha as colunas novas aqui (o CREATE TABLE IF NOT EXISTS não mexe em tabela que já existe)
++  const TROCAS = ["troca_baixa_crystal", "troca_baixa_iaia", "troca_verde_crystal", "troca_verde_iaia"];
++  function preparar(db) {
++    db.exec(ESQUEMA);
++    const tem = db.all("PRAGMA table_info(pedidos)").map((c) => c.name);
++    TROCAS.filter((col) => !tem.includes(col))
++      .forEach((col) => db.exec(`ALTER TABLE pedidos ADD COLUMN ${col} INTEGER NOT NULL DEFAULT 0`));
++  }
+ 
+   function hojeLocal(agora) {
+     const d = agora ? new Date(agora) : new Date();
+@@ -104,11 +114,15 @@
+       const crystal = [4, 6, 8, 10, 12][(i + k) % 5], iaia = [2, 4, 6, 8][(i * 3 + k) % 4];
+       const jeito = (i + k) % 10;
+       const pagamento = jeito <= 6 ? { tipo: "total", forma: "dinheiro" } : jeito <= 8 ? { tipo: "total", forma: "pix" } : { tipo: "fiado" };
+-      lancarPedido(db, rotaId, { data, cliente_id: id, crystal, iaia, vazios_crystal: crystal, vazios_iaia: iaia, pagamento });
++      // na Rota 6, dois clientes devolveram água verde e levaram uma boa da carga (a troca no pedido, sem cobrar)
++      const troca = k === 0 && (i === 3 || i === 11) ? { troca_verde_crystal: 1 } : {};
++      lancarPedido(db, rotaId, Object.assign({ data, cliente_id: id, crystal, iaia, vazios_crystal: crystal, vazios_iaia: iaia, pagamento }, troca));
+     }
+     const s = somaVendas(db, viagemDoDia(db, rotaId, data, false).id);
+-    conferirVolta(db, rotaId, { data, cheias_crystal: carga.crystal - s.crystal, cheias_iaia: carga.iaia - s.iaia,
+-      vazios_crystal: s.vazios_crystal, vazios_iaia: s.vazios_iaia });
++    // a volta bate: as verdes trocadas voltam no caminhão e, na 6, o conferente ainda achou uma baixa na carga
++    const achada = k === 0 ? 1 : 0;
++    conferirVolta(db, rotaId, { data, cheias_crystal: carga.crystal - s.crystal - trocadas(s, "crystal") - achada, cheias_iaia: carga.iaia - s.iaia,
++      verde_crystal: s.troca_verde_crystal, baixa_crystal: achada, vazios_crystal: s.vazios_crystal, vazios_iaia: s.vazios_iaia });
+   }
+ 
+   // mais 41 clientes na Rota 1, cada um com o pedido de hoje — sem sorteio: tudo sai do número do cliente (i),
+@@ -198,7 +212,12 @@
+       crystal: inteiro(c.crystal, "Crystal cheias", MAX_PEDIDO), iaia: inteiro(c.iaia, "Iaiá cheias", MAX_PEDIDO),
+       vazios_crystal: inteiro(c.vazios_crystal, "Vazios Crystal", MAX_PEDIDO), vazios_iaia: inteiro(c.vazios_iaia, "Vazios Iaiá", MAX_PEDIDO),
+     };
+-    if (q.crystal + q.iaia + q.vazios_crystal + q.vazios_iaia === 0) throw new Recusa("O pedido está vazio: informe as águas entregues ou os vazios recolhidos.");
++    // a troca: água baixa ou verde que o cliente devolveu e levou uma boa da carga na hora. Não é venda (não cobra)
++    // e não mexe no comodato (saiu um garrafão cheio da marca, voltou um da mesma marca); a avariada volta no caminhão
++    TROCAS.forEach((k) => { const [, tipo, marca] = k.split("_");
++      q[k] = inteiro(c[k], `Troca ${marca === "iaia" ? "Iaiá" : "Crystal"} ${tipo}`, MAX_PEDIDO); });
++    if (TROCAS.concat(["crystal", "iaia", "vazios_crystal", "vazios_iaia"]).every((k) => q[k] === 0))
++      throw new Recusa("O pedido está vazio: informe as águas entregues, os vazios recolhidos ou a troca de avariada.");
+     const v = viagemDoDia(db, Number(rotaId), data, true);
+     caixaAberto(db, v, "pedido");
+     if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: não dá mais pra lançar pedido nela hoje.", 409);
+@@ -221,9 +240,9 @@
+       } else throw new Recusa("Diga como o cliente pagou: tudo, uma parte ou fiado.");
+     }
+     const criado = new Date().toISOString();
+-    db.run(`INSERT INTO pedidos (viagem_id, cliente_id, crystal, iaia, vazios_crystal, vazios_iaia, total_centavos, recebido_centavos, forma, situacao, criado_em)
+-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+-      [v.id, cliente.id, q.crystal, q.iaia, q.vazios_crystal, q.vazios_iaia, total, recebido, forma, situacao, criado]);
++    db.run(`INSERT INTO pedidos (viagem_id, cliente_id, crystal, iaia, vazios_crystal, vazios_iaia, ${TROCAS.join(", ")},
++              total_centavos, recebido_centavos, forma, situacao, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
++      [v.id, cliente.id, q.crystal, q.iaia, q.vazios_crystal, q.vazios_iaia, ...TROCAS.map((k) => q[k]), total, recebido, forma, situacao, criado]);
+     const id = db.get("SELECT MAX(id) AS id FROM pedidos").id;
+     return { pedido: pedidoPorId(db, id), cliente: contaDoCliente(db, cliente.id) };
+   }
+@@ -263,6 +282,7 @@
+   function somaVendas(db, viagemId) {
+     return db.get(`SELECT COALESCE(SUM(crystal),0) AS crystal, COALESCE(SUM(iaia),0) AS iaia,
+       COALESCE(SUM(vazios_crystal),0) AS vazios_crystal, COALESCE(SUM(vazios_iaia),0) AS vazios_iaia,
++      ${TROCAS.map((k) => `COALESCE(SUM(${k}),0) AS ${k}`).join(", ")},
+       COALESCE(SUM(total_centavos),0) AS total_centavos,
+       COALESCE(SUM(CASE WHEN forma = 'dinheiro' THEN recebido_centavos ELSE 0 END),0) AS dinheiro_centavos,
+       COALESCE(SUM(CASE WHEN forma = 'pix' THEN recebido_centavos ELSE 0 END),0) AS pix_centavos,
+@@ -270,24 +290,35 @@
+       COUNT(*) AS pedidos FROM pedidos WHERE viagem_id = ?`, [viagemId]);
+   }
+ 
+-  // o confronto do conferente: o que devia voltar (carga − vendido; vazios lançados) contra o que está no caminhão
++  // o confronto do conferente: o que devia voltar (carga − vendido; vazios lançados) contra o que está no caminhão.
++  // Avariada (baixa ou verde) tem duas origens: a trocada no cliente (lançada no pedido: a boa saiu da carga e a
++  // avariada voltou no lugar) e a achada na própria carga (o conferente conta; é o que passa das trocadas).
++  // Cheia no total continua saída − vendida; boas esperadas = saída − vendidas − trocadas (− as achadas na carga).
++  const trocadas = (s, k) => s["troca_baixa_" + k] + s["troca_verde_" + k];
+   function confronto(v, s) {
+     if (v.conferida_em == null) return null;
+     const linhas = MARCAS.map((m) => {
+       const k = m.id;
+       const esperado_cheias = v["saida_" + k] - s[k];
+-      const contado_cheias = v["volta_cheias_" + k] + v["volta_baixa_" + k] + v["volta_verde_" + k];
++      const avariadas = v["volta_baixa_" + k] + v["volta_verde_" + k];
++      const contado_cheias = v["volta_cheias_" + k] + avariadas;
++      const t = trocadas(s, k);
+       return {
+         marca: k, nome: m.nome,
+         saiu: v["saida_" + k], vendido: s[k],
+         esperado_cheias, contado_cheias, boas: v["volta_cheias_" + k],
+         baixa: v["volta_baixa_" + k], verde: v["volta_verde_" + k],
+         diferenca_cheias: contado_cheias - esperado_cheias,
++        trocadas: t, trocadas_baixa: s["troca_baixa_" + k], trocadas_verde: s["troca_verde_" + k],
++        esperado_boas: esperado_cheias - t, avariadas,
++        achadas_na_carga: Math.max(0, avariadas - t),
++        // as trocadas nos clientes têm de voltar no caminhão: menos avariadas que trocas é avariada sumida
++        diferenca_avariadas: Math.min(0, avariadas - t),
+         esperado_vazios: s["vazios_" + k], contado_vazios: v["volta_vazios_" + k],
+         diferenca_vazios: v["volta_vazios_" + k] - s["vazios_" + k],
+       };
+     });
+-    return { linhas, bate: linhas.every((l) => l.diferenca_cheias === 0 && l.diferenca_vazios === 0) };
++    return { linhas, bate: linhas.every((l) => l.diferenca_cheias === 0 && l.diferenca_vazios === 0 && l.diferenca_avariadas === 0) };
+   }
+ 
+   function conferirVolta(db, rotaId, c) {
+@@ -322,7 +353,9 @@
+     const vales = db.all("SELECT * FROM vales WHERE viagem_id = ? ORDER BY id DESC", [v.id]);
+     const valesCentavos = vales.reduce((t, x) => t + x.valor_centavos, 0);
+     const resumo = Object.assign({}, s, {
+-      na_carga_crystal: v.saida_crystal - s.crystal, na_carga_iaia: v.saida_iaia - s.iaia,
++      // no caminhão: as boas que sobraram (a boa que saiu numa troca não está mais na carga)
++      na_carga_crystal: v.saida_crystal - s.crystal - trocadas(s, "crystal"), na_carga_iaia: v.saida_iaia - s.iaia - trocadas(s, "iaia"),
++      trocadas_crystal: trocadas(s, "crystal"), trocadas_iaia: trocadas(s, "iaia"),
+       vales_centavos: valesCentavos, dinheiro_a_entregar_centavos: s.dinheiro_centavos - valesCentavos,
+     });
+     return { rota, data, viagem: v, pedidos, vales, clientes, resumo, confronto: confronto(v, s), fechamento: fechamentoDa(db, v.id) };
+diff --git a/test/api.test.js b/test/api.test.js
+index 3e1bf4b..4b6b22d 100644
+--- a/test/api.test.js
++++ b/test/api.test.js
+@@ -487,3 +487,82 @@ test("a lista de rotas da saúde (loop.config.json) é a mesma que a API atende"
+   const daApi = Dominio.rotasDaApi.map((r) => r.split(" ")[1].replace(/^\^/, "").replace(/\$$/, "").replace(/\\\//g, "/").replace(/\(\\d\+\)/g, ":id"));
+   assert.deepEqual([...daApi].sort(), [...lista].sort());
+ });
++
++// ── troca de água avariada no cliente (pedido do dono: "Água baixa e verde pode ser identificada no ato da entrega do
++// cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e ambas devem
++// passar pela conferência no final da rota")
++test("troca de avariada no cliente não cobra nem mexe no comodato", async () => {
++  const a = await subir();
++  const dia0 = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo.resumo;
++  // Dona Lourdes devolveu 1 Crystal verde e 1 Crystal baixa e levou 2 boas da carga: só a troca, sem venda
++  const r = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_verde_crystal: 1, troca_baixa_crystal: 1, pagamento: { tipo: "total", forma: "dinheiro" } });
++  assert.equal(r.status, 201);
++  assert.equal(r.corpo.pedido.total_centavos, 0);
++  assert.equal(r.corpo.pedido.troca_verde_crystal, 1);
++  assert.equal(r.corpo.pedido.troca_baixa_crystal, 1);
++  assert.deepEqual(r.corpo.cliente.comodato, { crystal: 2, iaia: 0 }); // o mesmo de antes
++  assert.equal(r.corpo.cliente.devendo_centavos, 0);
++  // troca junto com uma venda: cobra só a venda; o comodato só anda pela venda e pelos vazios
++  const v = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, crystal: 1, troca_verde_crystal: 1, pagamento: { tipo: "fiado" } });
++  assert.equal(v.corpo.pedido.total_centavos, 1400);
++  assert.deepEqual(v.corpo.cliente.comodato, { crystal: 3, iaia: 0 });
++  const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo.resumo;
++  assert.equal(dia.total_centavos, dia0.total_centavos + 1400);
++  assert.equal(dia.dinheiro_centavos, dia0.dinheiro_centavos);
++  // as 3 boas que saíram nas trocas não estão mais no caminhão, nem a vendida
++  assert.equal(dia.na_carga_crystal, dia0.na_carga_crystal - 3 - 1);
++  assert.equal(dia.trocadas_crystal, 3);
++  const ruim = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_verde_iaia: -1, pagamento: { tipo: "total" } });
++  assert.match(ruim.corpo.erro, /Troca Iaiá verde precisa ser um número inteiro/);
++  a.fechar();
++});
++
++test("a conferência espera as avariadas trocadas no cliente", async () => {
++  const a = await subir();
++  // Rota 1: saiu 400 Crystal, vendeu 178; agora 2 Crystal avariadas trocadas nos clientes
++  await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_verde_crystal: 1, troca_baixa_crystal: 1, pagamento: { tipo: "total" } });
++  // no caminhão: 219 boas, 1 verde e 2 baixas (uma baixa achada na própria carga)
++  const r = await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 219, verde_crystal: 1, baixa_crystal: 2, vazios_crystal: 172, cheias_iaia: 176, vazios_iaia: 120 });
++  const [c] = r.corpo.confronto.linhas;
++  assert.equal(c.esperado_cheias, 222); // total cheio = saída − vendidas
++  assert.equal(c.esperado_boas, 220); // boas = saída − vendidas − trocadas
++  assert.equal(c.trocadas, 2);
++  assert.equal(c.trocadas_verde, 1);
++  assert.equal(c.avariadas, 3);
++  assert.equal(c.achadas_na_carga, 1); // contadas − trocadas
++  assert.equal(c.diferenca_avariadas, 0);
++  assert.equal(r.corpo.confronto.bate, true);
++  a.fechar();
++  // a avariada trocada que não voltou no caminhão aparece, mesmo com o total de cheias batendo (veio uma boa no lugar)
++  const b = await subir();
++  await b.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_verde_crystal: 2, pagamento: { tipo: "total" } });
++  const s = await b.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 221, verde_crystal: 1, vazios_crystal: 172, cheias_iaia: 176, vazios_iaia: 120 });
++  const [c2] = s.corpo.confronto.linhas;
++  assert.equal(c2.diferenca_cheias, 0);
++  assert.equal(c2.diferenca_avariadas, -1);
++  assert.equal(s.corpo.confronto.bate, false);
++  // a demonstração: a Rota 6 voltou com 2 verdes trocadas nos clientes e 1 baixa achada na carga, e bate
++  const d6 = (await b.chamar("GET", `/api/rotas/6/dia?data=${DATA}`)).corpo.confronto;
++  assert.equal(d6.bate, true);
++  assert.equal(d6.linhas[0].trocadas, 2);
++  assert.equal(d6.linhas[0].achadas_na_carga, 1);
++  b.fechar();
++});
++
++test("um banco antigo (arquivo sem as colunas da troca) ganha as colunas ao abrir", async () => {
++  const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
++  const { DatabaseSync } = require("node:sqlite");
++  const Dominio = require("../public/shared/dominio.js");
++  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "fs-banco-")), arquivo = path.join(pasta, "antigo.db");
++  const antigo = new DatabaseSync(arquivo);
++  const semTroca = Dominio.ESQUEMA.replace(/\s*troca_baixa_crystal[^\n]*\n\s*troca_verde_crystal[^\n]*\n/, "\n");
++  assert.ok(!semTroca.includes("troca_"));
++  antigo.exec(semTroca);
++  antigo.close();
++  const a = await subir({ banco: arquivo, demo: true, data: DATA });
++  const r = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 4, troca_baixa_iaia: 1, pagamento: { tipo: "total" } });
++  assert.equal(r.status, 201);
++  assert.equal(r.corpo.pedido.troca_baixa_iaia, 1);
++  a.fechar();
++  fs.rmSync(pasta, { recursive: true, force: true });
++});
+diff --git a/test/congelados/pedido-com-vazios.json b/test/congelados/pedido-com-vazios.json
+index 43e3fb8..fe2047c 100644
+--- a/test/congelados/pedido-com-vazios.json
++++ b/test/congelados/pedido-com-vazios.json
+@@ -61,6 +61,10 @@
+             "iaia": 1,
+             "vazios_crystal": 1,
+             "vazios_iaia": 0,
++            "troca_baixa_crystal": 0,
++            "troca_baixa_iaia": 0,
++            "troca_verde_crystal": 0,
++            "troca_verde_iaia": 0,
+             "total_centavos": 4000,
+             "recebido_centavos": 2000,
+             "forma": "dinheiro",
+diff --git a/test/e2e.js b/test/e2e.js
+index 71d0216..311f223 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -235,6 +235,36 @@ async function cobranca(pagina, base) {
+ 
+ const ouvir = (app) => new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
+ 
++// a troca de água avariada no cliente (pedido do dono): o motorista lança no pedido, sem cobrar e sem mexer nos
++// garrafões do cliente; na volta, o confronto separa as trocadas nos clientes das achadas na carga
++async function trocaDeAvariada(pagina, base) {
++  await pagina.goto(base + "/#/motorista/2");
++  await pagina.waitForSelector("#form-pedido");
++  await pagina.selectOption("#cliente", { label: "Bar do Tião" });
++  await pagina.click("#troca summary");
++  await pagina.click('button[aria-label="Aumentar Crystal verde"]');
++  await pagina.click("#form-pedido button[type=submit]");
++  await pagina.waitForSelector("#aviso .sucesso");
++  const aviso = (await pagina.textContent("#aviso")).replace(/\s+/g, " ");
++  conferir("motorista lança troca de água verde no pedido", aviso.includes("Troca de avariada: 1 Crystal verde, sem cobrar")
++    && aviso.includes("3 Crystal e 1 Iaiá") && (await pagina.textContent(".pedidos")).includes("Trocou avariada: 1 Crystal verde")
++    && (await pagina.textContent(".resumo")).includes("379 Crystal"));
++  conferir("troca no pedido sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++  await pagina.goto(base + "/#/conferente/2");
++  await pagina.waitForSelector("#form-volta");
++  conferir("conferente vê as avariadas trocadas nos clientes antes de contar", (await pagina.textContent(".resumo")).replace(/\s+/g, " ").includes("Avariadas trocadas nos clientes (voltam no caminhão)1 Crystal · 0 Iaiá"));
++  // no caminhão: 378 boas, a verde da troca e uma baixa que o conferente achou na própria carga
++  for (const [sel, n] of [["#c-cheias_crystal", 378], ["#c-verde_crystal", 1], ["#c-baixa_crystal", 1], ["#c-cheias_iaia", 320]]) {
++    await pagina.click(sel); await pagina.keyboard.type(String(n));
++  }
++  await pagina.click("#form-volta button[type=submit]");
++  await pagina.waitForSelector("#t-conf");
++  const conf = (await pagina.textContent(".confronto")).replace(/\s+/g, " ");
++  conferir("confronto separa as avariadas trocadas nos clientes das achadas na carga", (await pagina.textContent("#t-conf")).includes("A volta bate")
++    && conf.includes("Avariadas trocadas nos clientes (lançadas nos pedidos)1") && conf.includes("Avariadas achadas na carga (contadas − trocadas)1"));
++  conferir("confronto com as avariadas sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++}
++
+ async function tarefaPedido(pagina, base, rotulo) {
+   await pagina.goto(base + "/#/motorista");
+   await pagina.waitForSelector(".rotas li");
+@@ -337,6 +367,7 @@ async function tarefaPedido(pagina, base, rotulo) {
+     conferir("conferente digita 700 cheias", /Saiu cheia de manhã\s*400/.test(await pagina.textContent(".confronto")) && /Voltou cheia \(398 boas, 0 baixa, 1 verde\)\s*399/.test(await pagina.textContent(".confronto")));
+     conferir("conferência mostra avariadas baixa e verde", (await pagina.textContent(".confronto")).includes("1 verde"));
+     conferir("conferência sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++    await trocaDeAvariada(pagina, base);
+ 
+     // 3. financeiro: as rotas do dia com quanto cada uma entrega; fecha o caixa da Rota 6 (volta conferida)
+     await pagina.getByRole("link", { name: "F.S. Distribuidora" }).first().click();

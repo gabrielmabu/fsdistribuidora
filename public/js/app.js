@@ -22,6 +22,10 @@
   // (o título já vem escapado por quem chama)
   const cabecalho = (titulo, apoio) => `<header class="cab-tela"><div><h1>${titulo}</h1>${apoio ? `<p class="apoio">${apoio}</p>` : ""}</div>${ramo("mini")}</header>`;
   const seloEtapa = (e, extra) => `<span class="selo selo-${e}">${ic(ETAPA_IC[e])}${ETAPA[e]}${extra || ""}</span>`;
+  // a troca de água avariada no cliente: baixa ou verde, por marca (os mesmos nomes da API)
+  const TROCAS = [["troca_baixa_crystal", "Crystal baixa"], ["troca_verde_crystal", "Crystal verde"],
+    ["troca_baixa_iaia", "Iaiá baixa"], ["troca_verde_iaia", "Iaiá verde"]];
+  const textoTroca = (p) => TROCAS.filter(([k]) => p[k]).map(([k, nome]) => `${p[k]} ${nome}`).join(" + ");
   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
   const TIPOS_VALE = [{ id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
@@ -151,6 +155,7 @@
       ${bola(SIT_IC[p.situacao] || "relogio")}<strong class="nome">${esc(p.cliente)}</strong>
       <span class="valor">${reais(p.total_centavos)}</span>
       <span>Entregou ${ent} · vazios: ${vaz}</span>
+      ${textoTroca(p) ? `<span>Trocou avariada: ${textoTroca(p)}</span>` : ""}
       <span><span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
     </a></li>`;
   }
@@ -260,6 +265,13 @@
       <fieldset><legend>Garrafões vazios que subiram no caminhão</legend>
         ${MARCAS.map((m) => contador("vazios_" + m.id, "Vazios " + m.nome.replace(" 20L", ""), 0, MAX.pedido, "garrafao")).join("")}
       </fieldset>
+      <details class="troca" id="troca">
+        <summary>${ic("alerta")}Troca de água avariada (baixa ou verde)</summary>
+        <fieldset><legend>Avariadas que o cliente devolveu e trocou por uma boa da carga</legend>
+          <p class="apoio">Não cobra e não muda os garrafões do cliente. A boa sai da carga e a avariada volta no caminhão pra conferência.</p>
+          ${TROCAS.map(([k, nome]) => contador(k, nome, 0, MAX.pedido, "alerta")).join("")}
+        </fieldset>
+      </details>
       <p class="total">Total do pedido: <strong id="total">${reais(0)}</strong></p>
       <fieldset><legend>Pagamento</legend>
         <div class="opcoes">
@@ -300,6 +312,7 @@
       const corpo = {
         cliente_id: form.elements.cliente_id.value, crystal: num(form, "crystal"), iaia: num(form, "iaia"),
         vazios_crystal: num(form, "vazios_crystal"), vazios_iaia: num(form, "vazios_iaia"),
+        ...Object.fromEntries(TROCAS.map(([k]) => [k, num(form, k)])),
         pagamento: { tipo, forma: form.elements.forma.value },
       };
       if (tipo === "parcial") corpo.pagamento.valor = centavos(form.elements.valor.value);
@@ -307,8 +320,8 @@
       const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
       try {
         const r = await api("POST", `api/rotas/${d.rota.id}/pedidos`, corpo);
-        const c = r.cliente;
-        await diaMotorista(d.rota.id, `<p class="cartao sucesso">Pedido lançado para <strong>${esc(c.nome)}</strong>. Garrafões com ele agora: <strong>${c.comodato.crystal} Crystal</strong> e <strong>${c.comodato.iaia} Iaiá</strong>. <a href="#/cliente/${c.id}">Ver conta do cliente</a></p>`);
+        const c = r.cliente, troca = textoTroca(r.pedido);
+        await diaMotorista(d.rota.id, `<p class="cartao sucesso">Pedido lançado para <strong>${esc(c.nome)}</strong>. Garrafões com ele agora: <strong>${c.comodato.crystal} Crystal</strong> e <strong>${c.comodato.iaia} Iaiá</strong>.${troca ? ` Troca de avariada: <strong>${troca}</strong>, sem cobrar; a avariada volta no caminhão.` : ""} <a href="#/cliente/${c.id}">Ver conta do cliente</a></p>`);
         $("#aviso").focus();
       } catch (ex) { erro.textContent = ex.message; erro.hidden = false; botao.disabled = false; }
     });
@@ -430,6 +443,7 @@
     <section class="resumo" aria-label="Carga e vendas">
       <div><span>${ic("caminhao")}Saiu de manhã (${esc(v.placa)})</span><strong>${v.saida_crystal} Crystal · ${v.saida_iaia} Iaiá</strong></div>
       <div><span>${ic("dinheiro")}Vendido nos pedidos</span><strong>${r.crystal} Crystal · ${r.iaia} Iaiá</strong></div>
+      ${r.trocadas_crystal + r.trocadas_iaia ? `<div class="largo"><span>${ic("alerta")}Avariadas trocadas nos clientes (voltam no caminhão)</span><strong>${r.trocadas_crystal} Crystal · ${r.trocadas_iaia} Iaiá</strong></div>` : ""}
     </section>
     <form id="form-volta" class="cartao" novalidate aria-labelledby="t-volta">
       <h2 id="t-volta">${ic("prancheta")}Conferência da volta</h2>
@@ -460,6 +474,8 @@
             <tr><th scope="row">Vendida nos pedidos</th><td>${l.vendido}</td></tr>
             <tr><th scope="row">Devia voltar cheia</th><td>${l.esperado_cheias}</td></tr>
             <tr><th scope="row">Voltou cheia (${l.boas} boas, ${l.baixa} baixa, ${l.verde} verde)</th><td>${l.contado_cheias} ${dif(l.diferenca_cheias)}</td></tr>
+            ${l.trocadas + l.avariadas ? `<tr><th scope="row">Avariadas trocadas nos clientes (lançadas nos pedidos)</th><td>${l.trocadas}</td></tr>
+            <tr><th scope="row">Avariadas achadas na carga (contadas − trocadas)</th><td>${l.diferenca_avariadas ? `${l.achadas_na_carga} ${dif(l.diferenca_avariadas)}` : l.achadas_na_carga}</td></tr>` : ""}
             <tr><th scope="row">Vazios lançados nos pedidos</th><td>${l.esperado_vazios}</td></tr>
             <tr><th scope="row">Vazios no caminhão</th><td>${l.contado_vazios} ${dif(l.diferenca_vazios)}</td></tr>
           </tbody>

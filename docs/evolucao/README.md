@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-16 19:24 — Dev + Produto: Troca de água avariada no cliente
+
+Commit `6f1f50a (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Pedido do dono: água baixa ou verde trocada na hora no cliente por uma boa da carga, e as duas origens de avariada (troca no cliente e achada na carga) conferidas na volta
+- Produto: nada a mudar no estudo (cobertura 64%, essenciais 3 de 7); a troca reforça conferencia-carga, que já é 'tem'; a Prioridade alta segue com 5 itens abertos, nada subiu
+
+**Implementado**
+
+- Pedido do motorista com 'Troca de água avariada (baixa ou verde)' por marca, sem cobrar e sem mexer no comodato; a boa sai da carga (No caminhão) e a linha do pedido diz 'Trocou avariada'
+- Confronto da volta: total cheio = saída − vendidas; boas esperadas = saída − vendidas − trocadas; 'Avariadas trocadas nos clientes (lançadas nos pedidos)' e 'Avariadas achadas na carga (contadas − trocadas)'; avariada trocada que não voltou não bate
+- Banco antigo em arquivo ganha as colunas da troca ao abrir (ALTER TABLE)
+- Demonstração: a Rota 6 voltou com 2 verdes trocadas e 1 baixa achada na carga
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/#/motorista/1 — toque em 'Troca de água avariada (baixa ou verde)' no Novo pedido; o confronto com as duas origens em #/conferente/6
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 8 tamanhos de letra fora da escala · 29 espaços fora da grade
+
+**Saúde do código:** 1752 linhas · maior arquivo public/js/app.js (512) · 30 testes do servidor · 71 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +183 −15 em 7 arquivo(s) ([o que mudou](2026-12-16-1924-dev/mudancas.diff))
+
+<img src="2026-12-16-1924-dev/2-pedido.jpg" width="160" alt="Pedido do motorista"> <img src="2026-12-16-1924-dev/7-confronto.jpg" width="160" alt="Confronto da volta com as vendas"> <img src="2026-12-16-1924-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença">
+
 ## 2026-12-16 19:18 — Dev + Arquiteto: Padrões comuns de tela e Quem cobrar compacto
 
 Commit `6517bbe (a rodada sobe no commit seguinte)`

@@ -235,6 +235,36 @@ async function cobranca(pagina, base) {
 
 const ouvir = (app) => new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
 
+// a troca de água avariada no cliente (pedido do dono): o motorista lança no pedido, sem cobrar e sem mexer nos
+// garrafões do cliente; na volta, o confronto separa as trocadas nos clientes das achadas na carga
+async function trocaDeAvariada(pagina, base) {
+  await pagina.goto(base + "/#/motorista/2");
+  await pagina.waitForSelector("#form-pedido");
+  await pagina.selectOption("#cliente", { label: "Bar do Tião" });
+  await pagina.click("#troca summary");
+  await pagina.click('button[aria-label="Aumentar Crystal verde"]');
+  await pagina.click("#form-pedido button[type=submit]");
+  await pagina.waitForSelector("#aviso .sucesso");
+  const aviso = (await pagina.textContent("#aviso")).replace(/\s+/g, " ");
+  conferir("motorista lança troca de água verde no pedido", aviso.includes("Troca de avariada: 1 Crystal verde, sem cobrar")
+    && aviso.includes("3 Crystal e 1 Iaiá") && (await pagina.textContent(".pedidos")).includes("Trocou avariada: 1 Crystal verde")
+    && (await pagina.textContent(".resumo")).includes("379 Crystal"));
+  conferir("troca no pedido sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+  await pagina.goto(base + "/#/conferente/2");
+  await pagina.waitForSelector("#form-volta");
+  conferir("conferente vê as avariadas trocadas nos clientes antes de contar", (await pagina.textContent(".resumo")).replace(/\s+/g, " ").includes("Avariadas trocadas nos clientes (voltam no caminhão)1 Crystal · 0 Iaiá"));
+  // no caminhão: 378 boas, a verde da troca e uma baixa que o conferente achou na própria carga
+  for (const [sel, n] of [["#c-cheias_crystal", 378], ["#c-verde_crystal", 1], ["#c-baixa_crystal", 1], ["#c-cheias_iaia", 320]]) {
+    await pagina.click(sel); await pagina.keyboard.type(String(n));
+  }
+  await pagina.click("#form-volta button[type=submit]");
+  await pagina.waitForSelector("#t-conf");
+  const conf = (await pagina.textContent(".confronto")).replace(/\s+/g, " ");
+  conferir("confronto separa as avariadas trocadas nos clientes das achadas na carga", (await pagina.textContent("#t-conf")).includes("A volta bate")
+    && conf.includes("Avariadas trocadas nos clientes (lançadas nos pedidos)1") && conf.includes("Avariadas achadas na carga (contadas − trocadas)1"));
+  conferir("confronto com as avariadas sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+}
+
 async function tarefaPedido(pagina, base, rotulo) {
   await pagina.goto(base + "/#/motorista");
   await pagina.waitForSelector(".rotas li");
@@ -337,6 +367,7 @@ async function tarefaPedido(pagina, base, rotulo) {
     conferir("conferente digita 700 cheias", /Saiu cheia de manhã\s*400/.test(await pagina.textContent(".confronto")) && /Voltou cheia \(398 boas, 0 baixa, 1 verde\)\s*399/.test(await pagina.textContent(".confronto")));
     conferir("conferência mostra avariadas baixa e verde", (await pagina.textContent(".confronto")).includes("1 verde"));
     conferir("conferência sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+    await trocaDeAvariada(pagina, base);
 
     // 3. financeiro: as rotas do dia com quanto cada uma entrega; fecha o caixa da Rota 6 (volta conferida)
     await pagina.getByRole("link", { name: "F.S. Distribuidora" }).first().click();

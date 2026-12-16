@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T22:18:18.665Z",
+  "atualizado": "2026-12-16T22:24:19.537Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 10,
+      "rodadas": 11,
       "pastas": [
+        "2026-12-16-1924-dev",
         "2026-12-16-1918-dev",
         "2026-12-16-1859-dev",
         "2026-12-16-1551-dev",
@@ -33,9 +34,9 @@
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Padrões comuns de tela e Quem cobrar compacto",
-        "data": "2026-12-16T22:18:06.423Z",
-        "pasta": "2026-12-16-1918-dev",
+        "titulo": "Troca de água avariada no cliente",
+        "data": "2026-12-16T22:24:07.111Z",
+        "pasta": "2026-12-16-1924-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -59,16 +60,17 @@
     {
       "papel": "Produto",
       "faz": "Pesquisa o que falta no produto e põe no backlog com o critério de pronto.",
-      "rodadas": 3,
+      "rodadas": 4,
       "pastas": [
+        "2026-12-16-1924-dev",
         "2026-12-16-1529-dev",
         "2026-12-16-1508-dev",
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Fechamento de caixa da rota pelo financeiro",
-        "data": "2026-12-16T18:29:49.334Z",
-        "pasta": "2026-12-16-1529-dev",
+        "titulo": "Troca de água avariada no cliente",
+        "data": "2026-12-16T22:24:07.111Z",
+        "pasta": "2026-12-16-1924-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

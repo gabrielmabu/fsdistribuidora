@@ -224,3 +224,8 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .receber[open] summary { margin: .25rem 0 .5rem auto; }
 .faixa p .ic { margin-right: .3em; }
 .botao.pequeno { border-color: var(--primaria); }
+/* a troca de água avariada no pedido: atrás de um toque, pra não alongar o pedido comum */
+.troca { margin: 0 0 1rem; }
+.troca summary { display: flex; align-items: center; min-height: 48px; padding: 0 1rem; border-radius: 12px;
+  border: 1px solid var(--borda); color: var(--primaria); font-weight: 600; cursor: pointer; }
+.troca[open] summary { margin-bottom: .5rem; }
