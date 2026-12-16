@@ -1,9 +1,11 @@
 "use strict";
 // A SAÚDE DO CÓDIGO em números, pela configuração (loop.config.json → saude) — nada aqui sabe qual é o app.
-//   arquivos, pastas, extensoes, ignorar: o que entra na conta de linhas
+//   arquivos, pastas, extensoes, ignorar: o que entra na conta de linhas (as pastas contam as subpastas também;
+//     node_modules e pastas que começam com "." ficam de fora; `ignorar` vale pro nome do arquivo ou da subpasta)
 //   limite_linhas: acima disso o arquivo é "grande demais"
 //   testes: a pasta dos testes; contar: { nome: "regex" } — contado no texto dos testes (ex.: quantos test( há)
-//   rotas (opcional): { arquivo, padrao (o 1º grupo é o caminho), prefixo, pedacos_ignorados } — a rota "tem teste"
+//   rotas (opcional): { arquivo, padrao (o 1º grupo é o caminho), prefixo, pedacos_ignorados } — ou { lista: ["/api/…"] }
+//     pra app que atende a API por um despachante só (sem app.get uma a uma); arquivo+padrao e lista somam — a rota "tem teste"
 //     se o último pedaço fixo dela aparece nos testes (aproximação: serve pra tendência, não pra auditoria)
 const fs = require("node:fs");
 const path = require("node:path");
@@ -11,9 +13,16 @@ const path = require("node:path");
 function medirSaude(raiz, cfg = {}) {
   const ler = (f) => { try { return fs.readFileSync(path.join(raiz, f), "utf8"); } catch { return ""; } };
   const ext = new RegExp(`\\.(${(cfg.extensoes || ["js"]).join("|")})$`);
-  const arquivos = [...(cfg.arquivos || []), ...(cfg.pastas || []).flatMap((d) => {
-    try { return fs.readdirSync(path.join(raiz, d)).filter((f) => ext.test(f) && !(cfg.ignorar || []).includes(f)).map((f) => `${d}/${f}`); } catch { return []; }
-  })];
+  const ign = new Set(cfg.ignorar || []);
+  const daPasta = (d) => {
+    let itens; try { itens = fs.readdirSync(path.join(raiz, d), { withFileTypes: true }); } catch { return []; }
+    return itens.flatMap((e) => {
+      if (ign.has(e.name) || e.name.startsWith(".") || e.name === "node_modules") return [];
+      if (e.isDirectory()) return daPasta(`${d}/${e.name}`);
+      return ext.test(e.name) ? [`${d}/${e.name}`] : [];
+    });
+  };
+  const arquivos = [...new Set([...(cfg.arquivos || []), ...(cfg.pastas || []).flatMap(daPasta)])];
   const linhas = Object.fromEntries(arquivos.map((f) => [f, ler(f).split("\n").length]));
   const maior = Object.entries(linhas).sort((a, b) => b[1] - a[1])[0] || ["-", 0];
   const pastaTestes = cfg.testes || "test";
@@ -27,7 +36,8 @@ function medirSaude(raiz, cfg = {}) {
   for (const [nome, rx] of Object.entries(cfg.contar || {})) out[nome] = (testes.match(new RegExp(rx, "gm")) || []).length;
   if (cfg.rotas) {
     const r = cfg.rotas;
-    const rotas = [...ler(r.arquivo).matchAll(new RegExp(r.padrao, "g"))].map((m) => m[1]).filter((x) => x.startsWith(r.prefixo || "/"));
+    const doArquivo = r.arquivo && r.padrao ? [...ler(r.arquivo).matchAll(new RegExp(r.padrao, "g"))].map((m) => m[1]) : [];
+    const rotas = [...new Set([...doArquivo, ...(r.lista || [])])].filter((x) => x.startsWith(r.prefixo || "/"));
     const ign = new Set(r.pedacos_ignorados || []);
     const semTeste = rotas.filter((rota) => {
       const fixos = rota.split("/").filter((x) => x && !x.startsWith(":") && !ign.has(x));

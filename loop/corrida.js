@@ -162,7 +162,7 @@ function validar(estado) {
 module.exports = { registrar, resumo, validar, podeComecar, TIPOS, CAIU };
 
 // ─── node loop/cli.js corrida <tipo> [--texto …] [--rodada N] [--entrega …] [--apoio …] [--item …] [--commit …]
-//     [--portao …] [--pra-ver …] [--motivo …] [--tokens <total_tokens que o Agent devolveu>] [--uso '<json>'] [--limite '<json>'] [--sessao '<json do get_session>']
+//     [--portao …] [--pra-ver …] [--motivo …] [--tokens <total_tokens que o Agent devolveu>] [--uso '<json>'] [--limite '<json>' | --limite allowed [--zera <epoch>]] [--sessao '<json do get_session>']
 //     [--so-local]
 // Grava no diário (docs/evolucao/corrida.json) e manda o diário INTEIRO pro painel publicado. O painel fora do ar
 // é AVISO, nunca erro: o loop não pode parar porque a página de acompanhar caiu.
@@ -182,9 +182,12 @@ if (require.main === module) {
       let txt = v;
       try { if (v === "-") txt = fs.readFileSync(0, "utf8"); else if (String(v).startsWith("@")) txt = fs.readFileSync(String(v).slice(1), "utf8"); }
       catch (e) { console.error(`--${k}: não li ${v} (${e.message})`); process.exit(2); }
+      // sem o JSON na mão: --limite allowed (ou allowed_warning, rejected) [--zera <epoch em segundos>]
+      if (k === "limite" && /^[a-z_]+$/.test(String(txt).trim())) { campos.limite = { status: String(txt).trim() }; continue; }
       try { campos[k] = JSON.parse(txt); } catch { console.error(`--${k}: não é JSON (${String(v).slice(0, 60)}…)`); process.exit(2); }
     } else campos[k] = v;
   }
+  if (campos.zera != null) { campos.limite = { ...(campos.limite || {}), resetsAt: Number(campos.zera) }; delete campos.zera; }
   if (campos.sessao) {
     // o que o get_session devolve, colado inteiro: o uso e o limite moram em external_metadata
     const s = campos.sessao.ccr || campos.sessao, m = s.external_metadata || s;

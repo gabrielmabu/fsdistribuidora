@@ -19,7 +19,9 @@ dono ou por outro agente) é o **orquestrador** de uma corrida:
 
 1. Passo 0 abaixo (pode rodar?). Depois, `loop proxima`. Antes da primeira rodada, abra o diário de bordo:
    `loop corrida inicio --sessao @<arquivo com o JSON que o get_session (sem id) devolve>` (ou `--sessao -`, pela entrada) — é dele que sai o limite de uso do plano
-   (sem a ferramenta get_session, só `loop corrida inicio`: o painel diz "não medido" e segue).
+   (sem a ferramenta get_session, só `loop corrida inicio`: o painel diz "não medido" e segue). O `get_session`
+   responde no chat, não num arquivo: o comando só lê `rate_limit_info` (status, `resetsAt`) e `usage` — cole só
+   esses dois num arquivo, ou passe direto `--limite <status> --zera <resetsAt>` (ex.: `--limite allowed --zera 1797457800`).
    **Quem decide se dá pra começar é o `corrida inicio`**, e ele responde de três jeitos:
    - `ESPERAR` (código 3): outra corrida está rodando (notícia recente). Encerre o turno, sem fazer nada.
    - `RETOMANDO`: a corrida anterior caiu no meio — o crédito do plano acabou ou a sessão parou. Ela fica registrada
@@ -32,13 +34,36 @@ dono ou por outro agente) é o **orquestrador** de uma corrida:
    disse (o texto dos papéis está em `loop/papeis/`). Termine com o hash do commit e o resultado do portão." Quando
    ele voltar, confira que o commit subiu e que `loop verificar` está verde, mande ao dono UMA linha (o que entrou e
    o "pra ver"), e volte ao `loop proxima`. **Sem a ferramenta Agent** (alguns ambientes não têm), faça a rodada você
-   mesmo, inteira, e siga — a corrida não para por isso.
+   mesmo, inteira, e siga — a corrida não para por isso. O dono pedir pra seguir a PARTIDA ou esta rotina **já é o
+   pedido** de abrir esses agentes (um por rodada, mais os do juiz): não pergunte de novo.
    **O painel ao vivo** (`config.painel.rota`, ex. `/corrida`): antes de abrir o agente,
    `loop corrida rodada --entrega <e> --apoio <a> --item "<o próximo item que o loop proxima disse>" --sessao '<get_session>'`; ponha no
    pedido do agente "a cada Passo, rode `loop corrida passo --texto \"<o que vai fazer agora, numa frase>\"`"; quando
    ele voltar, `loop corrida fim_rodada --commit <hash> --portao <PASSA|VOLTA> --texto "<o que entrou>" --pra-ver <link>
    --tokens <o total_tokens que a ferramenta Agent devolveu no fim> --sessao '<get_session>'` — o uso da sessão só anda
    quando o turno termina, então o `--tokens` é a medida da rodada que sempre existe. O painel fora do ar é aviso, nunca motivo pra parar.
+2a. **Rodada com designer** (o `loop proxima` disse apoio `designer`): o orquestrador faz duas coisas que o agente
+   da rodada não faz — ele não tem a ferramenta Agent, e não pode escolher a referência pela qual vai ser julgado.
+   - **ANTES de abrir o agente — as referências de site.** A busca do código (`loop/critico/busca.js`) costuma
+     voltar vazia na nuvem (o buscador pede prova de humano). Olhe `design.referencia.avisos` da última rodada com
+     designer: falhou, ou ainda não há nenhum `{"site": …}` em `config.design.visuais`? Faça VOCÊ a busca, com a
+     ferramenta de busca na web da sessão, usando exatamente as palavras de `config.design.busca.telas` (nunca
+     outras; sem resultado que sirva, uma segunda vez com as mesmas palavras + `app screenshots`, e só).
+     **Referência é a TELA do produto funcionando, não a propaganda dele.** O print de um site é só o alto da página
+     na largura de celular: página de vendas ("Começar agora", "Fale com um consultor", foto, vídeo) não serve, nem
+     preço, blog, notícia, rede social, vídeo, enciclopédia ou PDF. Abra os primeiros resultados (até 5 por tela,
+     com a ferramenta de ler página) e fique com o primeiro que MOSTRA a tela que faz aquela tarefa, nesta ordem:
+     1. a imagem da tela publicada pelo produto (o endereço da imagem, .png/.jpg/.webp — o print de "funcionalidades",
+        da ajuda, da documentação, ou da página do app na loja) → `{"imagem":"<url da imagem>","nome":"<tela> — <domínio>","consulta":"<as palavras>"}`;
+     2. uma página cujo ALTO já é a tela do app (demonstração, ajuda com print no topo) → `{"site":"<url>",…}`.
+     Um por tela e um por domínio, em `config.design.visuais`; nenhum que mostre a tela? Nada pra essa tela — melhor
+     sem referência que com propaganda. Commit "referências da busca". O print sai no `registrar` da rodada; se a rede
+     recusar o print (aviso "referência visual N não veio … 403"), peça ao dono, UMA vez por projeto, que libere na
+     rede da sessão `api.microlink.io` e `iad.microlink.io` (o serviço de print; na nuvem, pela ferramenta que pede
+     mudança do ambiente, se houver) — e siga com a biblioteca enquanto isso.
+   - **DEPOIS que o agente voltar — o juiz cego** (`loop/papeis/juiz.md`): você prepara os pacotes, abre os agentes
+     novos, grava as respostas e roda `loop portao <pasta da rodada>` de novo. Commit à parte, "juiz cego da rodada
+     N" (a exceção ao "um commit por rodada"). O portão mandou voltar pelo juiz? É o VOLTA PRO DEV do Passo 3.4.
 3. **Devolva ao loop o que aprendeu** (no fim de toda corrida, PARAR ou limite): `loop contribuir atritos` — se há
    atrito novo em `docs/decisoes/atritos-do-loop.md`, ele dá um link pronto (ou manda direto com `--enviar`, se o `gh`
    tiver acesso). Mande o link ao dono numa linha: ele toca, confere e envia. Na primeira corrida que PARAR pela meta
@@ -112,6 +137,8 @@ Mecânica de loop escrita dentro do app é dívida: vai pro backlog com `(loop)`
      que piorou sem desfazer a entrega; `loop verificar` verde". Registre de novo (papel + "conserto") e rode o
      portão outra vez. No máximo **2 voltas**; depois desfaça o que piorou, abra issue `defeito` com a saída do
      portão, e diga no diário "portão: voltou 2 vezes, virou a issue #N".
+   - A pasta da rodada devolvida **fica** em `docs/evolucao` (é o histórico do que voltou); o portão do conserto já
+     compara com a última rodada que passou, não com ela. Não apague.
    - Piora de propósito: diga no diário por quê, e o dono decide. Nunca mude o portão pra ele passar.
 5. Entrada no topo do diário: data e hora, o que entrou, **"Pra ver:"** (`config.projeto.publicado.endereco` + o
    caminho e o toque), o apoio feito e a **prova** (o final do `loop verificar`). O hash não existe antes do commit:

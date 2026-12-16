@@ -17,7 +17,15 @@ async function medirDesign(page, ref) {
     const todos = [...document.querySelectorAll("body *")].filter(visivel);
     // alvos de toque: o que se toca, fora de link no meio de frase (WCAG 2.5.8 também exclui esses)
     const tocaveis = todos.filter((el) => el.matches("button,select,input:not([type=hidden]),textarea,[role=button],a.botao,summary") || (el.matches("a") && getComputedStyle(el).display !== "inline"));
-    const pequenos = tocaveis.filter((el) => { const r = el.getBoundingClientRect(); return Math.min(r.width, r.height) < ref.alvo_toque_min; })
+    // radio e checkbox: o alvo de verdade é o <label> dele (tocar no texto marca), então vale o maior dos dois
+    const alvo = (el) => {
+      const r = el.getBoundingClientRect();
+      const l = el.matches("input[type=radio],input[type=checkbox]") && [...(el.labels || [])].find(visivel);
+      if (!l) return r;
+      const rl = l.getBoundingClientRect();
+      return Math.min(rl.width, rl.height) > Math.min(r.width, r.height) ? rl : r;
+    };
+    const pequenos = tocaveis.filter((el) => { const r = alvo(el); return Math.min(r.width, r.height) < ref.alvo_toque_min; })
       .map((el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""} "${(el.textContent || el.value || "").trim().slice(0, 24)}"`);
     const comTexto = todos.filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
     // texto só pra leitor de tela (o padrão "sr-only": 1px com overflow escondido) não é texto cortado

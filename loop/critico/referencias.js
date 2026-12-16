@@ -108,6 +108,7 @@ async function carregarReferencia(config = {}) {
 // (hierarquia, o que chama atenção primeiro, densidade). Cada item de config.visuais é:
 //   "caminho/local.png" | "https://.../tela.png" | { figma_quadro: "12:34", arquivo?: "id", nome?: "..." }
 //   | { site: "https://um-site-de-referencia", nome?: "..." }  ← o print do SITE na largura de celular (ver printDoSite)
+//   | { imagem: "https://…/tela.png", nome?: "..." }  ← a imagem de uma tela do produto (direto, ou pelo serviço de print)
 // O quadro do Figma é renderizado em PNG pela API (GET /v1/images) na hora: troque o quadro no Figma e a próxima
 // crítica já compara com o novo. Devolve as imagens copiadas pra pasta da rodada; o que falhar vira aviso.
 // CONFERIR: o /v1/images foi escrito pela documentação pública; testado contra um Figma de mentira.
@@ -181,10 +182,19 @@ async function baixarVisuais(config = {}, destino) {
         if (!url) throw new Error(r?.err || "o Figma não devolveu a imagem do quadro");
         bytes = Buffer.from(await (await fetch(url)).arrayBuffer());
         origem = `figma: ${arquivo} / ${item.figma_quadro}`;
-      } else if (/^https?:\/\//.test(String(item))) {
-        const r = await fetch(item);
-        if (!r.ok) throw new Error(`respondeu ${r.status}`);
-        bytes = Buffer.from(await r.arrayBuffer()); origem = item;
+      } else if (/^https?:\/\//.test(String(item)) || (typeof item === "object" && item.imagem)) {
+        // o endereço de uma IMAGEM de tela (o print que o próprio produto publica). Direto primeiro; se a rede da
+        // sessão recusar o host (na nuvem, comum), o serviço de print busca por ela — liberar o Microlink basta
+        const url = typeof item === "object" ? item.imagem : item;
+        try {
+          const r = await fetch(url);
+          const b = Buffer.from(await r.arrayBuffer());
+          if (!r.ok || !ehImagem(r.headers.get("content-type"), b)) throw new Error(r.ok ? "não veio imagem" : `respondeu ${r.status}`);
+          bytes = b; origem = url;
+        } catch (e) {
+          try { ({ bytes, origem } = await printDoSite(url)); }
+          catch (e2) { throw new Error(`direto: ${e.message}; ${e2.message}`); }
+        }
       } else if (typeof item === "object" && item.arquivo) { bytes = fs.readFileSync(item.arquivo); origem = item.arquivo;
       } else { bytes = fs.readFileSync(item); origem = item; }
       const ext = bytes[0] === 0xff ? "jpg" : "png";

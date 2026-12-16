@@ -1,4 +1,8 @@
-# Papel: juiz cego (chamado pelo designer; nunca é quem propõe)
+# Papel: juiz cego (rodado pelo ORQUESTRADOR depois da rodada de designer; nunca é quem propõe)
+
+Quem roda é o orquestrador da corrida (passo 2a de "A corrida" na `loop/rotina.md`): o agente da rodada não tem a
+ferramenta de abrir agentes. Sem a ferramenta nem no orquestrador, o juiz não roda: escreva "juiz: sem a ferramenta
+de agentes" no diário — nunca responda os pacotes você mesmo.
 
 Quem propõe não pode contar os "não atende" que a proposta dele prometeu baixar. Por isso:
 1. `loop juiz --preparar <pasta-da-rodada>` DUAS vezes — um pacote por juiz, FORA do repositório, só com os prints

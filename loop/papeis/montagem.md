@@ -24,7 +24,9 @@ a ver, testar e medir ele. Ela pode levar mais de uma rodada; cada uma termina c
    servidor com o painel do loop numa linha, ANTES do `express.json`:
    `require("./loop/painel").montar(app, { raiz: __dirname })` — isso já dá `/evolucao` (com a corrida ao vivo no
    alto) e `/corrida`.
-4. **Os testes**: `npm test` (o servidor de verdade com banco em memória, `node --test`) e `npm run e2e` (o caminho
+4. **Os testes**: `npm test` (o servidor de verdade com banco em memória, `node --test --test-force-exit`; o teste que
+   sobe o servidor fecha ele com `t.after(fechar)`, nunca no fim do corpo — senão uma asserção que falha deixa o
+   servidor aberto e o comando, e o `loop verificar`, não terminam) e `npm run e2e` (o caminho
    de quem usa no Chromium do Playwright, a 327px, terminando com a frase `tudo certo`). O e2e mora na pasta de
    testes (`test/e2e.js`, fora do padrão do `npm test`): é lá que a saúde conta as conferências. Depois escreva no
    `loop.config.json`:
@@ -39,8 +41,10 @@ a ver, testar e medir ele. Ela pode levar mais de uma rodada; cada uma termina c
      Nenhuma tarefa da biblioteca é a desta tela? Ponha `null` (vale só o acabamento — nunca a tarefa "mais parecida",
      que faria o juiz cobrar o que não se aplica) e anote o atrito pedindo o tipo novo;
      `design.busca.telas`: o nome → o que buscar na web;
-   - `saude`: `pastas` com o código do app, e `rotas`: `{"arquivo":"server.js","padrao":"app\\.(?:get|post|put|delete|patch)\\(\"([^\"]+)\"","prefixo":"/api/","pedacos_ignorados":["api"]}`
-     — uma rota "tem teste" quando o último pedaço fixo dela aparece nos testes como `/pedaço`;
+   - `saude`: `pastas` com o código do app (as subpastas entram sozinhas), e `rotas`: `{"arquivo":"server.js","padrao":"app\\.(?:get|post|put|delete|patch)\\(\"([^\"]+)\"","prefixo":"/api/","pedacos_ignorados":["api"]}`
+     — uma rota "tem teste" quando o último pedaço fixo dela aparece nos testes como `/pedaço`. A API atende por um
+     despachante só (as regras rodam também na demonstração)? Liste as rotas em `rotas.lista: ["/api/…"]` no lugar
+     de arquivo e padrão — não reescreva o servidor pra saúde enxergar;
    - `projeto.publicado.ver`: as telas que o dono abre pra ver (dados de demonstração), cada uma um botão em "O app
      agora": `{"caminho":"/a/demo","nome":"Plano da aluna","faz":"marcar presença, treino do dia"}`; e `ver_texto`, a
      frase de cima dos botões (o que é a demonstração);

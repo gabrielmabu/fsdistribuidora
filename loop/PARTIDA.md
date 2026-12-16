@@ -39,7 +39,7 @@ Numa pasta vazia (ou no repositório do projeto), com Node 22 e git:
 
 ```bash
 git init                                    # se ainda não for um repositório
-npx github:gabrielmabu/loop init "<o nicho, ex.: pet shop>" --rodadas 3   # o teto que o dono deu (sem ele: até a meta)
+npx github:gabrielmabu/loop init "<o nicho, ex.: pet shop>"   # + --rodadas N SÓ se o dono deu um teto
 node loop/cli.js doutor                     # o que falta neste computador, com o comando de cada coisa
 ```
 

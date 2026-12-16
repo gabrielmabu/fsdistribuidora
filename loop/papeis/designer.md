@@ -9,11 +9,13 @@ cortado, rolagem lateral, letra fora da escala, espaço fora da grade, cor fora 
    de padrões (`loop/padroes.js`, pela TAREFA de cada tela em `config.design.telas`, mais o acabamento visual em
    `config.design.acabamento`), as referências fixas (`config.design.visuais`), as galerias de imagem
    (`config.design.busca.galerias`) e a busca de sites (bônus). Você não escolhe nem acrescenta referência.
-   **Na nuvem as galerias costumam não chegar** (a rede da sessão recusa os serviços de print com 403): o `registrar`
-   guarda o motivo em `design.referencia.avisos` do `rodada.json` e segue só com a biblioteca de padrões. Não é atrito novo, não tente outro
-   caminho: julgue pela biblioteca e pelas referências fixas.
+   **Na nuvem as galerias e a busca do código costumam não chegar** (a rede recusa os serviços de print com 403; o
+   buscador pede prova de humano): o `registrar` guarda o motivo em `design.referencia.avisos`. Quem conserta isso é
+   o ORQUESTRADOR, antes da sua rodada (passo 2a de "A corrida" na `loop/rotina.md`): ele busca os sites pelas
+   palavras da configuração e põe em `config.design.visuais`. Você não busca nem acrescenta; não é atrito novo.
 3. **Quem responde a biblioteca é o JUIZ CEGO** — ver `loop/papeis/juiz.md`. O placar julga pelo juiz, nunca pela
-   sua opinião.
+   sua opinião. Quem roda o juiz é o ORQUESTRADOR, depois que você volta (você não tem a ferramenta de abrir
+   agentes): deixe a pasta da rodada registrada e diga no fim qual é.
 3a. **A régua de plataforma**: antes de propor, leia `DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest retrieve "form-factor-adaptation,accessibility"`
    (toque, largura mínima, texto, foco). O que ela pede e a medida não pega entra como observação; uma proposta que
    se apoie nela cita o id do guia. Sem rede: siga sem ela e anote o atrito.

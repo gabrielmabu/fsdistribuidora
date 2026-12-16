@@ -132,6 +132,26 @@ const PADROES = {
       ["Sem registro nenhum, a tela diz isso em frase e o que fazer, em vez de uma lista vazia", "NN: estados vazios"],
     ],
   },
+  "contagem": {
+    nome: "Contagem de estoque ou de carga (contar o que tem, item por item, no celular)",
+    itens: [
+      ["Cada item a contar tem o número grande e botões de menos e mais de pelo menos 48px; dá pra digitar o número também", "M3: alvo de toque; WCAG 2.5.8"],
+      ["Os tipos que se confundem (marca, estado: bom, avariado, vazio) ficam separados e rotulados por extenso, nunca só por cor", "WCAG 1.4.1; NN: prevenção de erro"],
+      ["O que já foi contado e o que falta se veem de relance (ex.: \"3 de 5 contados\")", "NN: visibilidade do status"],
+      ["Gravar a contagem é uma ação só, fixa no alcance do polegar, e diz o que foi gravado", "M3: botão fixo; NN: visibilidade do status"],
+      ["Contagem gravada pode ser corrigida, e a tela diz quem contou e quando", "NN: controle e liberdade"],
+    ],
+  },
+  "confronto": {
+    nome: "Confronto do esperado com o contado (conferência, fechamento, conciliação)",
+    itens: [
+      ["Para cada linha, o esperado, o contado e a DIFERENÇA lado a lado, com a diferença em destaque", "NN: correspondência com o mundo real"],
+      ["Bate ou não bate se lê em palavra e ícone (\"Bate\", \"Falta 1\", \"Sobra 2\"), não só em cor", "WCAG 1.4.1"],
+      ["O resultado geral (tudo bate, ou quantas linhas não batem) vem no topo, antes do detalhe", "NN: visibilidade do status"],
+      ["As linhas que não batem vêm primeiro, ou dá pra filtrar só elas", "NN: flexibilidade e eficiência"],
+      ["Diz de onde vem o esperado (os pedidos lançados, a carga da manhã) e leva até ele", "NN: reconhecer em vez de lembrar"],
+    ],
+  },
   "pagina-inicial": {
     nome: "Página inicial (o que é e por onde começar)",
     itens: [
