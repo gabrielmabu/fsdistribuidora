@@ -3,7 +3,7 @@
 const path = require("node:path");
 const express = require("express");
 const { DatabaseSync } = require("node:sqlite");
-const Dominio = require("./public/shared/dominio.js");
+const Dominio = require("./public/shared/cobranca.js"); // o domínio com o módulo de cobrança acrescentado
 
 function abrirBanco(arquivo) {
   const bruto = new DatabaseSync(arquivo || ":memory:");
@@ -39,6 +39,9 @@ function criarApp(opcoes = {}) {
   app.post("/api/rotas/:id/fechamento", atender);
   app.get("/api/clientes/:id", atender);
   app.post("/api/clientes", atender);
+  app.get("/api/pendencias", atender);
+  app.post("/api/pedidos/:id/recebimento", atender);
+  app.post("/api/pedidos/:id/confirmar-pix", atender);
   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe na F.S. Distribuidora." }));
   app.use(express.static(path.join(__dirname, "public")));
   app.locals.db = db;

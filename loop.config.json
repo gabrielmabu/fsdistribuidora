@@ -56,6 +56,11 @@
           "caminho": "/#/financeiro/6",
           "nome": "Fechamento de caixa",
           "faz": "o financeiro conta o dinheiro da rota (dinheiro − vales) e vê se bate, sobra ou falta"
+        },
+        {
+          "caminho": "/#/pendencias",
+          "nome": "Quem cobrar",
+          "faz": "o dono e o financeiro veem o fiado, o pago em parte e o pix a confirmar de todas as rotas, registram o recebimento e confirmam o pix"
         }
       ],
       "evolucao": "/evolucao",
@@ -306,6 +311,20 @@
             "esperar": "#t-fechado"
           }
         ]
+      },
+      {
+        "arquivo": "11-pendencias.jpg",
+        "nome": "Quem cobrar",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/pendencias"
+          },
+          {
+            "esperar": ".pendencias li"
+          }
+        ]
       }
     ]
   },
@@ -391,7 +410,8 @@
       "Confronto da volta com as vendas": null,
       "Caixa das rotas": "painel-operador",
       "Fechamento de caixa": "formulario-curto",
-      "Caixa fechado com diferença": "conteudo-detalhe"
+      "Caixa fechado com diferença": "conteudo-detalhe",
+      "Quem cobrar": "painel-operador"
     },
     "acabamento": "acabamento-visual"
   }

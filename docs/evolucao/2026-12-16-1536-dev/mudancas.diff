@@ -1,0 +1,825 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index eba2d5e..eed5506 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -6,11 +6,12 @@ cadastro ou decisão do dono — a linha diz o quê).
+ 
+ ## Prioridade alta
+ 
++- [ ] (arquitetura) Vales e fechamento de caixa saem do `public/shared/dominio.js` para `public/shared/caixa.js`, pelo `Dominio.estender` (passo 2 da proposta `docs/decisoes/2026-12-16-1840-dominio-em-modulos.md`). Pronto quando: `npm test` e `npm run e2e` verdes sem mudar nenhum teste, e `dominio.js` abaixo de 400 linhas.
+ - [x] (2026-12-16, commit "Escala real: 700 águas por caminhão") Escala real de ~700 águas por caminhão: carga da manhã e conferência da volta com o número digitado direto (o + e − ficam pro ajuste fino), limite por campo que aceite a carga real, e os dados de demonstração na escala do dono (cerca de 700 por placa, várias dezenas de pedidos). Serve: pedido do dono ("Sai em média 700 águas em cada um dos 7 caminhões"), tarefas 1 e 2. Pronto quando: teste da API "carga de 700 águas numa placa é aceita" e conferência no e2e "conferente digita 700 cheias".
+ - [x] (2026-12-16, commit "Logo da F.S. Distribuidora em SVG") Logo da F.S. Distribuidora refeita em SVG (a gota com a gota menor dentro, as ondas azuis em círculo e a gotinha ao lado, a partir de `docs/decisoes/referencias/logo-fs-distribuidora-original.jpg`) e o nome "F.S. Distribuidora" no topo do app, no título da página e no ícone (favicon); "Vai e Volta" sai da tela. Serve: pedido do dono ("refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora"). Pronto quando: conferência no e2e "topo mostra a logo e o nome F.S. Distribuidora" e o SVG em `public/logo.svg` sem imagem embutida.
+ - [x] (2026-12-16, commit "Vales do motorista com foto") Vales do motorista: combustível, diária, almoço ou reparo mecânico, com valor e foto do comprovante, deduzidos do dinheiro a entregar da rota. Serve: tarefa 3 (pedido do dono). Pronto quando: teste da API "vale com foto abate do dinheiro a entregar" e conferência no e2e "motorista lança vale com foto". A prova vai pro `capacidades.json` (vale-com-foto).
+ - [x] (2026-12-16, commit "Fechamento de caixa da rota pelo financeiro") Fechamento de caixa da rota pelo financeiro: dinheiro recebido − vales = dinheiro a entregar; o financeiro informa o contado e vê a diferença; rota fechada não aceita mais lançamento. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "fechamento de caixa mostra a diferença entre o esperado e o contado" e conferência no e2e. A prova vai pro `capacidades.json` (fechamento-caixa).
+-- [ ] Acompanhamento de pendências pro dono e o financeiro: fiado, pago em parte e pix a confirmar de todas as rotas, com o recebimento depois (total ou parte) e a confirmação do pix. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "receber pendência baixa o saldo do cliente" e conferência no e2e "dono vê quem cobrar". A prova vai pro `capacidades.json` (cobranca, contas-a-receber, pix-a-confirmar).
++- [~] Acompanhamento de pendências pro dono e o financeiro: fiado, pago em parte e pix a confirmar de todas as rotas, com o recebimento depois (total ou parte) e a confirmação do pix. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "receber pendência baixa o saldo do cliente" e conferência no e2e "dono vê quem cobrar". A prova vai pro `capacidades.json` (cobranca, contas-a-receber, pix-a-confirmar).
+ - [ ] Despesas fixas, variáveis e futuras (a pagar, com vencimento), da empresa ou de uma rota, com baixa quando pagar. Serve: tarefa 5 (pedido do dono). Pronto quando: teste "despesa futura aparece a pagar até a baixa" e conferência no e2e. A prova vai pro `capacidades.json` (despesas).
+ - [ ] Painel do dono: vendas, recebido, a receber, vales e despesas por rota e da empresa toda, no dia e no mês. Serve: tarefa 5 (pedido do dono). Pronto quando: teste "resultado por rota soma vendas menos vales e despesas" e conferência no e2e. A prova vai pro `capacidades.json` (vendas-por-rota).
+ - [ ] (produto) Estoque do depósito: águas cheias e garrafões vazios de cada marca, com a entrada do fornecedor, a saída na carga e a volta conferida. Serve: tarefa 2. Pronto quando: teste "carga da manhã baixa o estoque e a volta devolve". Prova pro `capacidades.json` (estoque). (Subiu da média pelo estudo: a Prioridade alta ficou com menos de 5 itens e estoque é a primeira das próximas — essencial, 8 de 8 apps.)
+@@ -18,6 +19,7 @@ cadastro ou decisão do dono — a linha diz o quê).
+ 
+ ## Prioridade média
+ 
++- [ ] "Pix não caiu": na lista de cobrança, o pix a confirmar que não entrou na conta volta a ser dívida do cliente (sem mexer no caixa da rota já fechado). Serve: tarefa 4 (persona: cliente que paga no pix e o pix não cai). Pronto quando: teste "pix que não caiu volta a ser cobrado".
+ - [ ] Corrigir ou cancelar um pedido lançado errado antes da conferência da volta (persona: motorista com pressa que erra o número). Serve: tarefa 1. Pronto quando: teste "pedido cancelado devolve os garrafões na conta do cliente".
+ 
+ ## Prioridade baixa
+diff --git a/docs/capacidades.json b/docs/capacidades.json
+index 5cf2614..cde0902 100644
+--- a/docs/capacidades.json
++++ b/docs/capacidades.json
+@@ -19,13 +19,13 @@
+     { "id": "estoque", "nome": "Estoque de águas cheias e vazios", "problema": "não saber quantas águas e garrafões a empresa tem no depósito", "apps_com": 8, "reclamada": 0, "estado": "falta", "fontes": ["sigo", "actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "distributal", "senior"], "serve": "tarefa 2" },
+     { "id": "nota-fiscal", "nome": "Emissão de nota fiscal", "problema": "vender com nota sem digitar tudo de novo", "apps_com": 7, "reclamada": 1, "estado": "bloqueado", "motivo": "pede certificado digital e credenciamento na SEFAZ (cadastro e custo): decisão do dono", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "distributal", "sigo", "ra-rede-agua"] },
+     { "id": "vendas-por-rota", "nome": "Vendas por rota e da empresa toda", "problema": "o dono não sabe quanto cada rota vendeu nem o total", "apps_com": 7, "reclamada": 1, "estado": "parcial", "prova": "lista as 7 rotas com a etapa do dia", "fontes": ["sigo", "actana-gas", "actana-bebidas", "odoo", "maxima", "distributal", "totvs", "ra-rede-agua"], "serve": "tarefa 5" },
+-    { "id": "contas-a-receber", "nome": "Fiado e pagamento parcial a receber", "problema": "o fiado anotado no caderno some e ninguém cobra", "apps_com": 6, "reclamada": 0, "estado": "parcial", "prova": "pagamento parcial, fiado e pix a confirmar ficam como a receber", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 4" },
++    { "id": "contas-a-receber", "nome": "Fiado e pagamento parcial a receber", "problema": "o fiado anotado no caderno some e ninguém cobra", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "receber pendência baixa o saldo do cliente", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 4" },
+     { "id": "despesas", "nome": "Despesas fixas, variáveis e contas a pagar futuras", "problema": "não saber o lucro real nem o que vence na semana", "apps_com": 6, "reclamada": 0, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 5" },
+     { "id": "acesso-por-papel", "nome": "Acesso por papel (motorista, conferente, financeiro, dono)", "problema": "motorista vendo o caixa da empresa; ninguém sabe quem lançou o quê", "apps_com": 6, "reclamada": 1, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "senior", "ra-rede-agua"] },
+-    { "id": "cobranca", "nome": "Lista de cobrança dos pendentes e parciais", "problema": "o dono não sabe quem cobrar nem quanto", "apps_com": 5, "reclamada": 0, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal"], "serve": "tarefa 4" },
++    { "id": "cobranca", "nome": "Lista de cobrança dos pendentes e parciais", "problema": "o dono não sabe quem cobrar nem quanto", "apps_com": 5, "reclamada": 0, "estado": "tem", "prova": "dono vê quem cobrar", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal"], "serve": "tarefa 4" },
+     { "id": "fechamento-caixa", "nome": "Fechamento de caixa por rota/entregador", "problema": "o dinheiro que o motorista entrega não bate e ninguém sabe por quê", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "fechamento de caixa mostra a diferença entre o esperado e o contado", "fontes": ["actana-gas", "actana-bebidas", "maxima", "distributal"], "serve": "tarefa 4" },
+     { "id": "conferencia-carga", "nome": "Conferência de carga e retorno do caminhão", "problema": "água e garrafão somem entre a saída e a volta do caminhão", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "conferência da volta aponta a diferença com as vendas", "fontes": ["maxima", "totvs", "odoo", "actana-bebidas"], "serve": "tarefa 2" },
+-    { "id": "pix-a-confirmar", "nome": "Confirmar pagamentos por pix", "problema": "cliente mostra um pix que não caiu", "apps_com": 4, "reclamada": 0, "estado": "parcial", "prova": "pagamento parcial, fiado e pix a confirmar ficam como a receber", "fontes": ["actana-gas", "actana-bebidas", "distributal", "odoo"], "serve": "tarefa 4" },
++    { "id": "pix-a-confirmar", "nome": "Confirmar pagamentos por pix", "problema": "cliente mostra um pix que não caiu", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "confirmar pix tira o pedido das pendências", "fontes": ["actana-gas", "actana-bebidas", "distributal", "odoo"], "serve": "tarefa 4" },
+     { "id": "rota-gps", "nome": "Rota otimizada e GPS do caminhão", "problema": "caminhão andando à toa", "apps_com": 5, "reclamada": 0, "estado": "bloqueado", "motivo": "pede serviço de mapas com chave/pagamento; o dono não pediu", "fontes": ["sigo", "maxima", "senior", "actana-gas", "distributal"] },
+     { "id": "comodato-vasilhame", "nome": "Conta corrente de garrafões em comodato por cliente", "problema": "garrafão emprestado que nunca volta e ninguém sabe com quem está", "apps_com": 3, "reclamada": 0, "estado": "tem", "prova": "conta corrente de garrafões do cliente por marca", "fontes": ["totvs", "sigo", "odoo"], "serve": "tarefa 1" },
+     { "id": "pedido-do-cliente", "nome": "O cliente pede pelo app/WhatsApp", "problema": "pedido por telefone perdido", "apps_com": 4, "reclamada": 0, "estado": "fora", "motivo": "o dono pediu o controle interno (rotas, caixa, despesas), não um canal de pedidos do cliente", "fontes": ["sigo", "distributal", "actana-gas", "maxima"] },
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index 4c4d203..3dd2c7d 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,8 +7,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 0 |
+-| propostas | 0 |
++| rodadas | 1 |
++| propostas | 1 |
+ | nada a propor | 0 |
+ | acertou | 0 |
+ | cumpriu em parte | 0 |
+@@ -18,6 +18,7 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
++| [domínio em módulos](2026-12-16-1840-dominio-em-modulos.md) | maior arquivo de public/shared (linhas) | 457 | ≤ 300 | (aberta) |
+ 
+ ## Designer
+ 
+diff --git a/loop.config.json b/loop.config.json
+index daaf43c..8730075 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -56,6 +56,11 @@
+           "caminho": "/#/financeiro/6",
+           "nome": "Fechamento de caixa",
+           "faz": "o financeiro conta o dinheiro da rota (dinheiro − vales) e vê se bate, sobra ou falta"
++        },
++        {
++          "caminho": "/#/pendencias",
++          "nome": "Quem cobrar",
++          "faz": "o dono e o financeiro veem o fiado, o pago em parte e o pix a confirmar de todas as rotas, registram o recebimento e confirmam o pix"
+         }
+       ],
+       "evolucao": "/evolucao",
+@@ -306,6 +311,20 @@
+             "esperar": "#t-fechado"
+           }
+         ]
++      },
++      {
++        "arquivo": "11-pendencias.jpg",
++        "nome": "Quem cobrar",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/#/pendencias"
++          },
++          {
++            "esperar": ".pendencias li"
++          }
++        ]
+       }
+     ]
+   },
+@@ -391,7 +410,8 @@
+       "Confronto da volta com as vendas": null,
+       "Caixa das rotas": "painel-operador",
+       "Fechamento de caixa": "formulario-curto",
+-      "Caixa fechado com diferença": "conteudo-detalhe"
++      "Caixa fechado com diferença": "conteudo-detalhe",
++      "Quem cobrar": "painel-operador"
+     },
+     "acabamento": "acabamento-visual"
+   }
+diff --git a/public/app.css b/public/app.css
+index 6a1beae..37e03c9 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -122,3 +122,16 @@ input[type=file] { padding: .6rem .5rem; font-size: .95rem; }
+ .selo-fechada { background: var(--primaria-cont); color: var(--na-primaria-cont) !important; }
+ .rotas .selo + .selo { margin-left: .25rem; }
+ #previa-dif { font-weight: 600; color: var(--texto); }
++/* cobrança: os filtros lado a lado quando cabem; cada pendência com o valor e a ação a um toque */
++.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 .75rem; }
++.filtros select { width: 100%; min-width: 0; }
++.lista .pendencia > div { background: var(--cartao); border: 1px solid #c1c7ce; overflow-wrap: anywhere; }
++.pendencia .cliente { display: inline-flex; align-items: center; min-height: 48px; margin: -.5rem 0 -.25rem; }
++.pendencia .valor { color: var(--texto); }
++.pendencia .botao { margin-top: .5rem; justify-self: start; }
++.receber { margin-top: .5rem; }
++.receber summary { display: flex; align-items: center; min-height: 48px; padding: 0 1.25rem; border-radius: 999px; cursor: pointer;
++  border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; width: fit-content; }
++.receber[open] summary { margin-bottom: .75rem; }
++.form-receber { display: grid; }
++#ir-pendencias { width: 100%; }
+diff --git a/public/index.html b/public/index.html
+index fb2d7aa..c81e7b9 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -18,8 +18,10 @@
+   </main>
+   <script src="js/modo.js"></script>
+   <script src="shared/dominio.js"></script>
++  <script src="shared/cobranca.js"></script>
+   <script src="js/api.js"></script>
+   <script src="js/financeiro.js"></script>
++  <script src="js/pendencias.js"></script>
+   <script src="js/app.js"></script>
+ </body>
+ </html>
+diff --git a/public/js/api.js b/public/js/api.js
+index f43f653..0ee1e34 100644
+--- a/public/js/api.js
++++ b/public/js/api.js
+@@ -34,7 +34,7 @@
+   window.api = async function api(metodo, url, corpo) {
+     if (window.MODO_DEMO) {
+       const db = await abrirDemo();
+-      const r = window.Dominio.atender(db, metodo, "/" + url, corpo ? JSON.parse(JSON.stringify(corpo)) : {});
++      const r = window.Dominio.atender(db, metodo, "/" + url, corpo ? structuredClone(corpo) : {});
+       if (r.status >= 400) throw new Error(r.corpo.erro);
+       return r.corpo;
+     }
+diff --git a/public/js/app.js b/public/js/app.js
+index f82a345..e6830d5 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -65,9 +65,10 @@
+       <nav class="papeis" aria-label="Papéis">
+         <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
+         <a class="papel" href="#/conferente"><strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
+-        <a class="papel" href="#/financeiro"><strong>Financeiro</strong><span>Fechamento do caixa de cada rota: dinheiro − vales, contado e diferença</span></a>
++        <a class="papel" href="#/financeiro"><strong>Financeiro</strong><span>Fechamento do caixa de cada rota e as pendências a receber</span></a>
++        <a class="papel" href="#/pendencias"><strong>Dono</strong><span>Quem cobrar: fiado, pago em parte e pix a confirmar de todas as rotas</span></a>
+       </nav>
+-      <p class="apoio">O dono ganha as telas dele nas próximas versões: cobrança das pendências, despesas e o resultado por rota.</p>`;
++      <p class="apoio">As despesas e o resultado por rota chegam nas próximas versões.</p>`;
+   }
+ 
+   async function escolherRota(papel) {
+@@ -340,7 +341,7 @@
+         <div class="largo"><span>Devendo</span><strong>${reais(c.devendo_centavos)}</strong></div>
+       </section>
+       <h2>Movimento dos garrafões</h2>
+-      <ul class="lista extrato">${c.extrato.slice().reverse().map((m) => `
++      <ul class="lista extrato">${c.extrato.toReversed().map((m) => `
+         <li><div>
+           <strong>${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
+           ${m.data ? `<span>Entregou ${m.entregue_crystal} Crystal e ${m.entregue_iaia} Iaiá · voltaram ${m.vazios_crystal} e ${m.vazios_iaia} vazios</span>` : ""}
+@@ -453,7 +454,7 @@
+   }
+ 
+   // os ajudantes que as telas do financeiro (js/financeiro.js) usam
+-  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, linhaVale, api: (...a) => api(...a) };
++  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, SITUACAO, linhaVale, api: (...a) => api(...a) };
+ 
+   // ── roteador ────────────────────────────────────────────────────────────────────
+   async function rotear() {
+@@ -467,6 +468,8 @@
+       else if (partes[0] === "conferente") await diaConferente(Number(partes[1]));
+       else if (partes[0] === "cliente") await contaCliente(Number(partes[1]));
+       else if (partes[0] === "financeiro" && !partes[1]) await window.TelasFinanceiro.lista(FS);
++      else if (partes[0] === "pendencias") await window.TelasPendencias.tela(FS, "dono");
++      else if (partes[0] === "financeiro" && partes[1] === "pendencias") await window.TelasPendencias.tela(FS, "financeiro");
+       else if (partes[0] === "financeiro") await window.TelasFinanceiro.rota(FS, Number(partes[1]));
+       else throw new Error("Essa tela não existe.");
+       document.body.dataset.pronto = location.hash || "#/";
+diff --git a/public/js/financeiro.js b/public/js/financeiro.js
+index bb259ce..5fbc516 100644
+--- a/public/js/financeiro.js
++++ b/public/js/financeiro.js
+@@ -16,6 +16,7 @@
+     fs.conteudo.innerHTML = `
+       <h1>Caixa das rotas de hoje</h1>
+       <p class="apoio">${prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora."}</p>
++      <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">Pendências a receber de todas as rotas</a></p>
+       <ul class="lista rotas">${rotas.map((r) => {
+         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
+         return `<li><a href="#/financeiro/${r.id}">
+diff --git a/public/shared/dominio.js b/public/shared/dominio.js
+index 383349f..90ed681 100644
+--- a/public/shared/dominio.js
++++ b/public/shared/dominio.js
+@@ -51,6 +51,9 @@
+     id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL UNIQUE REFERENCES viagens(id),
+     dinheiro_centavos INTEGER NOT NULL, vales_centavos INTEGER NOT NULL, esperado_centavos INTEGER NOT NULL,
+     contado_centavos INTEGER NOT NULL, diferenca_centavos INTEGER NOT NULL, observacao TEXT NOT NULL DEFAULT '', fechado_em TEXT NOT NULL);
++  CREATE TABLE IF NOT EXISTS recebimentos (
++    id INTEGER PRIMARY KEY, pedido_id INTEGER NOT NULL REFERENCES pedidos(id), valor_centavos INTEGER NOT NULL,
++    forma TEXT NOT NULL, quem TEXT NOT NULL, observacao TEXT NOT NULL DEFAULT '', data TEXT NOT NULL, criado_em TEXT NOT NULL);
+   `;
+   // um comprovante de exemplo (um cupom desenhado, 30×40) pros dados de demonstração
+   const FOTO_EXEMPLO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAAAAADMeBXOAAAAMklEQVR42mM4ceIXTnDiBAPtpaOwAHrZTUWXDy6njYb5aJiTI62BADhcjilNQPfAeAwAicgeYS6OX9kAAAAASUVORK5CYII=";
+@@ -101,6 +104,7 @@
+     diaQueVoltou(db, 7, data, { placa: "ZXC-9G01", crystal: 420, iaia: 280 }, 1);
+     const esperado7 = diaDaRota(db, 7, data).resumo.dinheiro_a_entregar_centavos;
+     fecharCaixa(db, 7, { data, contado: esperado7 - 2000, observacao: "Motorista diz que deu troco a mais na Av. Ipê" });
++    EXTENSOES.forEach((x) => { if (x.semear) x.semear(db, data); });
+   }
+ 
+   // um dia inteiro de rota, sem sorteio: 20 clientes novos com o pedido, a volta conferida batendo e um vale
+@@ -298,7 +302,9 @@
+   function contaDoCliente(db, id) {
+     const c = db.get("SELECT c.*, r.nome AS rota FROM clientes c JOIN rotas r ON r.id = c.rota_id WHERE c.id = ?", [Number(id)]);
+     if (!c) throw new Recusa("Esse cliente não existe.", 404);
+-    const mov = db.all(`SELECT p.id, v.data, p.crystal, p.iaia, p.vazios_crystal, p.vazios_iaia, p.total_centavos, p.recebido_centavos, p.situacao, p.forma
++    // recebido_centavos é o que entrou na porta; o que o dono ou o financeiro receberam depois mora em recebimentos
++    const mov = db.all(`SELECT p.id, v.data, p.crystal, p.iaia, p.vazios_crystal, p.vazios_iaia, p.total_centavos, p.situacao, p.forma,
++      p.recebido_centavos + (SELECT COALESCE(SUM(r.valor_centavos),0) FROM recebimentos r WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix')) AS recebido_centavos
+       FROM pedidos p JOIN viagens v ON v.id = p.viagem_id WHERE p.cliente_id = ? ORDER BY v.data, p.id`, [c.id]);
+     const saldo = { crystal: c.comodato_inicial_crystal, iaia: c.comodato_inicial_iaia };
+     const extrato = [{ data: null, descricao: "Saldo anterior ao sistema", crystal: saldo.crystal, iaia: saldo.iaia, saldo_crystal: saldo.crystal, saldo_iaia: saldo.iaia }];
+@@ -408,6 +414,8 @@
+   }
+ 
+   // ── a API ──────────────────────────────────────────────────────────────────────────
++  // um módulo de fora (public/shared/cobranca.js…) acrescenta as rotas dele e o que semeia: o mesmo nos dois lados
++  const EXTENSOES = [];
+   const ROTAS_API = [
+     ["GET", /^\/api\/produtos$/, (db) => ({ marcas: MARCAS, produtos: db.all("SELECT * FROM produtos ORDER BY id") })],
+     ["GET", /^\/api\/rotas$/, (db, m, q) => ({ rotas: listarRotas(db, q.data) })],
+@@ -437,6 +445,13 @@
+     return { status: 404, corpo: { erro: "Esse endereço não existe na F.S. Distribuidora." } };
+   }
+ 
+-  const Dominio = { MARCAS, TIPOS_VALE, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
++  function estender(x) {
++    EXTENSOES.push(x);
++    (x.rotas || []).forEach((r) => { ROTAS_API.push(r); Dominio.rotasDaApi.push(r[0] + " " + r[1].source); });
++  }
++  const Dominio = { MARCAS, TIPOS_VALE, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, estender,
++    rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source),
++    // as peças que os módulos usam: as mesmas regras, sem copiar
++    interno: { Recusa, dataValida, rotaOuRecusa, lancarPedido, pedidoPorId, contaDoCliente } };
+   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
+ })(typeof self !== "undefined" ? self : this);
+diff --git a/server.js b/server.js
+index 0dea8b9..6e39802 100644
+--- a/server.js
++++ b/server.js
+@@ -3,7 +3,7 @@
+ const path = require("node:path");
+ const express = require("express");
+ const { DatabaseSync } = require("node:sqlite");
+-const Dominio = require("./public/shared/dominio.js");
++const Dominio = require("./public/shared/cobranca.js"); // o domínio com o módulo de cobrança acrescentado
+ 
+ function abrirBanco(arquivo) {
+   const bruto = new DatabaseSync(arquivo || ":memory:");
+@@ -39,6 +39,9 @@ function criarApp(opcoes = {}) {
+   app.post("/api/rotas/:id/fechamento", atender);
+   app.get("/api/clientes/:id", atender);
+   app.post("/api/clientes", atender);
++  app.get("/api/pendencias", atender);
++  app.post("/api/pedidos/:id/recebimento", atender);
++  app.post("/api/pedidos/:id/confirmar-pix", atender);
+   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe na F.S. Distribuidora." }));
+   app.use(express.static(path.join(__dirname, "public")));
+   app.locals.db = db;
+diff --git a/test/api.test.js b/test/api.test.js
+index f6eb663..09153cb 100644
+--- a/test/api.test.js
++++ b/test/api.test.js
+@@ -329,3 +329,101 @@ test("rota fechada não aceita pedido nem vale", async () => {
+   assert.equal(depois.fechamento.contado_centavos, dia.fechamento.contado_centavos);
+   a.fechar();
+ });
++
++test("receber pendência baixa o saldo do cliente", async () => {
++  const a = await subir();
++  // Escritório Lima & Souza: fiado de 2 Iaiá (R$ 24,00) hoje na Rota 1
++  const lista = (await a.chamar("GET", `/api/pendencias?hoje=${DATA}`)).corpo;
++  const fiado = lista.pendencias.find((p) => p.cliente === "Escritório Lima & Souza");
++  assert.equal(fiado.situacao, "pendente");
++  assert.equal(fiado.saldo_centavos, 2400);
++  assert.equal((await a.chamar("GET", `/api/clientes/${fiado.cliente_id}`)).corpo.devendo_centavos, 2400);
++  const demais = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { valor: 2500, forma: "dinheiro" });
++  assert.equal(demais.status, 400);
++  assert.match(demais.corpo.erro, /passou do que o cliente deve nesse pedido \(R\$ 24,00\)/);
++  const zero = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { valor: 0 });
++  assert.match(zero.corpo.erro, /maior que zero/);
++  const quem = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { valor: 100, quem: "motorista" });
++  assert.match(quem.corpo.erro, /o dono ou o financeiro/);
++  // paga uma parte no pix: o pedido vira "pago em parte" e o saldo baixa
++  const parte = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { data: DATA, valor: 1000, forma: "pix", quem: "dono" });
++  assert.equal(parte.status, 200);
++  assert.equal(parte.corpo.saldo_centavos, 1400);
++  assert.equal(parte.corpo.pedido.situacao, "parcial");
++  assert.equal(parte.corpo.cliente.devendo_centavos, 1400);
++  // o resto em dinheiro pelo financeiro: quitado, sai das pendências
++  const resto = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { data: DATA, valor: 1400, forma: "dinheiro", quem: "financeiro" });
++  assert.equal(resto.corpo.pedido.situacao, "pago");
++  assert.equal(resto.corpo.cliente.devendo_centavos, 0);
++  const depois = (await a.chamar("GET", `/api/pendencias?hoje=${DATA}`)).corpo;
++  assert.equal(depois.pendencias.some((p) => p.pedido_id === fiado.pedido_id), false);
++  assert.equal(depois.a_receber_centavos, lista.a_receber_centavos - 2400);
++  const pago = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { valor: 100 });
++  assert.equal(pago.status, 409);
++  assert.match(pago.corpo.erro, /já está pago/);
++  a.fechar();
++});
++
++test("recebimento depois não mexe no caixa da rota já fechado", async () => {
++  const a = await subir();
++  // Rota 7: caixa fechado faltando R$ 20,00; um fiado dela é pago no escritório
++  const dia = (await a.chamar("GET", `/api/rotas/7/dia?data=${DATA}`)).corpo;
++  const fiado = dia.pedidos.find((p) => p.situacao === "pendente");
++  const r = await a.chamar("POST", `/api/pedidos/${fiado.id}/recebimento`, { data: DATA, valor: fiado.total_centavos, forma: "dinheiro", quem: "financeiro" });
++  assert.equal(r.status, 200);
++  const depois = (await a.chamar("GET", `/api/rotas/7/dia?data=${DATA}`)).corpo;
++  assert.equal(depois.resumo.dinheiro_centavos, dia.resumo.dinheiro_centavos);
++  assert.equal(depois.resumo.dinheiro_a_entregar_centavos, dia.resumo.dinheiro_a_entregar_centavos);
++  assert.deepEqual(depois.fechamento, dia.fechamento);
++  a.fechar();
++});
++
++test("confirmar pix tira o pedido das pendências", async () => {
++  const a = await subir();
++  const lista = (await a.chamar("GET", `/api/pendencias?tipo=pix&hoje=${DATA}`)).corpo;
++  assert.ok(lista.pendencias.length > 0);
++  assert.ok(lista.pendencias.every((p) => p.situacao === "a_confirmar"));
++  const pix = lista.pendencias[0];
++  assert.equal(lista.a_confirmar_centavos, lista.pendencias.reduce((t, p) => t + p.recebido_centavos, 0));
++  // pix a confirmar não se "recebe" de novo: se confirma
++  const receber = await a.chamar("POST", `/api/pedidos/${pix.pedido_id}/recebimento`, { valor: 100 });
++  assert.equal(receber.status, 409);
++  assert.match(receber.corpo.erro, /só falta confirmar/);
++  const r = await a.chamar("POST", `/api/pedidos/${pix.pedido_id}/confirmar-pix`, { quem: "financeiro" });
++  assert.equal(r.status, 200);
++  assert.equal(r.corpo.pedido.situacao, "pago");
++  const depois = (await a.chamar("GET", `/api/pendencias?tipo=pix&hoje=${DATA}`)).corpo;
++  assert.equal(depois.pendencias.length, lista.pendencias.length - 1);
++  assert.equal(depois.a_confirmar_centavos, lista.a_confirmar_centavos - pix.recebido_centavos);
++  const deNovo = await a.chamar("POST", `/api/pedidos/${pix.pedido_id}/confirmar-pix`, {});
++  assert.equal(deNovo.status, 409);
++  assert.match(deNovo.corpo.erro, /não tem pix esperando confirmação/);
++  const naoExiste = await a.chamar("POST", "/api/pedidos/99999/confirmar-pix", {});
++  assert.equal(naoExiste.status, 404);
++  assert.match(naoExiste.corpo.erro, /Esse pedido não existe/);
++  a.fechar();
++});
++
++test("pendências de todas as rotas, da mais antiga, com filtro por rota e por tipo", async () => {
++  const a = await subir();
++  const todas = (await a.chamar("GET", `/api/pendencias?hoje=${DATA}`)).corpo;
++  assert.deepEqual(todas.quantos, { fiado: 11, parcial: 7, pix: 17 });
++  assert.equal(todas.pendencias[0].cliente, "Salão Bela Flor");
++  assert.equal(todas.pendencias[0].dias, 9);
++  assert.equal(new Set(todas.pendencias.map((p) => p.rota_id)).size, 6);
++  assert.equal(todas.a_receber_centavos, todas.pendencias.reduce((t, p) => t + p.saldo_centavos, 0));
++  // Bar do Tião: fiado de R$ 108,00 com R$ 50,00 pagos depois no balcão
++  const bar = todas.pendencias.find((p) => p.cliente === "Bar do Tião");
++  assert.equal(bar.situacao, "parcial");
++  assert.equal(bar.saldo_centavos, 5800);
++  const rota2 = (await a.chamar("GET", `/api/pendencias?rota=2&hoje=${DATA}`)).corpo;
++  assert.ok(rota2.pendencias.length > 0 && rota2.pendencias.every((p) => p.rota_id === 2));
++  const fiados = (await a.chamar("GET", `/api/pendencias?tipo=fiado&hoje=${DATA}`)).corpo;
++  assert.equal(fiados.pendencias.length, 11);
++  const tipoRuim = await a.chamar("GET", "/api/pendencias?tipo=cheque");
++  assert.equal(tipoRuim.status, 400);
++  assert.match(tipoRuim.corpo.erro, /fiado, pago em parte ou pix a confirmar/);
++  const rotaRuim = await a.chamar("GET", "/api/pendencias?rota=99");
++  assert.equal(rotaRuim.status, 404);
++  a.fechar();
++});
+diff --git a/test/congelados/pedido-com-vazios.json b/test/congelados/pedido-com-vazios.json
+index c83557e..43e3fb8 100644
+--- a/test/congelados/pedido-com-vazios.json
++++ b/test/congelados/pedido-com-vazios.json
+@@ -54,8 +54,8 @@
+         "status": 201,
+         "corpo": {
+           "pedido": {
+-            "id": 85,
+-            "viagem_id": 5,
++            "id": 90,
++            "viagem_id": 8,
+             "cliente_id": 4,
+             "crystal": 2,
+             "iaia": 1,
+@@ -90,7 +90,7 @@
+               },
+               {
+                 "data": "2026-03-10",
+-                "pedido_id": 85,
++                "pedido_id": 90,
+                 "descricao": "Pedido",
+                 "crystal": 1,
+                 "iaia": 1,
+@@ -136,7 +136,7 @@
+             },
+             {
+               "data": "2026-03-10",
+-              "pedido_id": 85,
++              "pedido_id": 90,
+               "descricao": "Pedido",
+               "crystal": 1,
+               "iaia": 1,
+diff --git a/test/e2e.js b/test/e2e.js
+index 66f8d68..4c9e131 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -55,7 +55,7 @@ async function conferirMarca(pagina, base, rotulo) {
+   await pagina.waitForSelector("#cliente");
+   await pagina.locator(".marca").dblclick();
+   await pagina.waitForSelector(".capa img");
+-  conferir(`${rotulo}: toque na marca do topo volta à tela inicial`, (await pagina.locator(".papel").count()) === 3 && (await pagina.evaluate(() => location.hash)) === "#/");
++  conferir(`${rotulo}: toque na marca do topo volta à tela inicial`, (await pagina.locator(".papel").count()) === 4 && (await pagina.evaluate(() => location.hash)) === "#/");
+ }
+ 
+ // o motorista lança um vale de combustível de R$ 50,00 com foto na Rota 1 e devolve o que a tela mostrou
+@@ -84,6 +84,56 @@ async function lancarVale(pagina, base) {
+   return vista;
+ }
+ 
++// 5. o dono vê quem cobrar em todas as rotas, filtra, registra um recebimento e confirma um pix; o financeiro chega lá
++async function cobranca(pagina, base) {
++  const txt = async (sel) => (await pagina.textContent(sel)).replace(/\s+/g, " ");
++  const reaisDe = (t) => Math.round(parseFloat(t.replace(/[^\d,]/g, "").replace(",", ".")) * 100);
++  await pagina.goto(base + "/#/");
++  await pagina.getByRole("link", { name: /Dono/ }).click();
++  await pagina.waitForSelector(".pendencias li");
++  const n = await pagina.locator(".pendencias li").count();
++  const primeira = await txt(".pendencias li");
++  conferir("dono vê quem cobrar", (await txt("h1")) === "Quem cobrar" && n >= 30 && new Set((await txt(".pendencias")).match(/Rota \d/g)).size === 6
++    && reaisDe(await txt("#p-total")) > 0 && (await txt("#t-pend")).startsWith(`${n} pendências`));
++  conferir("a pendência mais antiga vem primeiro, com desde quando", primeira.includes("Salão Bela Flor") && primeira.includes("Rota 4") && primeira.includes("(há 9 dias)") && primeira.includes("Deve R$ 40,00 de R$ 40,00"));
++  conferir("cobrança sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++  await pagina.selectOption("#f-tipo", "fiado");
++  await pagina.waitForFunction(() => document.querySelector("#t-pend") && !/^3\d/.test(document.querySelector("#t-pend").textContent));
++  conferir("filtro por tipo mostra só o fiado", (await pagina.locator(".pendencias .selo").allTextContents()).every((t) => t.startsWith("Fiado")));
++  await pagina.selectOption("#f-tipo", "");
++  await pagina.selectOption("#f-rota", "2");
++  await pagina.waitForFunction(() => document.querySelectorAll(".pendencias li").length === 2);
++  const antes = reaisDe(await txt("#p-total"));
++  const bar = pagina.locator(".pendencia", { hasText: "Bar do Tião" });
++  conferir("filtro por rota e o pago depois no balcão", (await bar.textContent()).replace(/\s+/g, " ").includes("Deve R$ 58,00 de R$ 108,00"));
++  await bar.locator("summary").click();
++  await bar.locator("input[name=valor]").fill("80,00");
++  await bar.locator("button[type=submit]").click();
++  await pagina.waitForSelector(".pendencia .erro:not([hidden])");
++  conferir("receber mais do que deve avisa com frase inteira", (await bar.locator(".erro").textContent()).includes("passou do que o cliente deve nesse pedido (R$ 58,00)"));
++  await bar.locator("input[name=valor]").fill("20,00");
++  await bar.locator("label", { hasText: "Pix" }).click();
++  await bar.locator("button[type=submit]").click();
++  await pagina.waitForSelector("#aviso .sucesso");
++  conferir("dono registra o recebimento pela tela e o saldo baixa", (await txt("#aviso")).includes("Recebido R$ 20,00 de Bar do Tião. Ainda deve R$ 38,00")
++    && (await txt(".pendencias")).includes("Deve R$ 38,00 de R$ 108,00") && reaisDe(await txt("#p-total")) === antes - 2000);
++  await pagina.selectOption("#f-rota", "");
++  await pagina.selectOption("#f-tipo", "pix");
++  await pagina.waitForFunction(() => document.querySelector(".confirmar-pix") && !document.querySelector(".form-receber"));
++  const pix = await pagina.locator(".pendencias li").count(), pixTotal = reaisDe(await txt("#p-pix"));
++  const quem = await pagina.locator(".confirmar-pix").first().getAttribute("data-cliente");
++  const valorPix = reaisDe(await pagina.locator(".pendencias li .valor").first().textContent());
++  await pagina.locator(".confirmar-pix").first().click();
++  await pagina.waitForSelector("#aviso .sucesso");
++  conferir("confirmar pix tira o pedido da lista", (await txt("#aviso")).includes(`Pix de ${quem} confirmado`) && (await pagina.locator(".pendencias li").count()) === pix - 1
++    && reaisDe(await txt("#p-pix")) === pixTotal - valorPix);
++  await pagina.goto(base + "/#/financeiro");
++  await pagina.getByRole("link", { name: "Pendências a receber de todas as rotas" }).click();
++  await pagina.waitForSelector("#t-pend");
++  conferir("financeiro também abre as pendências de todas as rotas", (await txt("h1")) === "Quem cobrar" && (await txt("#topo-sub")).includes("financeiro"));
++  await pagina.selectOption("#f-tipo", "");
++}
++
+ const ouvir = (app) => new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
+ 
+ async function tarefaPedido(pagina, base, rotulo) {
+@@ -125,8 +175,8 @@ async function tarefaPedido(pagina, base, rotulo) {
+   const base = `http://localhost:${srv.address().port}`;
+   try {
+     await pagina.goto(base + "/");
+-    conferir("início mostra os papéis motorista, conferente e financeiro", (await pagina.locator(".papel").count()) === 3
+-      && (await pagina.textContent(".papeis")).includes("Financeiro"));
++    conferir("início mostra os papéis motorista, conferente, financeiro e dono", (await pagina.locator(".papel").count()) === 4
++      && (await pagina.textContent(".papeis")).includes("Financeiro") && (await pagina.textContent(".papeis")).includes("Dono"));
+     await conferirMarca(pagina, base, "servidor");
+     await tarefaPedido(pagina, base, "servidor");
+ 
+@@ -218,6 +268,7 @@ async function tarefaPedido(pagina, base, rotulo) {
+     await pagina.goto(base + "/#/motorista/6");
+     await pagina.waitForSelector("#caixa-fechado");
+     conferir("rota fechada não aceita mais vale na tela do motorista", (await pagina.locator("#form-vale").count()) === 0 && (await pagina.locator("#form-pedido").count()) === 0);
++    await cobranca(pagina, base);
+   } finally { srv.close(); }
+ 
+   // 4. a demonstração estática (o que o dono abre no Pages), sem servidor de API
+@@ -236,6 +287,13 @@ async function tarefaPedido(pagina, base, rotulo) {
+     await pagina.goto(`http://localhost:${srv2.address().port}/app/#/financeiro/7`);
+     await pagina.waitForSelector("#t-fechado");
+     conferir("demonstração: financeiro vê o caixa fechado da Rota 7 faltando R$ 20,00", (await pagina.textContent("#f-diferenca")).replace(/\s/g, " ") === "Faltando R$ 20,00");
++    await pagina.goto(`http://localhost:${srv2.address().port}/app/#/pendencias`);
++    await pagina.waitForSelector(".pendencias li");
++    const nDemo = await pagina.locator(".pendencias li").count();
++    await pagina.locator(".confirmar-pix").first().click();
++    await pagina.waitForSelector("#aviso .sucesso");
++    conferir("demonstração: dono vê quem cobrar e confirma um pix", nDemo >= 30 && (await pagina.textContent(".pendencias li")).includes("Salão Bela Flor")
++      && (await pagina.locator(".pendencias li").count()) === nDemo - 1);
+   } finally {
+     srv2.close();
+     require("node:fs").rmSync(pasta, { recursive: true, force: true });
+diff --git a/docs/decisoes/2026-12-16-1840-decisao-recebimento-depois.md b/docs/decisoes/2026-12-16-1840-decisao-recebimento-depois.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-16-1840-decisao-recebimento-depois.md
+@@ -0,0 +1,21 @@
++# Decisão: o recebimento depois não mexe no caixa da rota
++
++Decidido pelo loop — o dono pode trocar em `produto.decidido_pelo_dono`.
++
++**A pergunta.** O dono pediu "dono (faz a cobrança de pagamentos pendentes ou parciais)" e "pagamentos não
++confirmados ou pagos parcialmente caem e acompanhamento para o dono e financeiro". Quando o cliente paga dias depois
++(no escritório, pro dono ou pro financeiro), esse dinheiro entra onde, se o caixa daquela rota já foi fechado?
++
++**Opções.**
++1. Somar no `recebido_centavos` do pedido: o dia da rota mudaria por baixo do fechamento (o "dinheiro a entregar" e
++   a lista do financeiro mostrariam outro número que o fechado) — o motorista pareceria dever dinheiro que nunca levou.
++2. Reabrir o caixa da rota: desfaz o que o financeiro conferiu; pior ainda.
++3. **(escolhida)** Um registro à parte, `recebimentos` (pedido, valor, dinheiro ou pix, quem recebeu — dono ou
++   financeiro —, a data em que chegou). O pedido guarda o que entrou **na porta**; o dia da rota e o fechamento só
++   somam isso. A dívida do cliente (`devendo_centavos`, a lista de cobrança) desconta os dois. É o que os ERPs de
++   distribuidora fazem: o acerto do entregador é um caixa, o contas a receber é outro.
++
++**Consequências.** Quitado, o pedido vira "Pago"; pago em parte depois, um fiado vira "Pago em parte". O pix a
++confirmar não se "recebe": se confirma (registro `pix_confirmado`, sem somar de novo). Pix que não caiu ainda não tem
++botão — ficou na Prioridade média do backlog. O próximo passo natural é o caixa do escritório (quanto o dono e o
++financeiro receberam por dia), que entra com o painel do dono.
+diff --git a/docs/decisoes/2026-12-16-1840-dominio-em-modulos.md b/docs/decisoes/2026-12-16-1840-dominio-em-modulos.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-16-1840-dominio-em-modulos.md
+@@ -0,0 +1,40 @@
++# Proposta do Arquiteto: o domínio em módulos que se registram (sem build)
++
++Data: 2026-12-16 18:40 · Rodada: pendências (Dev + Arquiteto)
++
++## O problema, com números
++
++- `public/shared/dominio.js` tinha **442 linhas** no começo desta rodada; o limite da saúde é **600** por arquivo.
++  Só a cobrança (lista, recebimento, confirmação do pix e a demonstração dela) somava ~110 linhas: no mesmo arquivo,
++  ele iria a ~555 linhas, e a próxima entrega (despesas) passaria do limite.
++- O arquivo mistura quatro assuntos: o esquema e as regras do dia da rota, o caixa (vales e fechamento), a
++  demonstração (`semear` e os nomes de exemplo, ~90 linhas) e a API.
++- Ele roda nos dois lados (node:sqlite no servidor, sql.js no navegador do Pages) sem build: qualquer divisão tem
++  que continuar sendo `<script>` comum no navegador e `require` no node.
++
++## As opções
++
++1. **Deixar como está** até estourar: a próxima rodada de despesas cairia no limite e teria de dividir às pressas.
++2. **ES modules (`import`/`export`)**: o navegador aceita, mas o servidor é CommonJS e a demonstração carrega por
++   `<script>`; mudaria o servidor, o `api.js`, o `demo.js` e os testes de uma vez.
++3. **Módulos UMD que se registram no domínio** (recomendada): `dominio.js` expõe `Dominio.estender({ rotas, semear })`
++   e `Dominio.interno` (as regras que os módulos reusam: `Recusa`, `dataValida`, `lancarPedido`…). Cada módulo é um
++   arquivo UMD que, no node, faz `require("./dominio.js")` e, no navegador, usa `window.Dominio`; o servidor faz
++   `require` do último módulo e o `index.html` carrega os `<script>` em ordem. Sem build, sem dependência nova.
++
++## O plano, em passos pequenos
++
++1. **(feito nesta rodada)** `Dominio.estender` + `public/shared/cobranca.js` (pendências, recebimento, pix): a cobrança
++   já nasceu fora do `dominio.js`.
++2. **(arquitetura)** `public/shared/caixa.js`: vales e fechamento de caixa saem do `dominio.js` pelo mesmo caminho.
++3. `public/shared/demonstracao.js`: o `semear` e os nomes de exemplo saem do `dominio.js` (só a demonstração usa).
++4. Despesas (próxima entrega do dono) já nascem em `public/shared/despesas.js`.
++
++## O número da saúde que vai mudar
++
++- **Maior arquivo de `public/shared`: `dominio.js` 457 linhas (depois desta rodada) → no máximo 300** ao fim do
++  passo 3; nenhum arquivo de `public/shared` acima de 300.
++- Guia web (`legacy-scan` em `public/js` e `public/shared`): **2 achados → 0** nesta rodada (`toReversed()` no
++  extrato do cliente e `structuredClone` na API da demonstração).
++
++Sinal que a proposta promete apagar: arquivo perto do limite de 600 linhas.
+diff --git a/public/js/pendencias.js b/public/js/pendencias.js
+new file
+--- /dev/null
++++ b/public/js/pendencias.js
+@@ -0,0 +1,89 @@
++// A tela de cobrança do dono e do financeiro: fiado, pago em parte e pix a confirmar de todas as rotas, do mais antigo
++// pro mais novo, com o filtro por rota e por tipo; em cada pedido, "Registrar recebimento" (tudo ou uma parte, dinheiro
++// ou pix) ou "Confirmar pix". Usa os ajudantes do app.js (fs).
++(function () {
++  "use strict";
++  const filtro = { rota: "", tipo: "" };
++  const TIPOS = [["", "Todos os tipos"], ["fiado", "Fiado"], ["parcial", "Pago em parte"], ["pix", "Pix a confirmar"]];
++  const haQuanto = (d) => (d === 0 ? "hoje" : d === 1 ? "há 1 dia" : `há ${d} dias`);
++
++  async function tela(fs, papel, aviso) {
++    fs.sub(papel === "dono" ? "dono · cobrança" : "financeiro · pendências");
++    const busca = new URLSearchParams(Object.entries(filtro).filter(([, v]) => v)).toString();
++    const [p, { rotas }] = await Promise.all([fs.api("GET", "api/pendencias" + (busca ? "?" + busca : "")), fs.api("GET", "api/rotas")]);
++    const opcao = (v, nome, atual) => `<option value="${v}"${String(v) === atual ? " selected" : ""}>${fs.esc(nome)}</option>`;
++    fs.conteudo.innerHTML = `
++      <h1>Quem cobrar</h1>
++      <p class="apoio">Fiado, pago em parte e pix a confirmar de todas as rotas, do mais antigo pro mais novo.</p>
++      <section class="resumo" aria-label="Total das pendências">
++        <div class="largo destaque"><span>A receber${filtro.rota || filtro.tipo ? " (no filtro)" : ""}</span><strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></div>
++        <div><span>Pix a confirmar</span><strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></div>
++        <div><span>Clientes</span><strong>${p.clientes}</strong></div>
++        <div><span>Fiado</span><strong>${p.quantos.fiado}</strong></div>
++        <div><span>Pago em parte</span><strong>${p.quantos.parcial}</strong></div>
++      </section>
++      <form id="filtro-pend" class="filtros" aria-label="Filtrar pendências">
++        <div class="campo"><label for="f-rota">Rota</label>
++          <select id="f-rota" name="rota">${opcao("", "Todas as rotas", filtro.rota)}${rotas.map((r) => opcao(r.id, r.nome, filtro.rota)).join("")}</select></div>
++        <div class="campo"><label for="f-tipo">Tipo</label>
++          <select id="f-tipo" name="tipo">${TIPOS.map(([v, n]) => opcao(v, n, filtro.tipo)).join("")}</select></div>
++      </form>
++      <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
++      <h2 id="t-pend">${p.pendencias.length} pendência${p.pendencias.length === 1 ? "" : "s"}</h2>
++      ${p.pendencias.length ? `<ul class="lista pendencias" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
++        : `<p class="vazio">Nenhuma pendência${filtro.rota || filtro.tipo ? " neste filtro" : ""}: ninguém pra cobrar.</p>`}
++      <p><a class="botao" href="${papel === "dono" ? "#/" : "#/financeiro"}">${papel === "dono" ? "Voltar ao início" : "Caixa das rotas"}</a></p>`;
++    fs.$("#filtro-pend").addEventListener("change", (e) => { filtro[e.target.name] = e.target.value; tela(fs, papel).catch(() => {}); });
++    fs.conteudo.querySelectorAll(".confirmar-pix").forEach((b) => b.addEventListener("click", () => confirmar(fs, papel, b)));
++    fs.conteudo.querySelectorAll(".form-receber").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); receber(fs, papel, f); }));
++  }
++
++  function linha(fs, x) {
++    const pix = x.situacao === "a_confirmar";
++    const valor = pix ? `Pix de <strong>${fs.reais(x.recebido_centavos)}</strong> a confirmar`
++      : `Deve <strong>${fs.reais(x.saldo_centavos)}</strong> de ${fs.reais(x.total_centavos)}`;
++    const id = x.pedido_id;
++    return `<li class="pendencia" id="pend-${id}"><div>
++      <a class="cliente" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
++      <span>${fs.esc(x.rota)} · desde ${fs.dataBR(x.data)} (${haQuanto(x.dias)})</span>
++      <span class="valor"><span class="selo selo-${x.situacao}">${fs.SITUACAO[x.situacao]}</span> ${valor}</span>
++      ${pix ? `<button type="button" class="botao confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">Confirmar pix</button>`
++        : `<details class="receber"><summary>Registrar recebimento</summary>
++        <form class="form-receber" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}" novalidate>
++          <div class="campo"><label for="valor-${id}">Quanto pagou (R$)</label>
++            <input id="valor-${id}" name="valor" type="text" inputmode="decimal" autocomplete="off" value="${(x.saldo_centavos / 100).toFixed(2).replace(".", ",")}"></div>
++          <fieldset><legend>Como pagou</legend><div class="opcoes">
++            <label><input type="radio" name="forma" value="dinheiro" checked> Dinheiro</label>
++            <label><input type="radio" name="forma" value="pix"> Pix</label>
++          </div></fieldset>
++          <p class="erro" role="alert" hidden></p>
++          <button type="submit" class="botao primario">Registrar recebimento</button>
++        </form></details>`}
++    </div></li>`;
++  }
++
++  async function receber(fs, papel, form) {
++    const erro = form.querySelector(".erro"); erro.hidden = true;
++    const valor = fs.centavos(form.elements.valor.value);
++    const falhar = (msg) => { erro.textContent = msg; erro.hidden = false; form.elements.valor.focus(); };
++    if (!(valor > 0)) return falhar("Informe quanto o cliente pagou, em reais, maior que zero.");
++    const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
++    try {
++      const r = await fs.api("POST", `api/pedidos/${form.dataset.pedido}/recebimento`, { valor, forma: form.elements.forma.value, quem: papel, data: window.Dominio.hojeLocal() });
++      const resto = r.saldo_centavos ? `Ainda deve ${fs.reais(r.saldo_centavos)} nesse pedido.` : "Pedido quitado: saiu da lista.";
++      await tela(fs, papel, `<p class="cartao sucesso">Recebido <strong>${fs.reais(valor)}</strong> de <strong>${fs.esc(form.dataset.cliente)}</strong>. ${resto}</p>`);
++      fs.$("#aviso").focus();
++    } catch (ex) { falhar(ex.message); botao.disabled = false; }
++  }
++
++  async function confirmar(fs, papel, b) {
++    b.disabled = true;
++    try {
++      await fs.api("POST", `api/pedidos/${b.dataset.pedido}/confirmar-pix`, { quem: papel, data: window.Dominio.hojeLocal() });
++      await tela(fs, papel, `<p class="cartao sucesso">Pix de <strong>${fs.esc(b.dataset.cliente)}</strong> confirmado: saiu da lista.</p>`);
++    } catch (ex) { await tela(fs, papel, `<p class="cartao aviso">${fs.esc(ex.message)}</p>`); }
++    fs.$("#aviso").focus();
++  }
++
++  window.TelasPendencias = { tela };
++})();
+diff --git a/public/shared/cobranca.js b/public/shared/cobranca.js
+new file
+--- /dev/null
++++ b/public/shared/cobranca.js
+@@ -0,0 +1,111 @@
++// A cobrança: fiado, pago em parte e pix a confirmar de todas as rotas, o recebimento depois (no escritório, pelo dono
++// ou pelo financeiro) e a confirmação do pix. Módulo do domínio (public/shared/dominio.js): roda igual no servidor e
++// na demonstração do navegador, sem build.
++//
++// O caixa da rota não muda: o recebimento depois é dinheiro que chega ao escritório num outro dia, não o que o
++// motorista trouxe. Ele vai pra tabela recebimentos (com a data em que chegou e quem recebeu); o pedido guarda o que
++// entrou na porta (recebido_centavos), e o dia da rota e o fechamento continuam somando só isso.
++(function (raiz) {
++  "use strict";
++  const Dominio = typeof module !== "undefined" && module.exports ? require("./dominio.js") : raiz.Dominio;
++  const { Recusa, dataValida, rotaOuRecusa, lancarPedido, pedidoPorId, contaDoCliente } = Dominio.interno;
++
++  const FORMAS = ["dinheiro", "pix"];
++  const QUEM = ["dono", "financeiro"];
++  const TIPOS = { fiado: "pendente", parcial: "parcial", pix: "a_confirmar" };
++  const reais = (c) => "R$ " + (c / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
++  const diasEntre = (de, ate) => Math.round((Date.parse(ate) - Date.parse(de)) / 86400000);
++
++  // o que o cliente ainda deve num pedido: o total − o que pagou na porta − o que pagou depois
++  const SALDO = `p.total_centavos - p.recebido_centavos - (SELECT COALESCE(SUM(r.valor_centavos),0) FROM recebimentos r
++    WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix'))`;
++
++  function pendencias(db, q) {
++    const hoje = dataValida(q.hoje);
++    const filtro = [], params = [];
++    if (q.rota) { rotaOuRecusa(db, q.rota); filtro.push("v.rota_id = ?"); params.push(Number(q.rota)); }
++    if (q.tipo) {
++      if (!TIPOS[q.tipo]) throw new Recusa("Escolha o tipo da pendência: fiado, pago em parte ou pix a confirmar.");
++      filtro.push("p.situacao = ?"); params.push(TIPOS[q.tipo]);
++    }
++    const lista = db.all(`SELECT p.id AS pedido_id, p.cliente_id, c.nome AS cliente, v.rota_id, r.nome AS rota, v.data, p.situacao,
++        p.forma, p.total_centavos, p.recebido_centavos, ${SALDO} AS saldo_centavos
++      FROM pedidos p JOIN viagens v ON v.id = p.viagem_id JOIN clientes c ON c.id = p.cliente_id JOIN rotas r ON r.id = v.rota_id
++      WHERE p.situacao IN ('pendente','parcial','a_confirmar') ${filtro.map((f) => "AND " + f).join(" ")}
++      ORDER BY v.data, p.id`, params);
++    lista.forEach((l) => { l.dias = Math.max(0, diasEntre(l.data, hoje)); });
++    const soma = (sit, campo) => lista.filter((l) => !sit || l.situacao === sit).reduce((t, l) => t + l[campo], 0);
++    return {
++      hoje, pendencias: lista,
++      a_receber_centavos: soma(null, "saldo_centavos"), a_confirmar_centavos: soma("a_confirmar", "recebido_centavos"),
++      quantos: { fiado: lista.filter((l) => l.situacao === "pendente").length, parcial: lista.filter((l) => l.situacao === "parcial").length,
++        pix: lista.filter((l) => l.situacao === "a_confirmar").length },
++      clientes: new Set(lista.map((l) => l.cliente_id)).size,
++    };
++  }
++
++  function pedidoOuRecusa(db, id) {
++    const p = db.get(`SELECT p.*, ${SALDO} AS saldo_centavos FROM pedidos p WHERE p.id = ?`, [Number(id)]);
++    if (!p) throw new Recusa("Esse pedido não existe.", 404);
++    return p;
++  }
++  function quemValido(q) {
++    const quem = q || "dono";
++    if (!QUEM.includes(quem)) throw new Recusa("Diga quem recebeu: o dono ou o financeiro.");
++    return quem;
++  }
++
++  // o cliente pagou depois (tudo ou uma parte, em dinheiro ou pix): baixa o saldo dele; quitado, o pedido vira pago
++  function receber(db, id, c) {
++    const p = pedidoOuRecusa(db, id);
++    if (p.situacao === "a_confirmar") throw new Recusa("Esse pedido foi pago no pix e só falta confirmar: toque em \"Confirmar pix\".", 409);
++    if (p.saldo_centavos <= 0) throw new Recusa("Esse pedido já está pago: não há nada a receber.", 409);
++    const valor = Number(c.valor);
++    if (!Number.isInteger(valor) || valor <= 0) throw new Recusa("Informe quanto o cliente pagou, em reais, maior que zero.");
++    if (valor > p.saldo_centavos) throw new Recusa(`O valor passou do que o cliente deve nesse pedido (${reais(p.saldo_centavos)}): confira.`);
++    const forma = c.forma || "dinheiro";
++    if (!FORMAS.includes(forma)) throw new Recusa("Forma de pagamento inválida: escolha dinheiro ou pix.");
++    const observacao = String(c.observacao || "").trim();
++    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
++    const data = dataValida(c.data);
++    db.run("INSERT INTO recebimentos (pedido_id, valor_centavos, forma, quem, observacao, data, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)",
++      [p.id, valor, forma, quemValido(c.quem), observacao, data, new Date().toISOString()]);
++    const saldo = p.saldo_centavos - valor;
++    db.run("UPDATE pedidos SET situacao = ? WHERE id = ?", [saldo === 0 ? "pago" : "parcial", p.id]);
++    return { pedido: pedidoPorId(db, p.id), saldo_centavos: saldo, cliente: contaDoCliente(db, p.cliente_id) };
++  }
++
++  // o pix caiu na conta: o pedido sai das pendências (o valor já estava no pix do dia da rota)
++  function confirmarPix(db, id, c) {
++    const p = pedidoOuRecusa(db, id);
++    if (p.situacao !== "a_confirmar") throw new Recusa("Esse pedido não tem pix esperando confirmação.", 409);
++    db.run("INSERT INTO recebimentos (pedido_id, valor_centavos, forma, quem, observacao, data, criado_em) VALUES (?, ?, 'pix_confirmado', ?, '', ?, ?)",
++      [p.id, p.recebido_centavos, quemValido(c.quem), dataValida(c.data), new Date().toISOString()]);
++    db.run("UPDATE pedidos SET situacao = 'pago' WHERE id = ?", [p.id]);
++    return { pedido: pedidoPorId(db, p.id) };
++  }
++
++  // a demonstração: pendências de dias atrás em outras rotas, pro dono ver "desde quando" e cobrar
++  function semear(db, data) {
++    const antes = (n) => new Date(Date.parse(data) - n * 86400000).toISOString().slice(0, 10);
++    const id = (nome) => db.get("SELECT id FROM clientes WHERE nome = ?", [nome]).id;
++    const p = (rota, d, nome, crystal, iaia, pagamento) => lancarPedido(db, rota, { data: antes(d), cliente_id: id(nome), crystal, iaia,
++      vazios_crystal: crystal, vazios_iaia: iaia, pagamento }).pedido;
++    p(4, 9, "Salão Bela Flor", 2, 1, { tipo: "fiado" });
++    p(4, 9, "Clínica Sorriso", 0, 4, { tipo: "total", forma: "pix" });
++    const bar = p(2, 3, "Bar do Tião", 6, 2, { tipo: "fiado" });
++    receber(db, bar.id, { valor: 5000, forma: "dinheiro", quem: "dono", data: antes(1), observacao: "Pagou parte no balcão" });
++    p(2, 3, "Igreja Nova Vida", 0, 8, { tipo: "parcial", forma: "pix", valor: 4000 });
++    p(5, 1, "Sítio Boa Esperança", 10, 0, { tipo: "fiado" });
++  }
++
++  Dominio.estender({
++    semear,
++    rotas: [
++      ["GET", /^\/api\/pendencias$/, (db, m, q) => pendencias(db, q)],
++      ["POST", /^\/api\/pedidos\/(\d+)\/recebimento$/, (db, m, q, c) => receber(db, m[1], c)],
++      ["POST", /^\/api\/pedidos\/(\d+)\/confirmar-pix$/, (db, m, q, c) => confirmarPix(db, m[1], c)],
++    ],
++  });
++  if (typeof module !== "undefined" && module.exports) module.exports = Dominio;
++})(typeof self !== "undefined" ? self : this);

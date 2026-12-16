@@ -122,3 +122,16 @@ input[type=file] { padding: .6rem .5rem; font-size: .95rem; }
 .selo-fechada { background: var(--primaria-cont); color: var(--na-primaria-cont) !important; }
 .rotas .selo + .selo { margin-left: .25rem; }
 #previa-dif { font-weight: 600; color: var(--texto); }
+/* cobrança: os filtros lado a lado quando cabem; cada pendência com o valor e a ação a um toque */
+.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 .75rem; }
+.filtros select { width: 100%; min-width: 0; }
+.lista .pendencia > div { background: var(--cartao); border: 1px solid #c1c7ce; overflow-wrap: anywhere; }
+.pendencia .cliente { display: inline-flex; align-items: center; min-height: 48px; margin: -.5rem 0 -.25rem; }
+.pendencia .valor { color: var(--texto); }
+.pendencia .botao { margin-top: .5rem; justify-self: start; }
+.receber { margin-top: .5rem; }
+.receber summary { display: flex; align-items: center; min-height: 48px; padding: 0 1.25rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; width: fit-content; }
+.receber[open] summary { margin-bottom: .75rem; }
+.form-receber { display: grid; }
+#ir-pendencias { width: 100%; }

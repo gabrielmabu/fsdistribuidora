@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T18:30:01.013Z",
+  "atualizado": "2026-12-16T18:36:47.849Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 5,
+      "rodadas": 6,
       "pastas": [
+        "2026-12-16-1536-dev",
         "2026-12-16-1529-dev",
         "2026-12-16-1524-dev",
         "2026-12-16-1516-dev",
@@ -28,9 +29,9 @@
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Fechamento de caixa da rota pelo financeiro",
-        "data": "2026-12-16T18:29:49.334Z",
-        "pasta": "2026-12-16-1529-dev",
+        "titulo": "Quem cobrar: pendências de todas as rotas pro dono e o financeiro",
+        "data": "2026-12-16T18:36:35.247Z",
+        "pasta": "2026-12-16-1536-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -70,12 +71,19 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 1,
+      "pastas": [
+        "2026-12-16-1536-dev"
+      ],
+      "ultima": {
+        "titulo": "Quem cobrar: pendências de todas as rotas pro dono e o financeiro",
+        "data": "2026-12-16T18:36:35.247Z",
+        "pasta": "2026-12-16-1536-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": {
-        "rodadas": 0,
-        "propostas": 0,
+        "rodadas": 1,
+        "propostas": 1,
         "nada_a_propor": 0,
         "acertou": 0,
         "em_parte": 0,

@@ -65,9 +65,10 @@
       <nav class="papeis" aria-label="Papéis">
         <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
         <a class="papel" href="#/conferente"><strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
-        <a class="papel" href="#/financeiro"><strong>Financeiro</strong><span>Fechamento do caixa de cada rota: dinheiro − vales, contado e diferença</span></a>
+        <a class="papel" href="#/financeiro"><strong>Financeiro</strong><span>Fechamento do caixa de cada rota e as pendências a receber</span></a>
+        <a class="papel" href="#/pendencias"><strong>Dono</strong><span>Quem cobrar: fiado, pago em parte e pix a confirmar de todas as rotas</span></a>
       </nav>
-      <p class="apoio">O dono ganha as telas dele nas próximas versões: cobrança das pendências, despesas e o resultado por rota.</p>`;
+      <p class="apoio">As despesas e o resultado por rota chegam nas próximas versões.</p>`;
   }
 
   async function escolherRota(papel) {
@@ -340,7 +341,7 @@
         <div class="largo"><span>Devendo</span><strong>${reais(c.devendo_centavos)}</strong></div>
       </section>
       <h2>Movimento dos garrafões</h2>
-      <ul class="lista extrato">${c.extrato.slice().reverse().map((m) => `
+      <ul class="lista extrato">${c.extrato.toReversed().map((m) => `
         <li><div>
           <strong>${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
           ${m.data ? `<span>Entregou ${m.entregue_crystal} Crystal e ${m.entregue_iaia} Iaiá · voltaram ${m.vazios_crystal} e ${m.vazios_iaia} vazios</span>` : ""}
@@ -453,7 +454,7 @@
   }
 
   // os ajudantes que as telas do financeiro (js/financeiro.js) usam
-  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, linhaVale, api: (...a) => api(...a) };
+  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, SITUACAO, linhaVale, api: (...a) => api(...a) };
 
   // ── roteador ────────────────────────────────────────────────────────────────────
   async function rotear() {
@@ -467,6 +468,8 @@
       else if (partes[0] === "conferente") await diaConferente(Number(partes[1]));
       else if (partes[0] === "cliente") await contaCliente(Number(partes[1]));
       else if (partes[0] === "financeiro" && !partes[1]) await window.TelasFinanceiro.lista(FS);
+      else if (partes[0] === "pendencias") await window.TelasPendencias.tela(FS, "dono");
+      else if (partes[0] === "financeiro" && partes[1] === "pendencias") await window.TelasPendencias.tela(FS, "financeiro");
       else if (partes[0] === "financeiro") await window.TelasFinanceiro.rota(FS, Number(partes[1]));
       else throw new Error("Essa tela não existe.");
       document.body.dataset.pronto = location.hash || "#/";

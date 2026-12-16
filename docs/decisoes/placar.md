@@ -7,8 +7,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 0 |
-| propostas | 0 |
+| rodadas | 1 |
+| propostas | 1 |
 | nada a propor | 0 |
 | acertou | 0 |
 | cumpriu em parte | 0 |
@@ -18,6 +18,7 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
+| [domínio em módulos](2026-12-16-1840-dominio-em-modulos.md) | maior arquivo de public/shared (linhas) | 457 | ≤ 300 | (aberta) |
 
 ## Designer
 

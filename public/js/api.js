@@ -34,7 +34,7 @@
   window.api = async function api(metodo, url, corpo) {
     if (window.MODO_DEMO) {
       const db = await abrirDemo();
-      const r = window.Dominio.atender(db, metodo, "/" + url, corpo ? JSON.parse(JSON.stringify(corpo)) : {});
+      const r = window.Dominio.atender(db, metodo, "/" + url, corpo ? structuredClone(corpo) : {});
       if (r.status >= 400) throw new Error(r.corpo.erro);
       return r.corpo;
     }

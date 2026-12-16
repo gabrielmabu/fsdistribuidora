@@ -329,3 +329,101 @@ test("rota fechada não aceita pedido nem vale", async () => {
   assert.equal(depois.fechamento.contado_centavos, dia.fechamento.contado_centavos);
   a.fechar();
 });
+
+test("receber pendência baixa o saldo do cliente", async () => {
+  const a = await subir();
+  // Escritório Lima & Souza: fiado de 2 Iaiá (R$ 24,00) hoje na Rota 1
+  const lista = (await a.chamar("GET", `/api/pendencias?hoje=${DATA}`)).corpo;
+  const fiado = lista.pendencias.find((p) => p.cliente === "Escritório Lima & Souza");
+  assert.equal(fiado.situacao, "pendente");
+  assert.equal(fiado.saldo_centavos, 2400);
+  assert.equal((await a.chamar("GET", `/api/clientes/${fiado.cliente_id}`)).corpo.devendo_centavos, 2400);
+  const demais = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { valor: 2500, forma: "dinheiro" });
+  assert.equal(demais.status, 400);
+  assert.match(demais.corpo.erro, /passou do que o cliente deve nesse pedido \(R\$ 24,00\)/);
+  const zero = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { valor: 0 });
+  assert.match(zero.corpo.erro, /maior que zero/);
+  const quem = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { valor: 100, quem: "motorista" });
+  assert.match(quem.corpo.erro, /o dono ou o financeiro/);
+  // paga uma parte no pix: o pedido vira "pago em parte" e o saldo baixa
+  const parte = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { data: DATA, valor: 1000, forma: "pix", quem: "dono" });
+  assert.equal(parte.status, 200);
+  assert.equal(parte.corpo.saldo_centavos, 1400);
+  assert.equal(parte.corpo.pedido.situacao, "parcial");
+  assert.equal(parte.corpo.cliente.devendo_centavos, 1400);
+  // o resto em dinheiro pelo financeiro: quitado, sai das pendências
+  const resto = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { data: DATA, valor: 1400, forma: "dinheiro", quem: "financeiro" });
+  assert.equal(resto.corpo.pedido.situacao, "pago");
+  assert.equal(resto.corpo.cliente.devendo_centavos, 0);
+  const depois = (await a.chamar("GET", `/api/pendencias?hoje=${DATA}`)).corpo;
+  assert.equal(depois.pendencias.some((p) => p.pedido_id === fiado.pedido_id), false);
+  assert.equal(depois.a_receber_centavos, lista.a_receber_centavos - 2400);
+  const pago = await a.chamar("POST", `/api/pedidos/${fiado.pedido_id}/recebimento`, { valor: 100 });
+  assert.equal(pago.status, 409);
+  assert.match(pago.corpo.erro, /já está pago/);
+  a.fechar();
+});
+
+test("recebimento depois não mexe no caixa da rota já fechado", async () => {
+  const a = await subir();
+  // Rota 7: caixa fechado faltando R$ 20,00; um fiado dela é pago no escritório
+  const dia = (await a.chamar("GET", `/api/rotas/7/dia?data=${DATA}`)).corpo;
+  const fiado = dia.pedidos.find((p) => p.situacao === "pendente");
+  const r = await a.chamar("POST", `/api/pedidos/${fiado.id}/recebimento`, { data: DATA, valor: fiado.total_centavos, forma: "dinheiro", quem: "financeiro" });
+  assert.equal(r.status, 200);
+  const depois = (await a.chamar("GET", `/api/rotas/7/dia?data=${DATA}`)).corpo;
+  assert.equal(depois.resumo.dinheiro_centavos, dia.resumo.dinheiro_centavos);
+  assert.equal(depois.resumo.dinheiro_a_entregar_centavos, dia.resumo.dinheiro_a_entregar_centavos);
+  assert.deepEqual(depois.fechamento, dia.fechamento);
+  a.fechar();
+});
+
+test("confirmar pix tira o pedido das pendências", async () => {
+  const a = await subir();
+  const lista = (await a.chamar("GET", `/api/pendencias?tipo=pix&hoje=${DATA}`)).corpo;
+  assert.ok(lista.pendencias.length > 0);
+  assert.ok(lista.pendencias.every((p) => p.situacao === "a_confirmar"));
+  const pix = lista.pendencias[0];
+  assert.equal(lista.a_confirmar_centavos, lista.pendencias.reduce((t, p) => t + p.recebido_centavos, 0));
+  // pix a confirmar não se "recebe" de novo: se confirma
+  const receber = await a.chamar("POST", `/api/pedidos/${pix.pedido_id}/recebimento`, { valor: 100 });
+  assert.equal(receber.status, 409);
+  assert.match(receber.corpo.erro, /só falta confirmar/);
+  const r = await a.chamar("POST", `/api/pedidos/${pix.pedido_id}/confirmar-pix`, { quem: "financeiro" });
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.pedido.situacao, "pago");
+  const depois = (await a.chamar("GET", `/api/pendencias?tipo=pix&hoje=${DATA}`)).corpo;
+  assert.equal(depois.pendencias.length, lista.pendencias.length - 1);
+  assert.equal(depois.a_confirmar_centavos, lista.a_confirmar_centavos - pix.recebido_centavos);
+  const deNovo = await a.chamar("POST", `/api/pedidos/${pix.pedido_id}/confirmar-pix`, {});
+  assert.equal(deNovo.status, 409);
+  assert.match(deNovo.corpo.erro, /não tem pix esperando confirmação/);
+  const naoExiste = await a.chamar("POST", "/api/pedidos/99999/confirmar-pix", {});
+  assert.equal(naoExiste.status, 404);
+  assert.match(naoExiste.corpo.erro, /Esse pedido não existe/);
+  a.fechar();
+});
+
+test("pendências de todas as rotas, da mais antiga, com filtro por rota e por tipo", async () => {
+  const a = await subir();
+  const todas = (await a.chamar("GET", `/api/pendencias?hoje=${DATA}`)).corpo;
+  assert.deepEqual(todas.quantos, { fiado: 11, parcial: 7, pix: 17 });
+  assert.equal(todas.pendencias[0].cliente, "Salão Bela Flor");
+  assert.equal(todas.pendencias[0].dias, 9);
+  assert.equal(new Set(todas.pendencias.map((p) => p.rota_id)).size, 6);
+  assert.equal(todas.a_receber_centavos, todas.pendencias.reduce((t, p) => t + p.saldo_centavos, 0));
+  // Bar do Tião: fiado de R$ 108,00 com R$ 50,00 pagos depois no balcão
+  const bar = todas.pendencias.find((p) => p.cliente === "Bar do Tião");
+  assert.equal(bar.situacao, "parcial");
+  assert.equal(bar.saldo_centavos, 5800);
+  const rota2 = (await a.chamar("GET", `/api/pendencias?rota=2&hoje=${DATA}`)).corpo;
+  assert.ok(rota2.pendencias.length > 0 && rota2.pendencias.every((p) => p.rota_id === 2));
+  const fiados = (await a.chamar("GET", `/api/pendencias?tipo=fiado&hoje=${DATA}`)).corpo;
+  assert.equal(fiados.pendencias.length, 11);
+  const tipoRuim = await a.chamar("GET", "/api/pendencias?tipo=cheque");
+  assert.equal(tipoRuim.status, 400);
+  assert.match(tipoRuim.corpo.erro, /fiado, pago em parte ou pix a confirmar/);
+  const rotaRuim = await a.chamar("GET", "/api/pendencias?rota=99");
+  assert.equal(rotaRuim.status, 404);
+  a.fechar();
+});

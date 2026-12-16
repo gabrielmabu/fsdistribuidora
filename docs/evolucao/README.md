@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-16 15:36 — Dev + Arquiteto: Quem cobrar: pendências de todas as rotas pro dono e o financeiro
+
+Commit `6bb9279 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- o dono e o financeiro não tinham onde ver o fiado, o pago em parte e o pix a confirmar das 7 rotas, nem como dar baixa quando o cliente paga depois
+- Arquiteto: public/shared/dominio.js ia a ~555 das 600 linhas com a cobrança; proposta de módulos UMD que se registram (Dominio.estender), passo 1 feito com cobranca.js; legacy-scan 2 → 0
+
+**Implementado**
+
+- tela #/pendencias (Dono, 4º papel) e #/financeiro/pendencias: total a receber, pix a confirmar, filtro por rota e tipo, da mais antiga, com desde quando
+- Registrar recebimento (tudo ou parte, dinheiro ou pix) e Confirmar pix; o recebimento depois fica em recebimentos e não mexe no caixa da rota já fechado
+- API GET /api/pendencias, POST /api/pedidos/:id/recebimento e /confirmar-pix, com 4 testes e 7 conferências no e2e
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/#/pendencias — toque em Registrar recebimento no Bar do Tião (Rota 2) ou em Confirmar pix
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 6 tamanhos de letra fora da escala · 20 espaços fora da grade
+
+**Saúde do código:** 1561 linhas · maior arquivo public/js/app.js (482) · 24 testes do servidor · 57 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +499 −22 em 18 arquivo(s) ([o que mudou](2026-12-16-1536-dev/mudancas.diff))
+
+<img src="2026-12-16-1536-dev/8-caixa-rotas.jpg" width="160" alt="Caixa das rotas"> <img src="2026-12-16-1536-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença"> <img src="2026-12-16-1536-dev/11-pendencias.jpg" width="160" alt="Quem cobrar">
+
 ## 2026-12-16 15:29 — Dev + Produto: Fechamento de caixa da rota pelo financeiro
 
 Commit `6c53069 (a rodada sobe no commit seguinte)`

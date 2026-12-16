@@ -26,6 +26,11 @@
    "caminho": "app/#/financeiro/6",
    "nome": "Fechamento de caixa",
    "faz": "o financeiro conta o dinheiro da rota (dinheiro − vales) e vê se bate, sobra ou falta"
+  },
+  {
+   "caminho": "app/#/pendencias",
+   "nome": "Quem cobrar",
+   "faz": "o dono e o financeiro veem o fiado, o pago em parte e o pix a confirmar de todas as rotas, registram o recebimento e confirmam o pix"
   }
  ],
  "demo": "app/",

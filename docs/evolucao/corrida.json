@@ -210,9 +210,27 @@
    "apoio": "arquiteto",
    "item": "Acompanhamento de pendências pro dono e o financeiro",
    "rodada": 5
+  },
+  {
+   "hora": "2026-12-16T18:31:21.661Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, rodando o verificar antes de mexer",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-16T18:32:24.722Z",
+   "tipo": "passo",
+   "texto": "Passo 2: guia web e o módulo de cobrança (pendências, recebimento e confirmação do pix) com testes",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-16T18:36:24.078Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, diário e commit",
+   "rodada": 5
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:30:57.111Z"
+ "atualizado": "2026-12-16T18:36:24.078Z"
 }

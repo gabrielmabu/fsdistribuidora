@@ -55,7 +55,7 @@ async function conferirMarca(pagina, base, rotulo) {
   await pagina.waitForSelector("#cliente");
   await pagina.locator(".marca").dblclick();
   await pagina.waitForSelector(".capa img");
-  conferir(`${rotulo}: toque na marca do topo volta à tela inicial`, (await pagina.locator(".papel").count()) === 3 && (await pagina.evaluate(() => location.hash)) === "#/");
+  conferir(`${rotulo}: toque na marca do topo volta à tela inicial`, (await pagina.locator(".papel").count()) === 4 && (await pagina.evaluate(() => location.hash)) === "#/");
 }
 
 // o motorista lança um vale de combustível de R$ 50,00 com foto na Rota 1 e devolve o que a tela mostrou
@@ -82,6 +82,56 @@ async function lancarVale(pagina, base) {
   vista.fotoGrande = await pagina.isVisible(".vales li .foto-grande");
   vista.semRolagem = await pagina.evaluate(() => document.documentElement.scrollWidth <= 327);
   return vista;
+}
+
+// 5. o dono vê quem cobrar em todas as rotas, filtra, registra um recebimento e confirma um pix; o financeiro chega lá
+async function cobranca(pagina, base) {
+  const txt = async (sel) => (await pagina.textContent(sel)).replace(/\s+/g, " ");
+  const reaisDe = (t) => Math.round(parseFloat(t.replace(/[^\d,]/g, "").replace(",", ".")) * 100);
+  await pagina.goto(base + "/#/");
+  await pagina.getByRole("link", { name: /Dono/ }).click();
+  await pagina.waitForSelector(".pendencias li");
+  const n = await pagina.locator(".pendencias li").count();
+  const primeira = await txt(".pendencias li");
+  conferir("dono vê quem cobrar", (await txt("h1")) === "Quem cobrar" && n >= 30 && new Set((await txt(".pendencias")).match(/Rota \d/g)).size === 6
+    && reaisDe(await txt("#p-total")) > 0 && (await txt("#t-pend")).startsWith(`${n} pendências`));
+  conferir("a pendência mais antiga vem primeiro, com desde quando", primeira.includes("Salão Bela Flor") && primeira.includes("Rota 4") && primeira.includes("(há 9 dias)") && primeira.includes("Deve R$ 40,00 de R$ 40,00"));
+  conferir("cobrança sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+  await pagina.selectOption("#f-tipo", "fiado");
+  await pagina.waitForFunction(() => document.querySelector("#t-pend") && !/^3\d/.test(document.querySelector("#t-pend").textContent));
+  conferir("filtro por tipo mostra só o fiado", (await pagina.locator(".pendencias .selo").allTextContents()).every((t) => t.startsWith("Fiado")));
+  await pagina.selectOption("#f-tipo", "");
+  await pagina.selectOption("#f-rota", "2");
+  await pagina.waitForFunction(() => document.querySelectorAll(".pendencias li").length === 2);
+  const antes = reaisDe(await txt("#p-total"));
+  const bar = pagina.locator(".pendencia", { hasText: "Bar do Tião" });
+  conferir("filtro por rota e o pago depois no balcão", (await bar.textContent()).replace(/\s+/g, " ").includes("Deve R$ 58,00 de R$ 108,00"));
+  await bar.locator("summary").click();
+  await bar.locator("input[name=valor]").fill("80,00");
+  await bar.locator("button[type=submit]").click();
+  await pagina.waitForSelector(".pendencia .erro:not([hidden])");
+  conferir("receber mais do que deve avisa com frase inteira", (await bar.locator(".erro").textContent()).includes("passou do que o cliente deve nesse pedido (R$ 58,00)"));
+  await bar.locator("input[name=valor]").fill("20,00");
+  await bar.locator("label", { hasText: "Pix" }).click();
+  await bar.locator("button[type=submit]").click();
+  await pagina.waitForSelector("#aviso .sucesso");
+  conferir("dono registra o recebimento pela tela e o saldo baixa", (await txt("#aviso")).includes("Recebido R$ 20,00 de Bar do Tião. Ainda deve R$ 38,00")
+    && (await txt(".pendencias")).includes("Deve R$ 38,00 de R$ 108,00") && reaisDe(await txt("#p-total")) === antes - 2000);
+  await pagina.selectOption("#f-rota", "");
+  await pagina.selectOption("#f-tipo", "pix");
+  await pagina.waitForFunction(() => document.querySelector(".confirmar-pix") && !document.querySelector(".form-receber"));
+  const pix = await pagina.locator(".pendencias li").count(), pixTotal = reaisDe(await txt("#p-pix"));
+  const quem = await pagina.locator(".confirmar-pix").first().getAttribute("data-cliente");
+  const valorPix = reaisDe(await pagina.locator(".pendencias li .valor").first().textContent());
+  await pagina.locator(".confirmar-pix").first().click();
+  await pagina.waitForSelector("#aviso .sucesso");
+  conferir("confirmar pix tira o pedido da lista", (await txt("#aviso")).includes(`Pix de ${quem} confirmado`) && (await pagina.locator(".pendencias li").count()) === pix - 1
+    && reaisDe(await txt("#p-pix")) === pixTotal - valorPix);
+  await pagina.goto(base + "/#/financeiro");
+  await pagina.getByRole("link", { name: "Pendências a receber de todas as rotas" }).click();
+  await pagina.waitForSelector("#t-pend");
+  conferir("financeiro também abre as pendências de todas as rotas", (await txt("h1")) === "Quem cobrar" && (await txt("#topo-sub")).includes("financeiro"));
+  await pagina.selectOption("#f-tipo", "");
 }
 
 const ouvir = (app) => new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
@@ -125,8 +175,8 @@ async function tarefaPedido(pagina, base, rotulo) {
   const base = `http://localhost:${srv.address().port}`;
   try {
     await pagina.goto(base + "/");
-    conferir("início mostra os papéis motorista, conferente e financeiro", (await pagina.locator(".papel").count()) === 3
-      && (await pagina.textContent(".papeis")).includes("Financeiro"));
+    conferir("início mostra os papéis motorista, conferente, financeiro e dono", (await pagina.locator(".papel").count()) === 4
+      && (await pagina.textContent(".papeis")).includes("Financeiro") && (await pagina.textContent(".papeis")).includes("Dono"));
     await conferirMarca(pagina, base, "servidor");
     await tarefaPedido(pagina, base, "servidor");
 
@@ -218,6 +268,7 @@ async function tarefaPedido(pagina, base, rotulo) {
     await pagina.goto(base + "/#/motorista/6");
     await pagina.waitForSelector("#caixa-fechado");
     conferir("rota fechada não aceita mais vale na tela do motorista", (await pagina.locator("#form-vale").count()) === 0 && (await pagina.locator("#form-pedido").count()) === 0);
+    await cobranca(pagina, base);
   } finally { srv.close(); }
 
   // 4. a demonstração estática (o que o dono abre no Pages), sem servidor de API
@@ -236,6 +287,13 @@ async function tarefaPedido(pagina, base, rotulo) {
     await pagina.goto(`http://localhost:${srv2.address().port}/app/#/financeiro/7`);
     await pagina.waitForSelector("#t-fechado");
     conferir("demonstração: financeiro vê o caixa fechado da Rota 7 faltando R$ 20,00", (await pagina.textContent("#f-diferenca")).replace(/\s/g, " ") === "Faltando R$ 20,00");
+    await pagina.goto(`http://localhost:${srv2.address().port}/app/#/pendencias`);
+    await pagina.waitForSelector(".pendencias li");
+    const nDemo = await pagina.locator(".pendencias li").count();
+    await pagina.locator(".confirmar-pix").first().click();
+    await pagina.waitForSelector("#aviso .sucesso");
+    conferir("demonstração: dono vê quem cobrar e confirma um pix", nDemo >= 30 && (await pagina.textContent(".pendencias li")).includes("Salão Bela Flor")
+      && (await pagina.locator(".pendencias li").count()) === nDemo - 1);
   } finally {
     srv2.close();
     require("node:fs").rmSync(pasta, { recursive: true, force: true });

@@ -2,6 +2,45 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-16 18:40 — Quem cobrar: pendências de todas as rotas pro dono e o financeiro (Dev + Arquiteto)
+
+- **Entrou:** o pedido do dono ("dono (faz a cobrança de pagamentos pendentes ou parciais)" e "pagamentos não
+  confirmados ou pagos parcialmente caem e acompanhamento para o dono e financeiro"). O **Dono** virou o 4º papel da
+  tela inicial e abre `#/pendencias` ("Quem cobrar"); o Financeiro chega à mesma lista pelo botão "Pendências a
+  receber de todas as rotas" (`#/financeiro/pendencias`). A tela mostra no topo o total a receber, o pix a confirmar,
+  quantos clientes, fiados e pagos em parte; filtra por rota e por tipo; lista do mais antigo pro mais novo (cliente,
+  rota, "desde 07/12 (há 9 dias)", situação, "Deve R$ x de R$ y"). Em cada pedido: **Registrar recebimento** (tudo ou
+  uma parte, dinheiro ou pix — o valor já vem com o que falta) ou **Confirmar pix**. Recebimento acima do que deve é
+  recusado com a frase ("O valor passou do que o cliente deve nesse pedido (R$ 58,00): confira.").
+- **Decisão (com critério):** o recebimento depois **não mexe no caixa da rota**. Ele mora numa tabela à parte,
+  `recebimentos` (valor, dinheiro ou pix, quem recebeu, a data em que chegou); o pedido guarda o que entrou na porta,
+  e o dia da rota e o fechamento continuam somando só isso — o caixa já fechado não muda por baixo e o motorista não
+  "deve" o que nunca levou. A dívida do cliente desconta os dois. Registro em
+  `docs/decisoes/2026-12-16-1840-decisao-recebimento-depois.md`. "Pix não caiu" ficou na Prioridade média.
+  API nova: `GET /api/pendencias` (`?rota=` e `?tipo=fiado|parcial|pix`), `POST /api/pedidos/:id/recebimento` e
+  `POST /api/pedidos/:id/confirmar-pix`.
+- **Demonstração:** além do fiado, parcial e pix de hoje (Rotas 1, 6 e 7), entraram pendências de dias atrás nas
+  Rotas 2, 4 e 5 (Salão Bela Flor há 9 dias, Bar do Tião com R$ 50,00 pagos depois no balcão, pix da Clínica
+  Sorriso a confirmar): 35 pendências em 6 rotas. O caso congelado `pedido-com-vazios` mudou de propósito só nos
+  números de pedido e viagem (85 → 90, 5 → 8: a demonstração cresceu) e foi congelado de novo. As conferências do e2e
+  que contavam 3 papéis agora contam 4 e exigem o Dono.
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/#/pendencias — toque em "Registrar recebimento" no
+  Bar do Tião (filtre a Rota 2) ou em "Confirmar pix" num pix a confirmar.
+- **Apoio (arquiteto):** proposta `docs/decisoes/2026-12-16-1840-dominio-em-modulos.md` — o `dominio.js` iria a ~555
+  das 600 linhas com a cobrança; o domínio agora aceita módulos UMD que se registram (`Dominio.estender`, nos dois
+  lados, sem build) e a cobrança nasceu em `public/shared/cobranca.js` (passo 1). Número prometido: maior arquivo de
+  `public/shared` 457 → no máximo 300 no passo 3; o passo 2 (caixa.js) foi pro topo da Prioridade alta. Guia web
+  `legacy-scan`: 2 achados → 0 (`toReversed()` no extrato, `structuredClone` na API da demonstração). Nenhuma
+  proposta anterior pra julgar. Placar atualizado.
+- Guia web: accordion
+- **Prova** (`node loop/cli.js verificar`): `npm test` → `# fail 0` (24 testes, com "receber pendência baixa o saldo
+  do cliente", "confirmar pix tira o pedido das pendências", "recebimento depois não mexe no caixa da rota já
+  fechado" e o filtro por rota e tipo) · `npm run e2e` → `tudo certo` (com "dono vê quem cobrar", "dono registra o
+  recebimento pela tela e o saldo baixa", "confirmar pix tira o pedido da lista", "financeiro também abre as
+  pendências de todas as rotas" e "demonstração: dono vê quem cobrar e confirma um pix") · `repetir` → `nada mexeu`
+  · `tudo verde`. Portão: PASSA (testes 20 → 24, conferências 47 → 57, rotas da API 10 → 13, guia web 2 → 0,
+  capacidades 16 → 20,5, essenciais cobertas 2 → 3). Commit desta entrada.
+
 ## 2026-12-16 18:30 — Fechamento de caixa da rota pelo financeiro (Dev + Produto)
 
 - **Entrou:** o pedido do dono ("financeiro (faz o fechamento do caixa no fim de cada rota)"). O Financeiro ganhou o

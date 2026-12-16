@@ -16,6 +16,7 @@
     fs.conteudo.innerHTML = `
       <h1>Caixa das rotas de hoje</h1>
       <p class="apoio">${prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora."}</p>
+      <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">Pendências a receber de todas as rotas</a></p>
       <ul class="lista rotas">${rotas.map((r) => {
         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
         return `<li><a href="#/financeiro/${r.id}">

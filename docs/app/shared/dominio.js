@@ -51,6 +51,9 @@
     id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL UNIQUE REFERENCES viagens(id),
     dinheiro_centavos INTEGER NOT NULL, vales_centavos INTEGER NOT NULL, esperado_centavos INTEGER NOT NULL,
     contado_centavos INTEGER NOT NULL, diferenca_centavos INTEGER NOT NULL, observacao TEXT NOT NULL DEFAULT '', fechado_em TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS recebimentos (
+    id INTEGER PRIMARY KEY, pedido_id INTEGER NOT NULL REFERENCES pedidos(id), valor_centavos INTEGER NOT NULL,
+    forma TEXT NOT NULL, quem TEXT NOT NULL, observacao TEXT NOT NULL DEFAULT '', data TEXT NOT NULL, criado_em TEXT NOT NULL);
   `;
   // um comprovante de exemplo (um cupom desenhado, 30×40) pros dados de demonstração
   const FOTO_EXEMPLO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAAAAADMeBXOAAAAMklEQVR42mM4ceIXTnDiBAPtpaOwAHrZTUWXDy6njYb5aJiTI62BADhcjilNQPfAeAwAicgeYS6OX9kAAAAASUVORK5CYII=";
@@ -101,6 +104,7 @@
     diaQueVoltou(db, 7, data, { placa: "ZXC-9G01", crystal: 420, iaia: 280 }, 1);
     const esperado7 = diaDaRota(db, 7, data).resumo.dinheiro_a_entregar_centavos;
     fecharCaixa(db, 7, { data, contado: esperado7 - 2000, observacao: "Motorista diz que deu troco a mais na Av. Ipê" });
+    EXTENSOES.forEach((x) => { if (x.semear) x.semear(db, data); });
   }
 
   // um dia inteiro de rota, sem sorteio: 20 clientes novos com o pedido, a volta conferida batendo e um vale
@@ -298,7 +302,9 @@
   function contaDoCliente(db, id) {
     const c = db.get("SELECT c.*, r.nome AS rota FROM clientes c JOIN rotas r ON r.id = c.rota_id WHERE c.id = ?", [Number(id)]);
     if (!c) throw new Recusa("Esse cliente não existe.", 404);
-    const mov = db.all(`SELECT p.id, v.data, p.crystal, p.iaia, p.vazios_crystal, p.vazios_iaia, p.total_centavos, p.recebido_centavos, p.situacao, p.forma
+    // recebido_centavos é o que entrou na porta; o que o dono ou o financeiro receberam depois mora em recebimentos
+    const mov = db.all(`SELECT p.id, v.data, p.crystal, p.iaia, p.vazios_crystal, p.vazios_iaia, p.total_centavos, p.situacao, p.forma,
+      p.recebido_centavos + (SELECT COALESCE(SUM(r.valor_centavos),0) FROM recebimentos r WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix')) AS recebido_centavos
       FROM pedidos p JOIN viagens v ON v.id = p.viagem_id WHERE p.cliente_id = ? ORDER BY v.data, p.id`, [c.id]);
     const saldo = { crystal: c.comodato_inicial_crystal, iaia: c.comodato_inicial_iaia };
     const extrato = [{ data: null, descricao: "Saldo anterior ao sistema", crystal: saldo.crystal, iaia: saldo.iaia, saldo_crystal: saldo.crystal, saldo_iaia: saldo.iaia }];
@@ -408,6 +414,8 @@
   }
 
   // ── a API ──────────────────────────────────────────────────────────────────────────
+  // um módulo de fora (public/shared/cobranca.js…) acrescenta as rotas dele e o que semeia: o mesmo nos dois lados
+  const EXTENSOES = [];
   const ROTAS_API = [
     ["GET", /^\/api\/produtos$/, (db) => ({ marcas: MARCAS, produtos: db.all("SELECT * FROM produtos ORDER BY id") })],
     ["GET", /^\/api\/rotas$/, (db, m, q) => ({ rotas: listarRotas(db, q.data) })],
@@ -437,6 +445,13 @@
     return { status: 404, corpo: { erro: "Esse endereço não existe na F.S. Distribuidora." } };
   }
 
-  const Dominio = { MARCAS, TIPOS_VALE, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
+  function estender(x) {
+    EXTENSOES.push(x);
+    (x.rotas || []).forEach((r) => { ROTAS_API.push(r); Dominio.rotasDaApi.push(r[0] + " " + r[1].source); });
+  }
+  const Dominio = { MARCAS, TIPOS_VALE, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, estender,
+    rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source),
+    // as peças que os módulos usam: as mesmas regras, sem copiar
+    interno: { Recusa, dataValida, rotaOuRecusa, lancarPedido, pedidoPorId, contaDoCliente } };
   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
 })(typeof self !== "undefined" ? self : this);
