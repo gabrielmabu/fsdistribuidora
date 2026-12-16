@@ -1,0 +1,122 @@
+// As telas do financeiro: as rotas do dia com quanto cada uma entrega, e o fechamento do caixa de uma rota
+// (dinheiro recebido − vales = dinheiro a entregar; o financeiro conta e vê a diferença). Usa os ajudantes do app.js.
+(function () {
+  "use strict";
+
+  // a diferença em palavras: o financeiro lê "Faltando R$ 20,00", não "-2000"
+  function diferenca(fs, c) {
+    if (c === 0) return { texto: "Bate", classe: "selo-pago" };
+    return { texto: `${c > 0 ? "Sobrando" : "Faltando"} ${fs.reais(Math.abs(c))}`, classe: "selo-diferenca" };
+  }
+
+  async function lista(fs) {
+    fs.sub("financeiro");
+    const { rotas } = await fs.api("GET", "api/rotas");
+    const prontas = rotas.filter((r) => r.etapa === "conferida").length;
+    fs.conteudo.innerHTML = `
+      <h1>Caixa das rotas de hoje</h1>
+      <p class="apoio">${prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora."}</p>
+      <ul class="lista rotas">${rotas.map((r) => {
+        const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
+        return `<li><a href="#/financeiro/${r.id}">
+          <strong>${fs.esc(r.nome)}</strong>
+          <span>${fs.esc(r.motorista)} · ${r.etapa === "sem_carga" ? "não saiu hoje" : `a entregar ${fs.reais(r.a_entregar_centavos)}`}</span>
+          <span><span class="selo selo-${r.etapa}">${fs.ETAPA[r.etapa]}</span>${d ? ` <span class="selo ${d.classe}">${d.texto}</span>` : ""}</span>
+        </a></li>`;
+      }).join("")}</ul>`;
+  }
+
+  async function rota(fs, rotaId, aviso) {
+    const d = await fs.api("GET", `api/rotas/${rotaId}/dia`);
+    fs.sub("caixa · " + d.rota.nome);
+    const r = d.resumo, v = d.viagem, f = d.fechamento;
+    let corpo;
+    if (f) corpo = telaFechada(fs, f);
+    else if (!v || !v.carga_conferida) corpo = `<p class="cartao aviso">Essa rota não saiu hoje: não há caixa pra fechar.</p>`;
+    else if (!v.conferida_em) corpo = `<p class="cartao aviso">A volta desta rota ainda não foi conferida. O caixa fecha depois que o conferente contar o caminhão: até lá ainda pode entrar pedido. <a href="#/conferente/${d.rota.id}">Ir à conferência</a></p>`;
+    else corpo = formFechar(fs, r);
+    fs.conteudo.innerHTML = `
+      <h1>Caixa da ${fs.esc(d.rota.nome)}</h1>
+      <p class="apoio">${fs.esc(d.rota.motorista)} · placa ${fs.esc(v ? v.placa : d.rota.placa)} · ${fs.dataBR(d.data)}</p>
+      <section class="resumo" aria-label="Resumo do caixa">
+        <div><span>Dinheiro recebido</span><strong>${fs.reais(r ? r.dinheiro_centavos : 0)}</strong></div>
+        <div><span>Pix recebido</span><strong>${fs.reais(r ? r.pix_centavos : 0)}</strong></div>
+        <div><span>Vales (${d.vales.length})</span><strong>− ${fs.reais(r ? r.vales_centavos : 0)}</strong></div>
+        <div><span>A receber</span><strong>${fs.reais(r ? r.a_receber_centavos : 0)}</strong></div>
+        <div class="largo destaque"><span>Dinheiro a entregar (dinheiro − vales)</span><strong id="f-esperado">${fs.reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
+      </section>
+      <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
+      ${corpo}
+      <section aria-labelledby="t-vales-f">
+        <h2 id="t-vales-f">Vales do motorista</h2>
+        ${d.vales.length ? `<ul class="lista vales">${d.vales.map(fs.linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
+      </section>
+      <p><a class="botao" href="#/financeiro">Outras rotas</a></p>`;
+    const form = fs.$("#form-fechar");
+    if (form) ligarFechar(fs, d, form);
+  }
+
+  function telaFechada(fs, f) {
+    const dif = diferenca(fs, f.diferenca_centavos);
+    const hora = new Date(f.fechado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    return `
+    <section class="cartao ${f.diferenca_centavos === 0 ? "sucesso" : "aviso"}" aria-labelledby="t-fechado">
+      <h2 id="t-fechado">Caixa fechado${f.diferenca_centavos === 0 ? ": bate" : ""}</h2>
+      <table class="confronto">
+        <tbody>
+          <tr><th scope="row">Dinheiro a entregar</th><td>${fs.reais(f.esperado_centavos)}</td></tr>
+          <tr><th scope="row">Dinheiro contado</th><td id="f-contado">${fs.reais(f.contado_centavos)}</td></tr>
+          <tr><th scope="row">Diferença</th><td><span class="selo ${dif.classe}" id="f-diferenca">${dif.texto}</span></td></tr>
+        </tbody>
+      </table>
+      ${f.observacao ? `<p><strong>Observação:</strong> ${fs.esc(f.observacao)}</p>` : ""}
+      <p>Fechado às ${hora}. A rota não aceita mais pedido nem vale hoje.</p>
+    </section>`;
+  }
+
+  function formFechar(fs, r) {
+    return `
+    <form id="form-fechar" class="cartao" novalidate aria-labelledby="t-fechar">
+      <h2 id="t-fechar">Fechar o caixa</h2>
+      <p class="apoio">Conte o dinheiro que o motorista entregou. Depois de fechado, a rota não aceita mais pedido nem vale.</p>
+      <div class="campo">
+        <label for="contado">Dinheiro contado (R$) <span aria-hidden="true">*</span></label>
+        <input id="contado" name="contado" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required aria-describedby="previa-dif">
+        <output id="previa-dif" for="contado" class="ajuda" aria-live="polite">A entregar: ${fs.reais(r.dinheiro_a_entregar_centavos)}</output>
+      </div>
+      <div class="campo">
+        <label for="obs-fechar">Observação</label>
+        <input id="obs-fechar" name="observacao" maxlength="140" autocomplete="off" placeholder="Ex.: faltou o troco de um cliente">
+      </div>
+      <p id="erro-fechar" class="erro" role="alert" hidden></p>
+      <button type="submit" class="botao primario">Fechar caixa</button>
+    </form>`;
+  }
+
+  function ligarFechar(fs, d, form) {
+    const erro = fs.$("#erro-fechar"), previa = fs.$("#previa-dif"), esperado = d.resumo.dinheiro_a_entregar_centavos;
+    const campo = form.elements.contado;
+    campo.addEventListener("input", () => {
+      erro.hidden = true;
+      const c = fs.centavos(campo.value);
+      previa.textContent = Number.isFinite(c) && c >= 0 ? `Diferença: ${diferenca(fs, c - esperado).texto}` : `A entregar: ${fs.reais(esperado)}`;
+    });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      erro.hidden = true;
+      const contado = fs.centavos(campo.value);
+      const falhar = (msg) => { erro.textContent = msg; erro.hidden = false; campo.focus(); };
+      if (!campo.value.trim()) return falhar("Informe quanto dinheiro foi contado, em reais.");
+      if (!(contado >= 0)) return falhar("O dinheiro contado precisa ser um valor em reais, de zero pra cima.");
+      const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
+      try {
+        const r = await fs.api("POST", `api/rotas/${d.rota.id}/fechamento`, { contado, observacao: form.elements.observacao.value });
+        const dif = diferenca(fs, r.fechamento.diferenca_centavos);
+        await rota(fs, d.rota.id, `<p class="cartao sucesso">Caixa da ${fs.esc(d.rota.nome)} fechado. Diferença: <strong>${dif.texto}</strong>.</p>`);
+        fs.$("#aviso").focus();
+      } catch (ex) { falhar(ex.message); botao.disabled = false; }
+    });
+  }
+
+  window.TelasFinanceiro = { lista, rota };
+})();

@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-16 15:29 — Dev + Produto: Fechamento de caixa da rota pelo financeiro
+
+Commit `6c53069 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O financeiro não tinha tela: o dinheiro que o motorista entrega não era conferido contra dinheiro − vales
+- Decisão: o caixa só fecha depois da volta conferida (antes ainda pode entrar pedido)
+- Produto: fechamento-caixa vira tem (cobertura 44% → 50%); acesso-por-papel subiu da média pra Prioridade alta (essencial, 6 de 8 apps)
+
+**Implementado**
+
+- POST /api/rotas/:id/fechamento: esperado = dinheiro − vales, contado, diferença e observação; rota fechada recusa pedido e vale
+- Financeiro na tela inicial: #/financeiro (7 rotas com etapa e quanto entregam) e #/financeiro/:rota (resumo, dinheiro contado com a diferença ao vivo, Bate/Sobrando/Faltando, caixa fechado trava)
+- Demonstração: Rota 6 conferida esperando o fechamento e Rota 7 fechada faltando R$ 20,00
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/#/financeiro/6 — digite o dinheiro contado e toque em Fechar caixa
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 6 tamanhos de letra fora da escala · 19 espaços fora da grade
+
+**Saúde do código:** 1322 linhas · maior arquivo public/js/app.js (479) · 20 testes do servidor · 47 conferências no navegador · 10 rotas (0 sem teste aparente)
+
+**Código:** +374 −19 em 12 arquivo(s) ([o que mudou](2026-12-16-1529-dev/mudancas.diff))
+
+<img src="2026-12-16-1529-dev/4-rotas-conferente.jpg" width="160" alt="Rotas do conferente"> <img src="2026-12-16-1529-dev/8-caixa-rotas.jpg" width="160" alt="Caixa das rotas"> <img src="2026-12-16-1529-dev/9-fechamento.jpg" width="160" alt="Fechamento de caixa"> <img src="2026-12-16-1529-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença">
+
 ## 2026-12-16 15:24 — Dev + Teste: Logo da F.S. Distribuidora em SVG e o nome no app
 
 Commit `36ba347 (a rodada sobe no commit seguinte)`

@@ -259,3 +259,73 @@ test("acima do que cabe num caminhão a carga e a volta são recusadas; o pedido
   assert.equal(grande.status, 201);
   a.fechar();
 });
+
+test("fechamento de caixa mostra a diferença entre o esperado e o contado", async () => {
+  const a = await subir();
+  // Rota 6 na demonstração: voltou, foi conferida e espera o financeiro
+  const antes = (await a.chamar("GET", `/api/rotas/6/dia?data=${DATA}`)).corpo;
+  assert.equal(antes.fechamento, null);
+  assert.ok(antes.viagem.conferida_em);
+  const esperado = antes.resumo.dinheiro_centavos - antes.resumo.vales_centavos;
+  assert.equal(antes.resumo.dinheiro_a_entregar_centavos, esperado);
+  assert.ok(esperado > 0);
+  const semValor = await a.chamar("POST", "/api/rotas/6/fechamento", { data: DATA });
+  assert.equal(semValor.status, 400);
+  assert.match(semValor.corpo.erro, /Informe quanto dinheiro foi contado/);
+  const negativo = await a.chamar("POST", "/api/rotas/6/fechamento", { data: DATA, contado: -100 });
+  assert.match(negativo.corpo.erro, /de zero pra cima/);
+  const r = await a.chamar("POST", "/api/rotas/6/fechamento", { data: DATA, contado: esperado + 500, observacao: "Nota de 5 a mais" });
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.fechamento.esperado_centavos, esperado);
+  assert.equal(r.corpo.fechamento.contado_centavos, esperado + 500);
+  assert.equal(r.corpo.fechamento.diferenca_centavos, 500);
+  assert.equal(r.corpo.fechamento.vales_centavos, antes.resumo.vales_centavos);
+  assert.equal(r.corpo.fechamento.observacao, "Nota de 5 a mais");
+  const deNovo = await a.chamar("POST", "/api/rotas/6/fechamento", { data: DATA, contado: esperado });
+  assert.equal(deNovo.status, 409);
+  assert.match(deNovo.corpo.erro, /já foi fechado/);
+  // a lista do financeiro: a 6 e a 7 fechadas (a 7 na demonstração, faltando R$ 20,00), a 1 ainda na rua
+  const rotas = (await a.chamar("GET", `/api/rotas?data=${DATA}`)).corpo.rotas;
+  assert.equal(rotas[5].etapa, "fechada");
+  assert.equal(rotas[5].diferenca_centavos, 500);
+  assert.equal(rotas[6].etapa, "fechada");
+  assert.equal(rotas[6].diferenca_centavos, -2000);
+  assert.equal(rotas[0].a_entregar_centavos, 243700);
+  // contado bate: diferença zero
+  await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 222, cheias_iaia: 176, vazios_crystal: 172, vazios_iaia: 120 });
+  const bate = await a.chamar("POST", "/api/rotas/1/fechamento", { data: DATA, contado: 243700 });
+  assert.equal(bate.corpo.fechamento.diferenca_centavos, 0);
+  a.fechar();
+});
+
+test("o caixa só fecha depois da volta conferida", async () => {
+  const a = await subir();
+  const naRua = await a.chamar("POST", "/api/rotas/1/fechamento", { data: DATA, contado: 100 });
+  assert.equal(naRua.status, 409);
+  assert.match(naRua.corpo.erro, /A volta dessa rota ainda não foi conferida/);
+  const semCarga = await a.chamar("POST", "/api/rotas/3/fechamento", { data: DATA, contado: 0 });
+  assert.equal(semCarga.status, 409);
+  assert.match(semCarga.corpo.erro, /não saiu hoje/);
+  const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
+  assert.equal(dia.fechamento, null);
+  a.fechar();
+});
+
+test("rota fechada não aceita pedido nem vale", async () => {
+  const a = await subir();
+  // Rota 7 na demonstração: caixa já fechado pelo financeiro
+  const dia = (await a.chamar("GET", `/api/rotas/7/dia?data=${DATA}`)).corpo;
+  assert.ok(dia.fechamento);
+  const cliente = dia.clientes[0].id;
+  const pedido = await a.chamar("POST", "/api/rotas/7/pedidos", { data: DATA, cliente_id: cliente, crystal: 1, pagamento: { tipo: "total", forma: "dinheiro" } });
+  assert.equal(pedido.status, 409);
+  assert.match(pedido.corpo.erro, /O caixa dessa rota já foi fechado pelo financeiro: não dá mais pra lançar pedido/);
+  const vale = await a.chamar("POST", "/api/rotas/7/vales", { data: DATA, tipo: "almoco", valor: 2000, foto: FOTO });
+  assert.equal(vale.status, 409);
+  assert.match(vale.corpo.erro, /não dá mais pra lançar vale/);
+  const depois = (await a.chamar("GET", `/api/rotas/7/dia?data=${DATA}`)).corpo;
+  assert.equal(depois.pedidos.length, dia.pedidos.length);
+  assert.equal(depois.vales.length, dia.vales.length);
+  assert.equal(depois.fechamento.contado_centavos, dia.fechamento.contado_centavos);
+  a.fechar();
+});

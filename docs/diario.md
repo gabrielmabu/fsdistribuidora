@@ -2,6 +2,39 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-16 18:30 — Fechamento de caixa da rota pelo financeiro (Dev + Produto)
+
+- **Entrou:** o pedido do dono ("financeiro (faz o fechamento do caixa no fim de cada rota)"). O Financeiro ganhou o
+  seu papel na tela inicial: `#/financeiro` mostra as 7 rotas do dia com a etapa (agora com "Caixa fechado") e quanto
+  cada uma deve entregar; `#/financeiro/:rota` mostra o resumo (dinheiro, pix, vales, a receber e **dinheiro a
+  entregar = dinheiro − vales**), o campo "Dinheiro contado (R$)" com a diferença ao vivo enquanto digita, observação
+  opcional e "Fechar caixa". Fechado, a tela mostra a entregar, contado e a diferença ("Bate", "Sobrando R$ x",
+  "Faltando R$ x"), a observação e a hora, e trava: a API recusa pedido e vale nessa rota ("O caixa dessa rota já foi
+  fechado pelo financeiro: não dá mais pra lançar vale nela hoje.") e a tela do motorista tira o formulário de vale.
+- **Decisão (com critério):** o caixa só fecha **depois da volta conferida**. Antes da conferência ainda pode entrar
+  pedido, e o dinheiro esperado mudaria por baixo do fechamento; é também a ordem do dia real (o caminhão volta, o
+  conferente conta, o financeiro recebe o dinheiro). Sem a conferência a tela diz isso e leva à conferência.
+  API nova: `POST /api/rotas/:id/fechamento` (tabela `fechamentos`, uma por viagem, guarda dinheiro, vales, esperado,
+  contado e diferença do momento). As telas do financeiro moram em `public/js/financeiro.js` (o `app.js` ficaria
+  perto das 600 linhas).
+- **Demonstração:** Rotas 6 e 7 voltaram e foram conferidas (20 pedidos cada, ~700 águas na carga, um vale de
+  combustível); a 6 espera o fechamento e a 7 já fechou faltando R$ 20,00. O caso congelado `pedido-com-vazios`
+  mudou de propósito só nos números de pedido e viagem (45 → 85, 3 → 5: a demonstração cresceu) e foi congelado de
+  novo. As conferências do e2e que contavam 2 papéis na tela inicial agora contam 3 e exigem o Financeiro.
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/#/financeiro/6 — digite o dinheiro contado e toque
+  em "Fechar caixa" (a Rota 7 em `#/financeiro/7` mostra um caixa já fechado com diferença).
+- **Apoio (produto):** `fechamento-caixa` virou "tem" com a prova "fechamento de caixa mostra a diferença entre o
+  esperado e o contado" (cobertura 44% → 50%). A Prioridade alta ficou com 4 itens abertos: subiu da média o
+  acesso por papel (a primeira das próximas que ainda não estava na alta — essencial, 6 de 8 apps). Nada a mudar
+  no estudo.
+- Guia web: forms
+- **Prova** (`node loop/cli.js verificar`): `npm test` → `# fail 0` (20 testes, com "fechamento de caixa mostra a
+  diferença entre o esperado e o contado", "o caixa só fecha depois da volta conferida" e "rota fechada não aceita
+  pedido nem vale") · `npm run e2e` → `tudo certo` (com "financeiro fecha o caixa da rota e vê a diferença", "rota
+  fechada não aceita mais vale na tela do motorista" e "demonstração: financeiro vê o caixa fechado da Rota 7
+  faltando R$ 20,00") · `repetir` → `IGUAL — pedido-com-vazios`, `nada mexeu` · `tudo verde`. Portão: PASSA (testes
+  17 → 20, conferências 37 → 47, rotas da API 9 → 10, capacidades 14 → 16). Commit desta entrada.
+
 ## 2026-12-16 18:25 — Logo da F.S. Distribuidora em SVG e o nome no app (Dev + Teste)
 
 - **Entrou:** o pedido do dono ("refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora"). `public/logo.svg`

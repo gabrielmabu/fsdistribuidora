@@ -55,7 +55,7 @@ async function conferirMarca(pagina, base, rotulo) {
   await pagina.waitForSelector("#cliente");
   await pagina.locator(".marca").dblclick();
   await pagina.waitForSelector(".capa img");
-  conferir(`${rotulo}: toque na marca do topo volta à tela inicial`, (await pagina.locator(".papel").count()) === 2 && (await pagina.evaluate(() => location.hash)) === "#/");
+  conferir(`${rotulo}: toque na marca do topo volta à tela inicial`, (await pagina.locator(".papel").count()) === 3 && (await pagina.evaluate(() => location.hash)) === "#/");
 }
 
 // o motorista lança um vale de combustível de R$ 50,00 com foto na Rota 1 e devolve o que a tela mostrou
@@ -125,7 +125,8 @@ async function tarefaPedido(pagina, base, rotulo) {
   const base = `http://localhost:${srv.address().port}`;
   try {
     await pagina.goto(base + "/");
-    conferir("início mostra os papéis motorista e conferente", (await pagina.locator(".papel").count()) === 2);
+    conferir("início mostra os papéis motorista, conferente e financeiro", (await pagina.locator(".papel").count()) === 3
+      && (await pagina.textContent(".papeis")).includes("Financeiro"));
     await conferirMarca(pagina, base, "servidor");
     await tarefaPedido(pagina, base, "servidor");
 
@@ -184,9 +185,42 @@ async function tarefaPedido(pagina, base, rotulo) {
     conferir("conferente digita 700 cheias", /Saiu cheia de manhã\s*400/.test(await pagina.textContent(".confronto")) && /Voltou cheia \(398 boas, 0 baixa, 1 verde\)\s*399/.test(await pagina.textContent(".confronto")));
     conferir("conferência mostra avariadas baixa e verde", (await pagina.textContent(".confronto")).includes("1 verde"));
     conferir("conferência sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+
+    // 3. financeiro: as rotas do dia com quanto cada uma entrega; fecha o caixa da Rota 6 (volta conferida)
+    await pagina.getByRole("link", { name: "F.S. Distribuidora" }).first().click();
+    await pagina.getByRole("link", { name: /Financeiro/ }).click();
+    await pagina.waitForSelector(".rotas li");
+    const listaFin = (await pagina.textContent(".rotas")).replace(/\s+/g, " ");
+    conferir("financeiro vê as 7 rotas com o que cada uma deve entregar", (await pagina.locator(".rotas li").count()) === 7 && listaFin.includes("a entregar R$"));
+    conferir("rota já fechada mostra a diferença na lista", /Rota 7[^]*Caixa fechado Faltando R\$ 20,00/.test(listaFin));
+    await pagina.goto(base + "/#/financeiro/1");
+    await pagina.waitForSelector("#f-esperado");
+    conferir("rota ainda na rua não fecha antes da conferência da volta", (await pagina.locator("#form-fechar").count()) === 0
+      && (await pagina.textContent("main")).includes("ainda não foi conferida"));
+    await pagina.goto(base + "/#/financeiro");
+    await pagina.getByRole("link", { name: /Rota 6/ }).click();
+    await pagina.waitForSelector("#form-fechar");
+    const esperadoTxt = (await pagina.textContent("#f-esperado")).replace(/\s/g, " ");
+    const esperado = Math.round(parseFloat(esperadoTxt.replace(/[^\d,]/g, "").replace(",", ".")) * 100);
+    await pagina.click("#form-fechar button[type=submit]");
+    conferir("fechar sem o dinheiro contado avisa com frase inteira", (await pagina.textContent("#erro-fechar")).includes("Informe quanto dinheiro foi contado"));
+    const contado = ((esperado - 1000) / 100).toFixed(2).replace(".", ",");
+    await pagina.fill("#contado", contado);
+    conferir("a diferença aparece enquanto o financeiro digita", (await pagina.textContent("#previa-dif")).replace(/\s/g, " ").includes("Faltando R$ 10,00"));
+    await pagina.fill("#obs-fechar", "Conferir com o motorista amanhã");
+    await pagina.click("#form-fechar button[type=submit]");
+    await pagina.waitForSelector("#t-fechado");
+    conferir("financeiro fecha o caixa da rota e vê a diferença", (await pagina.textContent("#aviso")).replace(/\s/g, " ").includes("Faltando R$ 10,00")
+      && (await pagina.textContent("#f-diferenca")).replace(/\s/g, " ") === "Faltando R$ 10,00" && (await pagina.textContent("#t-fechado")).includes("Caixa fechado"));
+    conferir("caixa fechado mostra o contado e a observação, sem o formulário", (await pagina.locator("#form-fechar").count()) === 0
+      && (await pagina.textContent("main")).includes("Conferir com o motorista amanhã"));
+    conferir("fechamento sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+    await pagina.goto(base + "/#/motorista/6");
+    await pagina.waitForSelector("#caixa-fechado");
+    conferir("rota fechada não aceita mais vale na tela do motorista", (await pagina.locator("#form-vale").count()) === 0 && (await pagina.locator("#form-pedido").count()) === 0);
   } finally { srv.close(); }
 
-  // 3. a demonstração estática (o que o dono abre no Pages), sem servidor de API
+  // 4. a demonstração estática (o que o dono abre no Pages), sem servidor de API
   const pasta = path.join(__dirname, "..", "demo-e2e");
   execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "demo.js")], { env: { ...process.env, DEMO_SAIDA: pasta } });
   const estatico = express(); estatico.use("/app", express.static(pasta));
@@ -199,6 +233,9 @@ async function tarefaPedido(pagina, base, rotulo) {
     await tarefaPedido(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
     const valeDemo = await lancarVale(pagina, `http://localhost:${srv2.address().port}/app`);
     conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("2.397,00") && valeDemo.miniatura);
+    await pagina.goto(`http://localhost:${srv2.address().port}/app/#/financeiro/7`);
+    await pagina.waitForSelector("#t-fechado");
+    conferir("demonstração: financeiro vê o caixa fechado da Rota 7 faltando R$ 20,00", (await pagina.textContent("#f-diferenca")).replace(/\s/g, " ") === "Faltando R$ 20,00");
   } finally {
     srv2.close();
     require("node:fs").rmSync(pasta, { recursive: true, force: true });

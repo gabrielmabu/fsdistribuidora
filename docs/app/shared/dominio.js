@@ -21,6 +21,8 @@
   // um pedido é a porta de UM cliente: 300 garrafões já é um condomínio grande ou um evento
   const MAX_PEDIDO = 300;
   const MAX_COMODATO = 999; // garrafões que já estavam com o cliente antes do sistema
+  // o caixa de uma rota: ~700 águas a R$ 14,00 são ~R$ 10 mil; R$ 100 mil contados é engano de digitação
+  const CAIXA_MAX_CENTAVOS = 10000000;
 
   const ESQUEMA = `
   CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
@@ -45,6 +47,10 @@
   CREATE TABLE IF NOT EXISTS vales (
     id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL REFERENCES viagens(id), tipo TEXT NOT NULL,
     valor_centavos INTEGER NOT NULL, foto TEXT NOT NULL, observacao TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS fechamentos (
+    id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL UNIQUE REFERENCES viagens(id),
+    dinheiro_centavos INTEGER NOT NULL, vales_centavos INTEGER NOT NULL, esperado_centavos INTEGER NOT NULL,
+    contado_centavos INTEGER NOT NULL, diferenca_centavos INTEGER NOT NULL, observacao TEXT NOT NULL DEFAULT '', fechado_em TEXT NOT NULL);
   `;
   // um comprovante de exemplo (um cupom desenhado, 30×40) pros dados de demonstração
   const FOTO_EXEMPLO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAAAAADMeBXOAAAAMklEQVR42mM4ceIXTnDiBAPtpaOwAHrZTUWXDy6njYb5aJiTI62BADhcjilNQPfAeAwAicgeYS6OX9kAAAAASUVORK5CYII=";
@@ -90,6 +96,30 @@
     lancarPedido(db, 1, { data, cliente_id: 3, crystal: 0, iaia: 2, vazios_crystal: 0, vazios_iaia: 2, pagamento: { tipo: "fiado" } });
     pedidosDoCentro(db, data);
     lancarVale(db, 1, { data, tipo: "almoco", valor: 2500, foto: FOTO_EXEMPLO, observacao: "Restaurante da praça" });
+    // Rotas 6 e 7 já voltaram e foram conferidas: a 6 espera o financeiro fechar o caixa; a 7 já fechou, faltando R$ 20,00
+    diaQueVoltou(db, 6, data, { placa: "JKL-6F78", crystal: 360, iaia: 340 }, 0);
+    diaQueVoltou(db, 7, data, { placa: "ZXC-9G01", crystal: 420, iaia: 280 }, 1);
+    const esperado7 = diaDaRota(db, 7, data).resumo.dinheiro_a_entregar_centavos;
+    fecharCaixa(db, 7, { data, contado: esperado7 - 2000, observacao: "Motorista diz que deu troco a mais na Av. Ipê" });
+  }
+
+  // um dia inteiro de rota, sem sorteio: 20 clientes novos com o pedido, a volta conferida batendo e um vale
+  const NOMES_DIA = ["Mercado", "Bar", "Escola", "Loja", "Clínica", "Oficina", "Padaria", "Igreja", "Academia", "Salão"];
+  function diaQueVoltou(db, rotaId, data, carga, k) {
+    carregar(db, rotaId, Object.assign({ data }, carga));
+    for (let i = 0; i < 20; i++) {
+      db.run("INSERT INTO clientes (rota_id, nome, endereco, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (?, ?, ?, 4, 4)",
+        [rotaId, `${NOMES_DIA[(i + k * 3) % 10]} ${SOBRENOMES[(i * 5 + k) % 21]}`, `${RUAS[(i + k) % 6]}, ${30 + i * 11}`]);
+      const id = db.get("SELECT MAX(id) AS id FROM clientes").id;
+      const crystal = [4, 6, 8, 10, 12][(i + k) % 5], iaia = [2, 4, 6, 8][(i * 3 + k) % 4];
+      const jeito = (i + k) % 10;
+      const pagamento = jeito <= 6 ? { tipo: "total", forma: "dinheiro" } : jeito <= 8 ? { tipo: "total", forma: "pix" } : { tipo: "fiado" };
+      lancarPedido(db, rotaId, { data, cliente_id: id, crystal, iaia, vazios_crystal: crystal, vazios_iaia: iaia, pagamento });
+    }
+    const s = somaVendas(db, viagemDoDia(db, rotaId, data, false).id);
+    conferirVolta(db, rotaId, { data, cheias_crystal: carga.crystal - s.crystal, cheias_iaia: carga.iaia - s.iaia,
+      vazios_crystal: s.vazios_crystal, vazios_iaia: s.vazios_iaia });
+    lancarVale(db, rotaId, { data, tipo: "combustivel", valor: 18000 + k * 2000, foto: FOTO_EXEMPLO, observacao: "Posto da saída" });
   }
 
   // mais 41 clientes na Rota 1, cada um com o pedido de hoje — sem sorteio: tudo sai do número do cliente (i),
@@ -181,6 +211,7 @@
     };
     if (q.crystal + q.iaia + q.vazios_crystal + q.vazios_iaia === 0) throw new Recusa("O pedido está vazio: informe as águas entregues ou os vazios recolhidos.");
     const v = viagemDoDia(db, Number(rotaId), data, true);
+    caixaAberto(db, v, "pedido");
     if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: não dá mais pra lançar pedido nela hoje.", 409);
     const p = precos(db);
     const total = q.crystal * p.crystal + q.iaia * p.iaia;
@@ -224,10 +255,39 @@
     if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
     // o vale é dinheiro, não carga: depois da conferência da volta ele ainda entra; quem fecha o caixa é o financeiro
     const v = viagemDoDia(db, Number(rotaId), data, true);
+    caixaAberto(db, v, "vale");
     db.run("INSERT INTO vales (viagem_id, tipo, valor_centavos, foto, observacao, criado_em) VALUES (?, ?, ?, ?, ?, ?)",
       [v.id, tipo.id, valor, foto, observacao, new Date().toISOString()]);
     const id = db.get("SELECT MAX(id) AS id FROM vales").id;
     return { vale: db.get("SELECT * FROM vales WHERE id = ?", [id]), dia: diaDaRota(db, rotaId, data) };
+  }
+
+  // rota com o caixa fechado não aceita mais lançamento: o que o financeiro conferiu não muda depois
+  function caixaAberto(db, v, oQue) {
+    if (fechamentoDa(db, v.id)) throw new Recusa(`O caixa dessa rota já foi fechado pelo financeiro: não dá mais pra lançar ${oQue} nela hoje.`, 409);
+  }
+  function fechamentoDa(db, viagemId) { return db.get("SELECT * FROM fechamentos WHERE viagem_id = ?", [viagemId]) || null; }
+
+  // o fechamento do caixa: dinheiro recebido − vales = o que o motorista entrega; o financeiro conta e vê a diferença.
+  // Só depois da volta conferida: antes disso ainda pode entrar pedido, e o caixa fechado mudaria por baixo.
+  function fecharCaixa(db, rotaId, c) {
+    rotaOuRecusa(db, rotaId);
+    const data = dataValida(c.data);
+    const v = viagemDoDia(db, Number(rotaId), data, false);
+    if (!v || !v.carga_conferida) throw new Recusa("Essa rota não saiu hoje: não há caixa pra fechar.", 409);
+    if (!v.conferida_em) throw new Recusa("A volta dessa rota ainda não foi conferida: o conferente confere o caminhão antes de o financeiro fechar o caixa.", 409);
+    if (fechamentoDa(db, v.id)) throw new Recusa("O caixa dessa rota já foi fechado.", 409);
+    if (c.contado === undefined || c.contado === null || c.contado === "") throw new Recusa("Informe quanto dinheiro foi contado, em reais.");
+    const contado = Number(c.contado);
+    if (!Number.isInteger(contado) || contado < 0) throw new Recusa("O dinheiro contado precisa ser um valor em reais, de zero pra cima.");
+    if (contado > CAIXA_MAX_CENTAVOS) throw new Recusa("O dinheiro contado passou de R$ 100.000,00: confira o valor digitado.");
+    const observacao = String(c.observacao || "").trim();
+    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
+    const r = diaDaRota(db, rotaId, data).resumo;
+    db.run(`INSERT INTO fechamentos (viagem_id, dinheiro_centavos, vales_centavos, esperado_centavos, contado_centavos, diferenca_centavos, observacao, fechado_em)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [v.id, r.dinheiro_centavos, r.vales_centavos, r.dinheiro_a_entregar_centavos, contado,
+      contado - r.dinheiro_a_entregar_centavos, observacao, new Date().toISOString()]);
+    return diaDaRota(db, rotaId, data);
   }
 
   function pedidoPorId(db, id) {
@@ -309,7 +369,7 @@
     const data = dataValida(dataPedida);
     const v = viagemDoDia(db, rota.id, data, false);
     const clientes = db.all("SELECT id, nome, endereco FROM clientes WHERE rota_id = ? ORDER BY nome", [rota.id]);
-    if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, confronto: null };
+    if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, confronto: null, fechamento: null };
     const pedidos = db.all(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
       WHERE p.viagem_id = ? ORDER BY p.id DESC`, [v.id]);
     const s = somaVendas(db, v.id);
@@ -319,7 +379,7 @@
       na_carga_crystal: v.saida_crystal - s.crystal, na_carga_iaia: v.saida_iaia - s.iaia,
       vales_centavos: valesCentavos, dinheiro_a_entregar_centavos: s.dinheiro_centavos - valesCentavos,
     });
-    return { rota, data, viagem: v, pedidos, vales, clientes, resumo, confronto: confronto(v, s) };
+    return { rota, data, viagem: v, pedidos, vales, clientes, resumo, confronto: confronto(v, s), fechamento: fechamentoDa(db, v.id) };
   }
 
   function listarRotas(db, dataPedida) {
@@ -327,8 +387,11 @@
     return db.all("SELECT * FROM rotas ORDER BY id").map((r) => {
       const v = viagemDoDia(db, r.id, data, false);
       const s = v ? somaVendas(db, v.id) : null;
-      const etapa = !v || !v.carga_conferida ? "sem_carga" : v.conferida_em ? "conferida" : "na_rua";
-      return Object.assign({}, r, { data, etapa, pedidos: s ? s.pedidos : 0, vendido_centavos: s ? s.total_centavos : 0 });
+      const f = v ? fechamentoDa(db, v.id) : null;
+      const etapa = !v || !v.carga_conferida ? "sem_carga" : f ? "fechada" : v.conferida_em ? "conferida" : "na_rua";
+      const vales = v ? db.get("SELECT COALESCE(SUM(valor_centavos),0) AS t FROM vales WHERE viagem_id = ?", [v.id]).t : 0;
+      return Object.assign({}, r, { data, etapa, pedidos: s ? s.pedidos : 0, vendido_centavos: s ? s.total_centavos : 0,
+        a_entregar_centavos: s ? s.dinheiro_centavos - vales : -vales, diferenca_centavos: f ? f.diferenca_centavos : null });
     });
   }
 
@@ -353,6 +416,7 @@
     ["POST", /^\/api\/rotas\/(\d+)\/pedidos$/, (db, m, q, c) => lancarPedido(db, Number(m[1]), c), 201],
     ["POST", /^\/api\/rotas\/(\d+)\/vales$/, (db, m, q, c) => lancarVale(db, Number(m[1]), c), 201],
     ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, (db, m, q, c) => conferirVolta(db, Number(m[1]), c)],
+    ["POST", /^\/api\/rotas\/(\d+)\/fechamento$/, (db, m, q, c) => fecharCaixa(db, Number(m[1]), c)],
     ["GET", /^\/api\/clientes\/(\d+)$/, (db, m) => contaDoCliente(db, m[1])],
     ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
   ];

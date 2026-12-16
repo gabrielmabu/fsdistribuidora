@@ -51,6 +51,11 @@
           "caminho": "/#/conferente/3",
           "nome": "Carga da manhã",
           "faz": "quantas águas cheias saíram na placa"
+        },
+        {
+          "caminho": "/#/financeiro/6",
+          "nome": "Fechamento de caixa",
+          "faz": "o financeiro conta o dinheiro da rota (dinheiro − vales) e vê se bate, sobra ou falta"
         }
       ],
       "evolucao": "/evolucao",
@@ -259,6 +264,48 @@
             "esperar": "#t-conf"
           }
         ]
+      },
+      {
+        "arquivo": "8-caixa-rotas.jpg",
+        "nome": "Caixa das rotas",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/financeiro"
+          },
+          {
+            "esperar": ".rotas li"
+          }
+        ]
+      },
+      {
+        "arquivo": "9-fechamento.jpg",
+        "nome": "Fechamento de caixa",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/financeiro/6"
+          },
+          {
+            "esperar": "#form-fechar"
+          }
+        ]
+      },
+      {
+        "arquivo": "10-caixa-fechado.jpg",
+        "nome": "Caixa fechado com diferença",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/financeiro/7"
+          },
+          {
+            "esperar": "#t-fechado"
+          }
+        ]
       }
     ]
   },
@@ -341,7 +388,10 @@
       "Rotas do conferente": "painel-operador",
       "Carga da manhã": "formulario-curto",
       "Conferência da volta": null,
-      "Confronto da volta com as vendas": null
+      "Confronto da volta com as vendas": null,
+      "Caixa das rotas": "painel-operador",
+      "Fechamento de caixa": "formulario-curto",
+      "Caixa fechado com diferença": "conteudo-detalhe"
     },
     "acabamento": "acabamento-visual"
   }

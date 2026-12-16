@@ -1,0 +1,664 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 71bb9a6..eba2d5e 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,15 +9,15 @@ cadastro ou decisão do dono — a linha diz o quê).
+ - [x] (2026-12-16, commit "Escala real: 700 águas por caminhão") Escala real de ~700 águas por caminhão: carga da manhã e conferência da volta com o número digitado direto (o + e − ficam pro ajuste fino), limite por campo que aceite a carga real, e os dados de demonstração na escala do dono (cerca de 700 por placa, várias dezenas de pedidos). Serve: pedido do dono ("Sai em média 700 águas em cada um dos 7 caminhões"), tarefas 1 e 2. Pronto quando: teste da API "carga de 700 águas numa placa é aceita" e conferência no e2e "conferente digita 700 cheias".
+ - [x] (2026-12-16, commit "Logo da F.S. Distribuidora em SVG") Logo da F.S. Distribuidora refeita em SVG (a gota com a gota menor dentro, as ondas azuis em círculo e a gotinha ao lado, a partir de `docs/decisoes/referencias/logo-fs-distribuidora-original.jpg`) e o nome "F.S. Distribuidora" no topo do app, no título da página e no ícone (favicon); "Vai e Volta" sai da tela. Serve: pedido do dono ("refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora"). Pronto quando: conferência no e2e "topo mostra a logo e o nome F.S. Distribuidora" e o SVG em `public/logo.svg` sem imagem embutida.
+ - [x] (2026-12-16, commit "Vales do motorista com foto") Vales do motorista: combustível, diária, almoço ou reparo mecânico, com valor e foto do comprovante, deduzidos do dinheiro a entregar da rota. Serve: tarefa 3 (pedido do dono). Pronto quando: teste da API "vale com foto abate do dinheiro a entregar" e conferência no e2e "motorista lança vale com foto". A prova vai pro `capacidades.json` (vale-com-foto).
+-- [ ] Fechamento de caixa da rota pelo financeiro: dinheiro recebido − vales = dinheiro a entregar; o financeiro informa o contado e vê a diferença; rota fechada não aceita mais lançamento. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "fechamento de caixa mostra a diferença entre o esperado e o contado" e conferência no e2e. A prova vai pro `capacidades.json` (fechamento-caixa).
++- [x] (2026-12-16, commit "Fechamento de caixa da rota pelo financeiro") Fechamento de caixa da rota pelo financeiro: dinheiro recebido − vales = dinheiro a entregar; o financeiro informa o contado e vê a diferença; rota fechada não aceita mais lançamento. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "fechamento de caixa mostra a diferença entre o esperado e o contado" e conferência no e2e. A prova vai pro `capacidades.json` (fechamento-caixa).
+ - [ ] Acompanhamento de pendências pro dono e o financeiro: fiado, pago em parte e pix a confirmar de todas as rotas, com o recebimento depois (total ou parte) e a confirmação do pix. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "receber pendência baixa o saldo do cliente" e conferência no e2e "dono vê quem cobrar". A prova vai pro `capacidades.json` (cobranca, contas-a-receber, pix-a-confirmar).
+ - [ ] Despesas fixas, variáveis e futuras (a pagar, com vencimento), da empresa ou de uma rota, com baixa quando pagar. Serve: tarefa 5 (pedido do dono). Pronto quando: teste "despesa futura aparece a pagar até a baixa" e conferência no e2e. A prova vai pro `capacidades.json` (despesas).
+ - [ ] Painel do dono: vendas, recebido, a receber, vales e despesas por rota e da empresa toda, no dia e no mês. Serve: tarefa 5 (pedido do dono). Pronto quando: teste "resultado por rota soma vendas menos vales e despesas" e conferência no e2e. A prova vai pro `capacidades.json` (vendas-por-rota).
+ - [ ] (produto) Estoque do depósito: águas cheias e garrafões vazios de cada marca, com a entrada do fornecedor, a saída na carga e a volta conferida. Serve: tarefa 2. Pronto quando: teste "carga da manhã baixa o estoque e a volta devolve". Prova pro `capacidades.json` (estoque). (Subiu da média pelo estudo: a Prioridade alta ficou com menos de 5 itens e estoque é a primeira das próximas — essencial, 8 de 8 apps.)
++- [ ] (produto) Acesso por papel: cada pessoa entra com um PIN e vê só as telas do seu papel; o lançamento guarda quem fez. Serve: todas. Pronto quando: teste "motorista não abre o caixa da empresa". Prova pro `capacidades.json` (acesso-por-papel). (Subiu da média pelo estudo: a Prioridade alta ficou com 4 itens abertos e acesso-por-papel é a primeira das próximas que ainda não estava nela — essencial, 6 de 8 apps, reclamada 1x.)
+ 
+ ## Prioridade média
+ 
+-- [ ] (produto) Acesso por papel: cada pessoa entra com um PIN e vê só as telas do seu papel; o lançamento guarda quem fez. Serve: todas. Pronto quando: teste "motorista não abre o caixa da empresa". Prova pro `capacidades.json` (acesso-por-papel).
+ - [ ] Corrigir ou cancelar um pedido lançado errado antes da conferência da volta (persona: motorista com pressa que erra o número). Serve: tarefa 1. Pronto quando: teste "pedido cancelado devolve os garrafões na conta do cliente".
+ 
+ ## Prioridade baixa
+diff --git a/docs/capacidades.json b/docs/capacidades.json
+index 62af167..5cf2614 100644
+--- a/docs/capacidades.json
++++ b/docs/capacidades.json
+@@ -23,7 +23,7 @@
+     { "id": "despesas", "nome": "Despesas fixas, variáveis e contas a pagar futuras", "problema": "não saber o lucro real nem o que vence na semana", "apps_com": 6, "reclamada": 0, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 5" },
+     { "id": "acesso-por-papel", "nome": "Acesso por papel (motorista, conferente, financeiro, dono)", "problema": "motorista vendo o caixa da empresa; ninguém sabe quem lançou o quê", "apps_com": 6, "reclamada": 1, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "senior", "ra-rede-agua"] },
+     { "id": "cobranca", "nome": "Lista de cobrança dos pendentes e parciais", "problema": "o dono não sabe quem cobrar nem quanto", "apps_com": 5, "reclamada": 0, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal"], "serve": "tarefa 4" },
+-    { "id": "fechamento-caixa", "nome": "Fechamento de caixa por rota/entregador", "problema": "o dinheiro que o motorista entrega não bate e ninguém sabe por quê", "apps_com": 4, "reclamada": 0, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "maxima", "distributal"], "serve": "tarefa 4" },
++    { "id": "fechamento-caixa", "nome": "Fechamento de caixa por rota/entregador", "problema": "o dinheiro que o motorista entrega não bate e ninguém sabe por quê", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "fechamento de caixa mostra a diferença entre o esperado e o contado", "fontes": ["actana-gas", "actana-bebidas", "maxima", "distributal"], "serve": "tarefa 4" },
+     { "id": "conferencia-carga", "nome": "Conferência de carga e retorno do caminhão", "problema": "água e garrafão somem entre a saída e a volta do caminhão", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "conferência da volta aponta a diferença com as vendas", "fontes": ["maxima", "totvs", "odoo", "actana-bebidas"], "serve": "tarefa 2" },
+     { "id": "pix-a-confirmar", "nome": "Confirmar pagamentos por pix", "problema": "cliente mostra um pix que não caiu", "apps_com": 4, "reclamada": 0, "estado": "parcial", "prova": "pagamento parcial, fiado e pix a confirmar ficam como a receber", "fontes": ["actana-gas", "actana-bebidas", "distributal", "odoo"], "serve": "tarefa 4" },
+     { "id": "rota-gps", "nome": "Rota otimizada e GPS do caminhão", "problema": "caminhão andando à toa", "apps_com": 5, "reclamada": 0, "estado": "bloqueado", "motivo": "pede serviço de mapas com chave/pagamento; o dono não pediu", "fontes": ["sigo", "maxima", "senior", "actana-gas", "distributal"] },
+diff --git a/loop.config.json b/loop.config.json
+index 42302c4..daaf43c 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -51,6 +51,11 @@
+           "caminho": "/#/conferente/3",
+           "nome": "Carga da manhã",
+           "faz": "quantas águas cheias saíram na placa"
++        },
++        {
++          "caminho": "/#/financeiro/6",
++          "nome": "Fechamento de caixa",
++          "faz": "o financeiro conta o dinheiro da rota (dinheiro − vales) e vê se bate, sobra ou falta"
+         }
+       ],
+       "evolucao": "/evolucao",
+@@ -259,6 +264,48 @@
+             "esperar": "#t-conf"
+           }
+         ]
++      },
++      {
++        "arquivo": "8-caixa-rotas.jpg",
++        "nome": "Caixa das rotas",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/#/financeiro"
++          },
++          {
++            "esperar": ".rotas li"
++          }
++        ]
++      },
++      {
++        "arquivo": "9-fechamento.jpg",
++        "nome": "Fechamento de caixa",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/#/financeiro/6"
++          },
++          {
++            "esperar": "#form-fechar"
++          }
++        ]
++      },
++      {
++        "arquivo": "10-caixa-fechado.jpg",
++        "nome": "Caixa fechado com diferença",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/#/financeiro/7"
++          },
++          {
++            "esperar": "#t-fechado"
++          }
++        ]
+       }
+     ]
+   },
+@@ -341,7 +388,10 @@
+       "Rotas do conferente": "painel-operador",
+       "Carga da manhã": "formulario-curto",
+       "Conferência da volta": null,
+-      "Confronto da volta com as vendas": null
++      "Confronto da volta com as vendas": null,
++      "Caixa das rotas": "painel-operador",
++      "Fechamento de caixa": "formulario-curto",
++      "Caixa fechado com diferença": "conteudo-detalhe"
+     },
+     "acabamento": "acabamento-visual"
+   }
+diff --git a/public/app.css b/public/app.css
+index 5fa091e..6a1beae 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -118,3 +118,7 @@ input[type=file] { padding: .6rem .5rem; font-size: .95rem; }
+   border: 1px solid var(--borda); color: var(--primaria); font-weight: 600; cursor: pointer; margin-bottom: .5rem; }
+ .mais-pedidos[open] summary { margin-bottom: .5rem; }
+ .contador input { width: 4.5rem; font-variant-numeric: tabular-nums; }
++/* financeiro: a rota com o caixa fechado */
++.selo-fechada { background: var(--primaria-cont); color: var(--na-primaria-cont) !important; }
++.rotas .selo + .selo { margin-left: .25rem; }
++#previa-dif { font-weight: 600; color: var(--texto); }
+diff --git a/public/index.html b/public/index.html
+index ad2a79f..fb2d7aa 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -19,6 +19,7 @@
+   <script src="js/modo.js"></script>
+   <script src="shared/dominio.js"></script>
+   <script src="js/api.js"></script>
++  <script src="js/financeiro.js"></script>
+   <script src="js/app.js"></script>
+ </body>
+ </html>
+diff --git a/public/js/app.js b/public/js/app.js
+index 77997ae..f82a345 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -7,7 +7,7 @@
+   const reais = (c) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+   const SITUACAO = { pago: "Pago", parcial: "Pago em parte", pendente: "Fiado — a receber", a_confirmar: "Pix a confirmar" };
+-  const ETAPA = { sem_carga: "Sem carga lançada", na_rua: "Na rua", conferida: "Volta conferida" };
++  const ETAPA = { sem_carga: "Sem carga lançada", na_rua: "Na rua", conferida: "Volta conferida", fechada: "Caixa fechado" };
+   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
+   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
+   const TIPOS_VALE = [{ id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
+@@ -65,8 +65,9 @@
+       <nav class="papeis" aria-label="Papéis">
+         <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
+         <a class="papel" href="#/conferente"><strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
++        <a class="papel" href="#/financeiro"><strong>Financeiro</strong><span>Fechamento do caixa de cada rota: dinheiro − vales, contado e diferença</span></a>
+       </nav>
+-      <p class="apoio">Financeiro e dono ganham as telas deles nas próximas versões: fechamento de caixa, cobrança e despesas.</p>`;
++      <p class="apoio">O dono ganha as telas dele nas próximas versões: cobrança das pendências, despesas e o resultado por rota.</p>`;
+   }
+ 
+   async function escolherRota(papel) {
+@@ -110,10 +111,10 @@
+         <h2 id="t-vales">Vales do dia</h2>
+         <p class="apoio">Gasto da rota pago com o dinheiro recebido. Sai do dinheiro a entregar, com a foto do comprovante.</p>
+         ${d.vales.length ? `<ul class="lista vales">${d.vales.map(linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
+-        ${formVale()}
++        ${d.fechamento ? `<p class="cartao" id="caixa-fechado">O financeiro já fechou o caixa desta rota: não entra mais vale hoje.</p>` : formVale()}
+       </section>`;
+     if (!conferida) ligarPedido(d);
+-    ligarVale(d);
++    if (!d.fechamento) ligarVale(d);
+     clienteEscolhido = null;
+   }
+ 
+@@ -451,6 +452,9 @@
+     </section>`;
+   }
+ 
++  // os ajudantes que as telas do financeiro (js/financeiro.js) usam
++  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, linhaVale, api: (...a) => api(...a) };
++
+   // ── roteador ────────────────────────────────────────────────────────────────────
+   async function rotear() {
+     const partes = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
+@@ -462,6 +466,8 @@
+       else if (partes[0] === "conferente" && !partes[1]) await escolherRota("conferente");
+       else if (partes[0] === "conferente") await diaConferente(Number(partes[1]));
+       else if (partes[0] === "cliente") await contaCliente(Number(partes[1]));
++      else if (partes[0] === "financeiro" && !partes[1]) await window.TelasFinanceiro.lista(FS);
++      else if (partes[0] === "financeiro") await window.TelasFinanceiro.rota(FS, Number(partes[1]));
+       else throw new Error("Essa tela não existe.");
+       document.body.dataset.pronto = location.hash || "#/";
+     } catch (e) { erroNaTela(e); }
+diff --git a/public/shared/dominio.js b/public/shared/dominio.js
+index 30d2977..383349f 100644
+--- a/public/shared/dominio.js
++++ b/public/shared/dominio.js
+@@ -21,6 +21,8 @@
+   // um pedido é a porta de UM cliente: 300 garrafões já é um condomínio grande ou um evento
+   const MAX_PEDIDO = 300;
+   const MAX_COMODATO = 999; // garrafões que já estavam com o cliente antes do sistema
++  // o caixa de uma rota: ~700 águas a R$ 14,00 são ~R$ 10 mil; R$ 100 mil contados é engano de digitação
++  const CAIXA_MAX_CENTAVOS = 10000000;
+ 
+   const ESQUEMA = `
+   CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
+@@ -45,6 +47,10 @@
+   CREATE TABLE IF NOT EXISTS vales (
+     id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL REFERENCES viagens(id), tipo TEXT NOT NULL,
+     valor_centavos INTEGER NOT NULL, foto TEXT NOT NULL, observacao TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL);
++  CREATE TABLE IF NOT EXISTS fechamentos (
++    id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL UNIQUE REFERENCES viagens(id),
++    dinheiro_centavos INTEGER NOT NULL, vales_centavos INTEGER NOT NULL, esperado_centavos INTEGER NOT NULL,
++    contado_centavos INTEGER NOT NULL, diferenca_centavos INTEGER NOT NULL, observacao TEXT NOT NULL DEFAULT '', fechado_em TEXT NOT NULL);
+   `;
+   // um comprovante de exemplo (um cupom desenhado, 30×40) pros dados de demonstração
+   const FOTO_EXEMPLO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAAAAADMeBXOAAAAMklEQVR42mM4ceIXTnDiBAPtpaOwAHrZTUWXDy6njYb5aJiTI62BADhcjilNQPfAeAwAicgeYS6OX9kAAAAASUVORK5CYII=";
+@@ -90,6 +96,30 @@
+     lancarPedido(db, 1, { data, cliente_id: 3, crystal: 0, iaia: 2, vazios_crystal: 0, vazios_iaia: 2, pagamento: { tipo: "fiado" } });
+     pedidosDoCentro(db, data);
+     lancarVale(db, 1, { data, tipo: "almoco", valor: 2500, foto: FOTO_EXEMPLO, observacao: "Restaurante da praça" });
++    // Rotas 6 e 7 já voltaram e foram conferidas: a 6 espera o financeiro fechar o caixa; a 7 já fechou, faltando R$ 20,00
++    diaQueVoltou(db, 6, data, { placa: "JKL-6F78", crystal: 360, iaia: 340 }, 0);
++    diaQueVoltou(db, 7, data, { placa: "ZXC-9G01", crystal: 420, iaia: 280 }, 1);
++    const esperado7 = diaDaRota(db, 7, data).resumo.dinheiro_a_entregar_centavos;
++    fecharCaixa(db, 7, { data, contado: esperado7 - 2000, observacao: "Motorista diz que deu troco a mais na Av. Ipê" });
++  }
++
++  // um dia inteiro de rota, sem sorteio: 20 clientes novos com o pedido, a volta conferida batendo e um vale
++  const NOMES_DIA = ["Mercado", "Bar", "Escola", "Loja", "Clínica", "Oficina", "Padaria", "Igreja", "Academia", "Salão"];
++  function diaQueVoltou(db, rotaId, data, carga, k) {
++    carregar(db, rotaId, Object.assign({ data }, carga));
++    for (let i = 0; i < 20; i++) {
++      db.run("INSERT INTO clientes (rota_id, nome, endereco, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (?, ?, ?, 4, 4)",
++        [rotaId, `${NOMES_DIA[(i + k * 3) % 10]} ${SOBRENOMES[(i * 5 + k) % 21]}`, `${RUAS[(i + k) % 6]}, ${30 + i * 11}`]);
++      const id = db.get("SELECT MAX(id) AS id FROM clientes").id;
++      const crystal = [4, 6, 8, 10, 12][(i + k) % 5], iaia = [2, 4, 6, 8][(i * 3 + k) % 4];
++      const jeito = (i + k) % 10;
++      const pagamento = jeito <= 6 ? { tipo: "total", forma: "dinheiro" } : jeito <= 8 ? { tipo: "total", forma: "pix" } : { tipo: "fiado" };
++      lancarPedido(db, rotaId, { data, cliente_id: id, crystal, iaia, vazios_crystal: crystal, vazios_iaia: iaia, pagamento });
++    }
++    const s = somaVendas(db, viagemDoDia(db, rotaId, data, false).id);
++    conferirVolta(db, rotaId, { data, cheias_crystal: carga.crystal - s.crystal, cheias_iaia: carga.iaia - s.iaia,
++      vazios_crystal: s.vazios_crystal, vazios_iaia: s.vazios_iaia });
++    lancarVale(db, rotaId, { data, tipo: "combustivel", valor: 18000 + k * 2000, foto: FOTO_EXEMPLO, observacao: "Posto da saída" });
+   }
+ 
+   // mais 41 clientes na Rota 1, cada um com o pedido de hoje — sem sorteio: tudo sai do número do cliente (i),
+@@ -181,6 +211,7 @@
+     };
+     if (q.crystal + q.iaia + q.vazios_crystal + q.vazios_iaia === 0) throw new Recusa("O pedido está vazio: informe as águas entregues ou os vazios recolhidos.");
+     const v = viagemDoDia(db, Number(rotaId), data, true);
++    caixaAberto(db, v, "pedido");
+     if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: não dá mais pra lançar pedido nela hoje.", 409);
+     const p = precos(db);
+     const total = q.crystal * p.crystal + q.iaia * p.iaia;
+@@ -224,12 +255,41 @@
+     if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
+     // o vale é dinheiro, não carga: depois da conferência da volta ele ainda entra; quem fecha o caixa é o financeiro
+     const v = viagemDoDia(db, Number(rotaId), data, true);
++    caixaAberto(db, v, "vale");
+     db.run("INSERT INTO vales (viagem_id, tipo, valor_centavos, foto, observacao, criado_em) VALUES (?, ?, ?, ?, ?, ?)",
+       [v.id, tipo.id, valor, foto, observacao, new Date().toISOString()]);
+     const id = db.get("SELECT MAX(id) AS id FROM vales").id;
+     return { vale: db.get("SELECT * FROM vales WHERE id = ?", [id]), dia: diaDaRota(db, rotaId, data) };
+   }
+ 
++  // rota com o caixa fechado não aceita mais lançamento: o que o financeiro conferiu não muda depois
++  function caixaAberto(db, v, oQue) {
++    if (fechamentoDa(db, v.id)) throw new Recusa(`O caixa dessa rota já foi fechado pelo financeiro: não dá mais pra lançar ${oQue} nela hoje.`, 409);
++  }
++  function fechamentoDa(db, viagemId) { return db.get("SELECT * FROM fechamentos WHERE viagem_id = ?", [viagemId]) || null; }
++
++  // o fechamento do caixa: dinheiro recebido − vales = o que o motorista entrega; o financeiro conta e vê a diferença.
++  // Só depois da volta conferida: antes disso ainda pode entrar pedido, e o caixa fechado mudaria por baixo.
++  function fecharCaixa(db, rotaId, c) {
++    rotaOuRecusa(db, rotaId);
++    const data = dataValida(c.data);
++    const v = viagemDoDia(db, Number(rotaId), data, false);
++    if (!v || !v.carga_conferida) throw new Recusa("Essa rota não saiu hoje: não há caixa pra fechar.", 409);
++    if (!v.conferida_em) throw new Recusa("A volta dessa rota ainda não foi conferida: o conferente confere o caminhão antes de o financeiro fechar o caixa.", 409);
++    if (fechamentoDa(db, v.id)) throw new Recusa("O caixa dessa rota já foi fechado.", 409);
++    if (c.contado === undefined || c.contado === null || c.contado === "") throw new Recusa("Informe quanto dinheiro foi contado, em reais.");
++    const contado = Number(c.contado);
++    if (!Number.isInteger(contado) || contado < 0) throw new Recusa("O dinheiro contado precisa ser um valor em reais, de zero pra cima.");
++    if (contado > CAIXA_MAX_CENTAVOS) throw new Recusa("O dinheiro contado passou de R$ 100.000,00: confira o valor digitado.");
++    const observacao = String(c.observacao || "").trim();
++    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
++    const r = diaDaRota(db, rotaId, data).resumo;
++    db.run(`INSERT INTO fechamentos (viagem_id, dinheiro_centavos, vales_centavos, esperado_centavos, contado_centavos, diferenca_centavos, observacao, fechado_em)
++      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [v.id, r.dinheiro_centavos, r.vales_centavos, r.dinheiro_a_entregar_centavos, contado,
++      contado - r.dinheiro_a_entregar_centavos, observacao, new Date().toISOString()]);
++    return diaDaRota(db, rotaId, data);
++  }
++
+   function pedidoPorId(db, id) {
+     return db.get(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id WHERE p.id = ?`, [id]);
+   }
+@@ -309,7 +369,7 @@
+     const data = dataValida(dataPedida);
+     const v = viagemDoDia(db, rota.id, data, false);
+     const clientes = db.all("SELECT id, nome, endereco FROM clientes WHERE rota_id = ? ORDER BY nome", [rota.id]);
+-    if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, confronto: null };
++    if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, confronto: null, fechamento: null };
+     const pedidos = db.all(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
+       WHERE p.viagem_id = ? ORDER BY p.id DESC`, [v.id]);
+     const s = somaVendas(db, v.id);
+@@ -319,7 +379,7 @@
+       na_carga_crystal: v.saida_crystal - s.crystal, na_carga_iaia: v.saida_iaia - s.iaia,
+       vales_centavos: valesCentavos, dinheiro_a_entregar_centavos: s.dinheiro_centavos - valesCentavos,
+     });
+-    return { rota, data, viagem: v, pedidos, vales, clientes, resumo, confronto: confronto(v, s) };
++    return { rota, data, viagem: v, pedidos, vales, clientes, resumo, confronto: confronto(v, s), fechamento: fechamentoDa(db, v.id) };
+   }
+ 
+   function listarRotas(db, dataPedida) {
+@@ -327,8 +387,11 @@
+     return db.all("SELECT * FROM rotas ORDER BY id").map((r) => {
+       const v = viagemDoDia(db, r.id, data, false);
+       const s = v ? somaVendas(db, v.id) : null;
+-      const etapa = !v || !v.carga_conferida ? "sem_carga" : v.conferida_em ? "conferida" : "na_rua";
+-      return Object.assign({}, r, { data, etapa, pedidos: s ? s.pedidos : 0, vendido_centavos: s ? s.total_centavos : 0 });
++      const f = v ? fechamentoDa(db, v.id) : null;
++      const etapa = !v || !v.carga_conferida ? "sem_carga" : f ? "fechada" : v.conferida_em ? "conferida" : "na_rua";
++      const vales = v ? db.get("SELECT COALESCE(SUM(valor_centavos),0) AS t FROM vales WHERE viagem_id = ?", [v.id]).t : 0;
++      return Object.assign({}, r, { data, etapa, pedidos: s ? s.pedidos : 0, vendido_centavos: s ? s.total_centavos : 0,
++        a_entregar_centavos: s ? s.dinheiro_centavos - vales : -vales, diferenca_centavos: f ? f.diferenca_centavos : null });
+     });
+   }
+ 
+@@ -353,6 +416,7 @@
+     ["POST", /^\/api\/rotas\/(\d+)\/pedidos$/, (db, m, q, c) => lancarPedido(db, Number(m[1]), c), 201],
+     ["POST", /^\/api\/rotas\/(\d+)\/vales$/, (db, m, q, c) => lancarVale(db, Number(m[1]), c), 201],
+     ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, (db, m, q, c) => conferirVolta(db, Number(m[1]), c)],
++    ["POST", /^\/api\/rotas\/(\d+)\/fechamento$/, (db, m, q, c) => fecharCaixa(db, Number(m[1]), c)],
+     ["GET", /^\/api\/clientes\/(\d+)$/, (db, m) => contaDoCliente(db, m[1])],
+     ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
+   ];
+diff --git a/server.js b/server.js
+index f754b0d..0dea8b9 100644
+--- a/server.js
++++ b/server.js
+@@ -36,6 +36,7 @@ function criarApp(opcoes = {}) {
+   app.post("/api/rotas/:id/pedidos", atender);
+   app.post("/api/rotas/:id/vales", atender);
+   app.post("/api/rotas/:id/conferencia", atender);
++  app.post("/api/rotas/:id/fechamento", atender);
+   app.get("/api/clientes/:id", atender);
+   app.post("/api/clientes", atender);
+   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe na F.S. Distribuidora." }));
+diff --git a/test/api.test.js b/test/api.test.js
+index e357230..f6eb663 100644
+--- a/test/api.test.js
++++ b/test/api.test.js
+@@ -259,3 +259,73 @@ test("acima do que cabe num caminhão a carga e a volta são recusadas; o pedido
+   assert.equal(grande.status, 201);
+   a.fechar();
+ });
++
++test("fechamento de caixa mostra a diferença entre o esperado e o contado", async () => {
++  const a = await subir();
++  // Rota 6 na demonstração: voltou, foi conferida e espera o financeiro
++  const antes = (await a.chamar("GET", `/api/rotas/6/dia?data=${DATA}`)).corpo;
++  assert.equal(antes.fechamento, null);
++  assert.ok(antes.viagem.conferida_em);
++  const esperado = antes.resumo.dinheiro_centavos - antes.resumo.vales_centavos;
++  assert.equal(antes.resumo.dinheiro_a_entregar_centavos, esperado);
++  assert.ok(esperado > 0);
++  const semValor = await a.chamar("POST", "/api/rotas/6/fechamento", { data: DATA });
++  assert.equal(semValor.status, 400);
++  assert.match(semValor.corpo.erro, /Informe quanto dinheiro foi contado/);
++  const negativo = await a.chamar("POST", "/api/rotas/6/fechamento", { data: DATA, contado: -100 });
++  assert.match(negativo.corpo.erro, /de zero pra cima/);
++  const r = await a.chamar("POST", "/api/rotas/6/fechamento", { data: DATA, contado: esperado + 500, observacao: "Nota de 5 a mais" });
++  assert.equal(r.status, 200);
++  assert.equal(r.corpo.fechamento.esperado_centavos, esperado);
++  assert.equal(r.corpo.fechamento.contado_centavos, esperado + 500);
++  assert.equal(r.corpo.fechamento.diferenca_centavos, 500);
++  assert.equal(r.corpo.fechamento.vales_centavos, antes.resumo.vales_centavos);
++  assert.equal(r.corpo.fechamento.observacao, "Nota de 5 a mais");
++  const deNovo = await a.chamar("POST", "/api/rotas/6/fechamento", { data: DATA, contado: esperado });
++  assert.equal(deNovo.status, 409);
++  assert.match(deNovo.corpo.erro, /já foi fechado/);
++  // a lista do financeiro: a 6 e a 7 fechadas (a 7 na demonstração, faltando R$ 20,00), a 1 ainda na rua
++  const rotas = (await a.chamar("GET", `/api/rotas?data=${DATA}`)).corpo.rotas;
++  assert.equal(rotas[5].etapa, "fechada");
++  assert.equal(rotas[5].diferenca_centavos, 500);
++  assert.equal(rotas[6].etapa, "fechada");
++  assert.equal(rotas[6].diferenca_centavos, -2000);
++  assert.equal(rotas[0].a_entregar_centavos, 243700);
++  // contado bate: diferença zero
++  await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 222, cheias_iaia: 176, vazios_crystal: 172, vazios_iaia: 120 });
++  const bate = await a.chamar("POST", "/api/rotas/1/fechamento", { data: DATA, contado: 243700 });
++  assert.equal(bate.corpo.fechamento.diferenca_centavos, 0);
++  a.fechar();
++});
++
++test("o caixa só fecha depois da volta conferida", async () => {
++  const a = await subir();
++  const naRua = await a.chamar("POST", "/api/rotas/1/fechamento", { data: DATA, contado: 100 });
++  assert.equal(naRua.status, 409);
++  assert.match(naRua.corpo.erro, /A volta dessa rota ainda não foi conferida/);
++  const semCarga = await a.chamar("POST", "/api/rotas/3/fechamento", { data: DATA, contado: 0 });
++  assert.equal(semCarga.status, 409);
++  assert.match(semCarga.corpo.erro, /não saiu hoje/);
++  const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
++  assert.equal(dia.fechamento, null);
++  a.fechar();
++});
++
++test("rota fechada não aceita pedido nem vale", async () => {
++  const a = await subir();
++  // Rota 7 na demonstração: caixa já fechado pelo financeiro
++  const dia = (await a.chamar("GET", `/api/rotas/7/dia?data=${DATA}`)).corpo;
++  assert.ok(dia.fechamento);
++  const cliente = dia.clientes[0].id;
++  const pedido = await a.chamar("POST", "/api/rotas/7/pedidos", { data: DATA, cliente_id: cliente, crystal: 1, pagamento: { tipo: "total", forma: "dinheiro" } });
++  assert.equal(pedido.status, 409);
++  assert.match(pedido.corpo.erro, /O caixa dessa rota já foi fechado pelo financeiro: não dá mais pra lançar pedido/);
++  const vale = await a.chamar("POST", "/api/rotas/7/vales", { data: DATA, tipo: "almoco", valor: 2000, foto: FOTO });
++  assert.equal(vale.status, 409);
++  assert.match(vale.corpo.erro, /não dá mais pra lançar vale/);
++  const depois = (await a.chamar("GET", `/api/rotas/7/dia?data=${DATA}`)).corpo;
++  assert.equal(depois.pedidos.length, dia.pedidos.length);
++  assert.equal(depois.vales.length, dia.vales.length);
++  assert.equal(depois.fechamento.contado_centavos, dia.fechamento.contado_centavos);
++  a.fechar();
++});
+diff --git a/test/congelados/pedido-com-vazios.json b/test/congelados/pedido-com-vazios.json
+index 938885f..c83557e 100644
+--- a/test/congelados/pedido-com-vazios.json
++++ b/test/congelados/pedido-com-vazios.json
+@@ -54,8 +54,8 @@
+         "status": 201,
+         "corpo": {
+           "pedido": {
+-            "id": 45,
+-            "viagem_id": 3,
++            "id": 85,
++            "viagem_id": 5,
+             "cliente_id": 4,
+             "crystal": 2,
+             "iaia": 1,
+@@ -90,7 +90,7 @@
+               },
+               {
+                 "data": "2026-03-10",
+-                "pedido_id": 45,
++                "pedido_id": 85,
+                 "descricao": "Pedido",
+                 "crystal": 1,
+                 "iaia": 1,
+@@ -136,7 +136,7 @@
+             },
+             {
+               "data": "2026-03-10",
+-              "pedido_id": 45,
++              "pedido_id": 85,
+               "descricao": "Pedido",
+               "crystal": 1,
+               "iaia": 1,
+diff --git a/test/e2e.js b/test/e2e.js
+index c503e91..66f8d68 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -55,7 +55,7 @@ async function conferirMarca(pagina, base, rotulo) {
+   await pagina.waitForSelector("#cliente");
+   await pagina.locator(".marca").dblclick();
+   await pagina.waitForSelector(".capa img");
+-  conferir(`${rotulo}: toque na marca do topo volta à tela inicial`, (await pagina.locator(".papel").count()) === 2 && (await pagina.evaluate(() => location.hash)) === "#/");
++  conferir(`${rotulo}: toque na marca do topo volta à tela inicial`, (await pagina.locator(".papel").count()) === 3 && (await pagina.evaluate(() => location.hash)) === "#/");
+ }
+ 
+ // o motorista lança um vale de combustível de R$ 50,00 com foto na Rota 1 e devolve o que a tela mostrou
+@@ -125,7 +125,8 @@ async function tarefaPedido(pagina, base, rotulo) {
+   const base = `http://localhost:${srv.address().port}`;
+   try {
+     await pagina.goto(base + "/");
+-    conferir("início mostra os papéis motorista e conferente", (await pagina.locator(".papel").count()) === 2);
++    conferir("início mostra os papéis motorista, conferente e financeiro", (await pagina.locator(".papel").count()) === 3
++      && (await pagina.textContent(".papeis")).includes("Financeiro"));
+     await conferirMarca(pagina, base, "servidor");
+     await tarefaPedido(pagina, base, "servidor");
+ 
+@@ -184,9 +185,42 @@ async function tarefaPedido(pagina, base, rotulo) {
+     conferir("conferente digita 700 cheias", /Saiu cheia de manhã\s*400/.test(await pagina.textContent(".confronto")) && /Voltou cheia \(398 boas, 0 baixa, 1 verde\)\s*399/.test(await pagina.textContent(".confronto")));
+     conferir("conferência mostra avariadas baixa e verde", (await pagina.textContent(".confronto")).includes("1 verde"));
+     conferir("conferência sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++
++    // 3. financeiro: as rotas do dia com quanto cada uma entrega; fecha o caixa da Rota 6 (volta conferida)
++    await pagina.getByRole("link", { name: "F.S. Distribuidora" }).first().click();
++    await pagina.getByRole("link", { name: /Financeiro/ }).click();
++    await pagina.waitForSelector(".rotas li");
++    const listaFin = (await pagina.textContent(".rotas")).replace(/\s+/g, " ");
++    conferir("financeiro vê as 7 rotas com o que cada uma deve entregar", (await pagina.locator(".rotas li").count()) === 7 && listaFin.includes("a entregar R$"));
++    conferir("rota já fechada mostra a diferença na lista", /Rota 7[^]*Caixa fechado Faltando R\$ 20,00/.test(listaFin));
++    await pagina.goto(base + "/#/financeiro/1");
++    await pagina.waitForSelector("#f-esperado");
++    conferir("rota ainda na rua não fecha antes da conferência da volta", (await pagina.locator("#form-fechar").count()) === 0
++      && (await pagina.textContent("main")).includes("ainda não foi conferida"));
++    await pagina.goto(base + "/#/financeiro");
++    await pagina.getByRole("link", { name: /Rota 6/ }).click();
++    await pagina.waitForSelector("#form-fechar");
++    const esperadoTxt = (await pagina.textContent("#f-esperado")).replace(/\s/g, " ");
++    const esperado = Math.round(parseFloat(esperadoTxt.replace(/[^\d,]/g, "").replace(",", ".")) * 100);
++    await pagina.click("#form-fechar button[type=submit]");
++    conferir("fechar sem o dinheiro contado avisa com frase inteira", (await pagina.textContent("#erro-fechar")).includes("Informe quanto dinheiro foi contado"));
++    const contado = ((esperado - 1000) / 100).toFixed(2).replace(".", ",");
++    await pagina.fill("#contado", contado);
++    conferir("a diferença aparece enquanto o financeiro digita", (await pagina.textContent("#previa-dif")).replace(/\s/g, " ").includes("Faltando R$ 10,00"));
++    await pagina.fill("#obs-fechar", "Conferir com o motorista amanhã");
++    await pagina.click("#form-fechar button[type=submit]");
++    await pagina.waitForSelector("#t-fechado");
++    conferir("financeiro fecha o caixa da rota e vê a diferença", (await pagina.textContent("#aviso")).replace(/\s/g, " ").includes("Faltando R$ 10,00")
++      && (await pagina.textContent("#f-diferenca")).replace(/\s/g, " ") === "Faltando R$ 10,00" && (await pagina.textContent("#t-fechado")).includes("Caixa fechado"));
++    conferir("caixa fechado mostra o contado e a observação, sem o formulário", (await pagina.locator("#form-fechar").count()) === 0
++      && (await pagina.textContent("main")).includes("Conferir com o motorista amanhã"));
++    conferir("fechamento sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++    await pagina.goto(base + "/#/motorista/6");
++    await pagina.waitForSelector("#caixa-fechado");
++    conferir("rota fechada não aceita mais vale na tela do motorista", (await pagina.locator("#form-vale").count()) === 0 && (await pagina.locator("#form-pedido").count()) === 0);
+   } finally { srv.close(); }
+ 
+-  // 3. a demonstração estática (o que o dono abre no Pages), sem servidor de API
++  // 4. a demonstração estática (o que o dono abre no Pages), sem servidor de API
+   const pasta = path.join(__dirname, "..", "demo-e2e");
+   execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "demo.js")], { env: { ...process.env, DEMO_SAIDA: pasta } });
+   const estatico = express(); estatico.use("/app", express.static(pasta));
+@@ -199,6 +233,9 @@ async function tarefaPedido(pagina, base, rotulo) {
+     await tarefaPedido(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
+     const valeDemo = await lancarVale(pagina, `http://localhost:${srv2.address().port}/app`);
+     conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("2.397,00") && valeDemo.miniatura);
++    await pagina.goto(`http://localhost:${srv2.address().port}/app/#/financeiro/7`);
++    await pagina.waitForSelector("#t-fechado");
++    conferir("demonstração: financeiro vê o caixa fechado da Rota 7 faltando R$ 20,00", (await pagina.textContent("#f-diferenca")).replace(/\s/g, " ") === "Faltando R$ 20,00");
+   } finally {
+     srv2.close();
+     require("node:fs").rmSync(pasta, { recursive: true, force: true });
+diff --git a/public/js/financeiro.js b/public/js/financeiro.js
+new file
+--- /dev/null
++++ b/public/js/financeiro.js
+@@ -0,0 +1,122 @@
++// As telas do financeiro: as rotas do dia com quanto cada uma entrega, e o fechamento do caixa de uma rota
++// (dinheiro recebido − vales = dinheiro a entregar; o financeiro conta e vê a diferença). Usa os ajudantes do app.js.
++(function () {
++  "use strict";
++
++  // a diferença em palavras: o financeiro lê "Faltando R$ 20,00", não "-2000"
++  function diferenca(fs, c) {
++    if (c === 0) return { texto: "Bate", classe: "selo-pago" };
++    return { texto: `${c > 0 ? "Sobrando" : "Faltando"} ${fs.reais(Math.abs(c))}`, classe: "selo-diferenca" };
++  }
++
++  async function lista(fs) {
++    fs.sub("financeiro");
++    const { rotas } = await fs.api("GET", "api/rotas");
++    const prontas = rotas.filter((r) => r.etapa === "conferida").length;
++    fs.conteudo.innerHTML = `
++      <h1>Caixa das rotas de hoje</h1>
++      <p class="apoio">${prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora."}</p>
++      <ul class="lista rotas">${rotas.map((r) => {
++        const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
++        return `<li><a href="#/financeiro/${r.id}">
++          <strong>${fs.esc(r.nome)}</strong>
++          <span>${fs.esc(r.motorista)} · ${r.etapa === "sem_carga" ? "não saiu hoje" : `a entregar ${fs.reais(r.a_entregar_centavos)}`}</span>
++          <span><span class="selo selo-${r.etapa}">${fs.ETAPA[r.etapa]}</span>${d ? ` <span class="selo ${d.classe}">${d.texto}</span>` : ""}</span>
++        </a></li>`;
++      }).join("")}</ul>`;
++  }
++
++  async function rota(fs, rotaId, aviso) {
++    const d = await fs.api("GET", `api/rotas/${rotaId}/dia`);
++    fs.sub("caixa · " + d.rota.nome);
++    const r = d.resumo, v = d.viagem, f = d.fechamento;
++    let corpo;
++    if (f) corpo = telaFechada(fs, f);
++    else if (!v || !v.carga_conferida) corpo = `<p class="cartao aviso">Essa rota não saiu hoje: não há caixa pra fechar.</p>`;
++    else if (!v.conferida_em) corpo = `<p class="cartao aviso">A volta desta rota ainda não foi conferida. O caixa fecha depois que o conferente contar o caminhão: até lá ainda pode entrar pedido. <a href="#/conferente/${d.rota.id}">Ir à conferência</a></p>`;
++    else corpo = formFechar(fs, r);
++    fs.conteudo.innerHTML = `
++      <h1>Caixa da ${fs.esc(d.rota.nome)}</h1>
++      <p class="apoio">${fs.esc(d.rota.motorista)} · placa ${fs.esc(v ? v.placa : d.rota.placa)} · ${fs.dataBR(d.data)}</p>
++      <section class="resumo" aria-label="Resumo do caixa">
++        <div><span>Dinheiro recebido</span><strong>${fs.reais(r ? r.dinheiro_centavos : 0)}</strong></div>
++        <div><span>Pix recebido</span><strong>${fs.reais(r ? r.pix_centavos : 0)}</strong></div>
++        <div><span>Vales (${d.vales.length})</span><strong>− ${fs.reais(r ? r.vales_centavos : 0)}</strong></div>
++        <div><span>A receber</span><strong>${fs.reais(r ? r.a_receber_centavos : 0)}</strong></div>
++        <div class="largo destaque"><span>Dinheiro a entregar (dinheiro − vales)</span><strong id="f-esperado">${fs.reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
++      </section>
++      <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
++      ${corpo}
++      <section aria-labelledby="t-vales-f">
++        <h2 id="t-vales-f">Vales do motorista</h2>
++        ${d.vales.length ? `<ul class="lista vales">${d.vales.map(fs.linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
++      </section>
++      <p><a class="botao" href="#/financeiro">Outras rotas</a></p>`;
++    const form = fs.$("#form-fechar");
++    if (form) ligarFechar(fs, d, form);
++  }
++
++  function telaFechada(fs, f) {
++    const dif = diferenca(fs, f.diferenca_centavos);
++    const hora = new Date(f.fechado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
++    return `
++    <section class="cartao ${f.diferenca_centavos === 0 ? "sucesso" : "aviso"}" aria-labelledby="t-fechado">
++      <h2 id="t-fechado">Caixa fechado${f.diferenca_centavos === 0 ? ": bate" : ""}</h2>
++      <table class="confronto">
++        <tbody>
++          <tr><th scope="row">Dinheiro a entregar</th><td>${fs.reais(f.esperado_centavos)}</td></tr>
++          <tr><th scope="row">Dinheiro contado</th><td id="f-contado">${fs.reais(f.contado_centavos)}</td></tr>
++          <tr><th scope="row">Diferença</th><td><span class="selo ${dif.classe}" id="f-diferenca">${dif.texto}</span></td></tr>
++        </tbody>
++      </table>
++      ${f.observacao ? `<p><strong>Observação:</strong> ${fs.esc(f.observacao)}</p>` : ""}
++      <p>Fechado às ${hora}. A rota não aceita mais pedido nem vale hoje.</p>
++    </section>`;
++  }
++
++  function formFechar(fs, r) {
++    return `
++    <form id="form-fechar" class="cartao" novalidate aria-labelledby="t-fechar">
++      <h2 id="t-fechar">Fechar o caixa</h2>
++      <p class="apoio">Conte o dinheiro que o motorista entregou. Depois de fechado, a rota não aceita mais pedido nem vale.</p>
++      <div class="campo">
++        <label for="contado">Dinheiro contado (R$) <span aria-hidden="true">*</span></label>
++        <input id="contado" name="contado" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required aria-describedby="previa-dif">
++        <output id="previa-dif" for="contado" class="ajuda" aria-live="polite">A entregar: ${fs.reais(r.dinheiro_a_entregar_centavos)}</output>
++      </div>
++      <div class="campo">
++        <label for="obs-fechar">Observação</label>
++        <input id="obs-fechar" name="observacao" maxlength="140" autocomplete="off" placeholder="Ex.: faltou o troco de um cliente">
++      </div>
++      <p id="erro-fechar" class="erro" role="alert" hidden></p>
++      <button type="submit" class="botao primario">Fechar caixa</button>
++    </form>`;
++  }
++
++  function ligarFechar(fs, d, form) {
++    const erro = fs.$("#erro-fechar"), previa = fs.$("#previa-dif"), esperado = d.resumo.dinheiro_a_entregar_centavos;
++    const campo = form.elements.contado;
++    campo.addEventListener("input", () => {
++      erro.hidden = true;
++      const c = fs.centavos(campo.value);
++      previa.textContent = Number.isFinite(c) && c >= 0 ? `Diferença: ${diferenca(fs, c - esperado).texto}` : `A entregar: ${fs.reais(esperado)}`;
++    });
++    form.addEventListener("submit", async (e) => {
++      e.preventDefault();
++      erro.hidden = true;
++      const contado = fs.centavos(campo.value);
++      const falhar = (msg) => { erro.textContent = msg; erro.hidden = false; campo.focus(); };
++      if (!campo.value.trim()) return falhar("Informe quanto dinheiro foi contado, em reais.");
++      if (!(contado >= 0)) return falhar("O dinheiro contado precisa ser um valor em reais, de zero pra cima.");
++      const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
++      try {
++        const r = await fs.api("POST", `api/rotas/${d.rota.id}/fechamento`, { contado, observacao: form.elements.observacao.value });
++        const dif = diferenca(fs, r.fechamento.diferenca_centavos);
++        await rota(fs, d.rota.id, `<p class="cartao sucesso">Caixa da ${fs.esc(d.rota.nome)} fechado. Diferença: <strong>${dif.texto}</strong>.</p>`);
++        fs.$("#aviso").focus();
++      } catch (ex) { falhar(ex.message); botao.disabled = false; }
++    });
++  }
++
++  window.TelasFinanceiro = { lista, rota };
++})();

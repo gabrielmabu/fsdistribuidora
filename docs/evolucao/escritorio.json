@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T18:24:53.192Z",
+  "atualizado": "2026-12-16T18:30:01.013Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,17 +19,18 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 4,
+      "rodadas": 5,
       "pastas": [
+        "2026-12-16-1529-dev",
         "2026-12-16-1524-dev",
         "2026-12-16-1516-dev",
         "2026-12-16-1508-dev",
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Logo da F.S. Distribuidora em SVG e o nome no app",
-        "data": "2026-12-16T18:24:44.976Z",
-        "pasta": "2026-12-16-1524-dev",
+        "titulo": "Fechamento de caixa da rota pelo financeiro",
+        "data": "2026-12-16T18:29:49.334Z",
+        "pasta": "2026-12-16-1529-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -52,15 +53,16 @@
     {
       "papel": "Produto",
       "faz": "Pesquisa o que falta no produto e põe no backlog com o critério de pronto.",
-      "rodadas": 2,
+      "rodadas": 3,
       "pastas": [
+        "2026-12-16-1529-dev",
         "2026-12-16-1508-dev",
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Vales do motorista com foto do comprovante",
-        "data": "2026-12-16T18:08:43.043Z",
-        "pasta": "2026-12-16-1508-dev",
+        "titulo": "Fechamento de caixa da rota pelo financeiro",
+        "data": "2026-12-16T18:29:49.334Z",
+        "pasta": "2026-12-16-1529-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

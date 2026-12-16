@@ -163,9 +163,39 @@
    "apoio": "produto",
    "item": "Fechamento de caixa da rota pelo financeiro",
    "rodada": 4
+  },
+  {
+   "hora": "2026-12-16T18:26:22.483Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, loop verificar na main",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-16T18:26:29.599Z",
+   "tipo": "passo",
+   "texto": "Passo 2: lendo o domínio e as telas para montar o fechamento de caixa",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-16T18:27:44.849Z",
+   "tipo": "passo",
+   "texto": "Passo 2: regra e API do fechamento de caixa no dominio.js, com os testes",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-16T18:29:28.267Z",
+   "tipo": "passo",
+   "texto": "Apoio produto: fechamento-caixa vira tem no estudo, com prova do teste",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-16T18:29:39.604Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar e portão",
+   "rodada": 4
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:25:56.283Z"
+ "atualizado": "2026-12-16T18:29:39.604Z"
 }

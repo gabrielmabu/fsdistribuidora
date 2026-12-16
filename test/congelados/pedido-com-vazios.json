@@ -54,8 +54,8 @@
         "status": 201,
         "corpo": {
           "pedido": {
-            "id": 45,
-            "viagem_id": 3,
+            "id": 85,
+            "viagem_id": 5,
             "cliente_id": 4,
             "crystal": 2,
             "iaia": 1,
@@ -90,7 +90,7 @@
               },
               {
                 "data": "2026-03-10",
-                "pedido_id": 45,
+                "pedido_id": 85,
                 "descricao": "Pedido",
                 "crystal": 1,
                 "iaia": 1,
@@ -136,7 +136,7 @@
             },
             {
               "data": "2026-03-10",
-              "pedido_id": 45,
+              "pedido_id": 85,
               "descricao": "Pedido",
               "crystal": 1,
               "iaia": 1,

@@ -21,6 +21,11 @@
    "caminho": "app/#/conferente/3",
    "nome": "Carga da manhã",
    "faz": "quantas águas cheias saíram na placa"
+  },
+  {
+   "caminho": "app/#/financeiro/6",
+   "nome": "Fechamento de caixa",
+   "faz": "o financeiro conta o dinheiro da rota (dinheiro − vales) e vê se bate, sobra ou falta"
   }
  ],
  "demo": "app/",

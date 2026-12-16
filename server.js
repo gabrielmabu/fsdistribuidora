@@ -36,6 +36,7 @@ function criarApp(opcoes = {}) {
   app.post("/api/rotas/:id/pedidos", atender);
   app.post("/api/rotas/:id/vales", atender);
   app.post("/api/rotas/:id/conferencia", atender);
+  app.post("/api/rotas/:id/fechamento", atender);
   app.get("/api/clientes/:id", atender);
   app.post("/api/clientes", atender);
   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe na F.S. Distribuidora." }));

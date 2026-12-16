@@ -7,7 +7,7 @@
   const reais = (c) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const SITUACAO = { pago: "Pago", parcial: "Pago em parte", pendente: "Fiado — a receber", a_confirmar: "Pix a confirmar" };
-  const ETAPA = { sem_carga: "Sem carga lançada", na_rua: "Na rua", conferida: "Volta conferida" };
+  const ETAPA = { sem_carga: "Sem carga lançada", na_rua: "Na rua", conferida: "Volta conferida", fechada: "Caixa fechado" };
   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
   const TIPOS_VALE = [{ id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
@@ -65,8 +65,9 @@
       <nav class="papeis" aria-label="Papéis">
         <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
         <a class="papel" href="#/conferente"><strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
+        <a class="papel" href="#/financeiro"><strong>Financeiro</strong><span>Fechamento do caixa de cada rota: dinheiro − vales, contado e diferença</span></a>
       </nav>
-      <p class="apoio">Financeiro e dono ganham as telas deles nas próximas versões: fechamento de caixa, cobrança e despesas.</p>`;
+      <p class="apoio">O dono ganha as telas dele nas próximas versões: cobrança das pendências, despesas e o resultado por rota.</p>`;
   }
 
   async function escolherRota(papel) {
@@ -110,10 +111,10 @@
         <h2 id="t-vales">Vales do dia</h2>
         <p class="apoio">Gasto da rota pago com o dinheiro recebido. Sai do dinheiro a entregar, com a foto do comprovante.</p>
         ${d.vales.length ? `<ul class="lista vales">${d.vales.map(linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
-        ${formVale()}
+        ${d.fechamento ? `<p class="cartao" id="caixa-fechado">O financeiro já fechou o caixa desta rota: não entra mais vale hoje.</p>` : formVale()}
       </section>`;
     if (!conferida) ligarPedido(d);
-    ligarVale(d);
+    if (!d.fechamento) ligarVale(d);
     clienteEscolhido = null;
   }
 
@@ -451,6 +452,9 @@
     </section>`;
   }
 
+  // os ajudantes que as telas do financeiro (js/financeiro.js) usam
+  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, linhaVale, api: (...a) => api(...a) };
+
   // ── roteador ────────────────────────────────────────────────────────────────────
   async function rotear() {
     const partes = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
@@ -462,6 +466,8 @@
       else if (partes[0] === "conferente" && !partes[1]) await escolherRota("conferente");
       else if (partes[0] === "conferente") await diaConferente(Number(partes[1]));
       else if (partes[0] === "cliente") await contaCliente(Number(partes[1]));
+      else if (partes[0] === "financeiro" && !partes[1]) await window.TelasFinanceiro.lista(FS);
+      else if (partes[0] === "financeiro") await window.TelasFinanceiro.rota(FS, Number(partes[1]));
       else throw new Error("Essa tela não existe.");
       document.body.dataset.pronto = location.hash || "#/";
     } catch (e) { erroNaTela(e); }
