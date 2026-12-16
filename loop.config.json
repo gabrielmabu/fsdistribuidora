@@ -387,7 +387,23 @@
     "preset": "material3",
     "tokens": null,
     "figma": null,
-    "visuais": [],
+    "visuais": [
+      {
+        "imagem": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/cf/89/2f/cf892f2d-4a66-b084-b59a-b7154f6d92b7/Screens_11.jpg/392x696bb.jpg",
+        "nome": "Pedido do motorista — apps.apple.com (DBP Drive)",
+        "consulta": "delivery driver app order form returnable bottles mobile"
+      },
+      {
+        "imagem": "https://is1-ssl.mzstatic.com/image/thumb/Purple113/v4/2f/cc/a0/2fcca08f-1595-8c8e-31e4-b2d2eb71c76d/pr_source.png/392x696bb.png",
+        "nome": "Conferência da volta — apps.apple.com (mInventory, contagem)",
+        "consulta": "truck load check inventory count mobile app"
+      },
+      {
+        "imagem": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource126/v4/1b/9a/02/1b9a024a-1ac3-22f0-8596-9d266aa2d912/f925b3e2-8f53-4109-89db-5387344d5c05_4.png/392x696bb.png",
+        "nome": "Conta de garrafões do cliente — apps.apple.com (Ledger Book, extrato do cliente)",
+        "consulta": "customer account ledger mobile app"
+      }
+    ],
     "busca": {
       "quantas_por_tela": 1,
       "telas": {
