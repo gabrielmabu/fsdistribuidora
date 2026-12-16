@@ -193,9 +193,26 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar e portão",
    "rodada": 4
+  },
+  {
+   "hora": "2026-12-16T18:30:53.423Z",
+   "tipo": "fim_rodada",
+   "texto": "financeiro fecha o caixa da rota e vê a diferença",
+   "commit": "330ca57",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/#/financeiro/6",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-16T18:30:57.111Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "Acompanhamento de pendências pro dono e o financeiro",
+   "rodada": 5
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:29:39.604Z"
+ "atualizado": "2026-12-16T18:30:57.111Z"
 }
