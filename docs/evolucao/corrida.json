@@ -326,9 +326,17 @@
    "portao": "PASSA",
    "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/",
    "rodada": 7
+  },
+  {
+   "hora": "2026-12-16T18:58:48.203Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "(design) Ilustração do ramo nos pontos de respiro",
+   "rodada": 8
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:52:39.050Z"
+ "atualizado": "2026-12-16T18:58:48.203Z"
 }
