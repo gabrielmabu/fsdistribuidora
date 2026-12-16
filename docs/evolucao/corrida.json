@@ -379,9 +379,17 @@
    "portao": "PASSA",
    "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/",
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-16T22:07:42.131Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "(design) Quem cobrar compacto — com o vigia: juiz parado",
+   "rodada": 9
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T22:07:30.698Z"
+ "atualizado": "2026-12-16T22:07:42.131Z"
 }
