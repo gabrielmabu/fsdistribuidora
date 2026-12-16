@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T18:08:51.238Z",
+  "atualizado": "2026-12-16T18:16:56.474Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,15 +19,16 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 2,
+      "rodadas": 3,
       "pastas": [
+        "2026-12-16-1516-dev",
         "2026-12-16-1508-dev",
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Vales do motorista com foto do comprovante",
-        "data": "2026-12-16T18:08:43.043Z",
-        "pasta": "2026-12-16-1508-dev",
+        "titulo": "Escala real: 700 águas por caminhão, digitadas direto",
+        "data": "2026-12-16T18:16:25.406Z",
+        "pasta": "2026-12-16-1516-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -85,9 +86,16 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 1,
+      "pastas": [
+        "2026-12-16-1516-dev"
+      ],
+      "ultima": {
+        "titulo": "Escala real: 700 águas por caminhão, digitadas direto",
+        "data": "2026-12-16T18:16:25.406Z",
+        "pasta": "2026-12-16-1516-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": {
         "rodadas": 0,
         "propostas": 0,

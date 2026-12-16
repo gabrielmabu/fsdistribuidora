@@ -105,3 +105,9 @@ input[type=file] { padding: .6rem .5rem; font-size: .95rem; }
 .foto-grande { display: block; width: calc(100% - 2rem); height: auto; margin: 0 1rem 1rem; max-width: calc(100% - 2rem); border-radius: 8px; image-rendering: auto; }
 [hidden] { display: none !important; }
 .lista.vales { margin-bottom: 1rem; }
+/* dezenas de pedidos num dia: os recentes à vista, o resto num "ver os outros" de toque grande */
+.mais-pedidos { margin-top: .5rem; }
+.mais-pedidos summary { display: flex; align-items: center; min-height: 48px; padding: 0 1rem; border-radius: 999px;
+  border: 1px solid var(--borda); color: var(--primaria); font-weight: 600; cursor: pointer; margin-bottom: .5rem; }
+.mais-pedidos[open] summary { margin-bottom: .5rem; }
+.contador input { width: 4.5rem; font-variant-numeric: tabular-nums; }

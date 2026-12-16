@@ -3,6 +3,33 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-16 15:16 — Dev + Designer: Escala real: 700 águas por caminhão, digitadas direto
+
+Commit `6592361 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- A carga real (~700 por caminhão, pedido do dono) não cabia: a API recusava acima de 999 por campo e o campo pedia 700 toques no +, sem total à vista
+- A demonstração tinha 70 águas por placa e 3 pedidos, longe do dia do dono
+- Designer: com dezenas de pedidos a tela do motorista vira uma lista longa; os campos de quantidade eram type=number (a guia pede text + inputmode=numeric)
+
+**Implementado**
+
+- Campo de quantidade digitável direto (o toque seleciona o 0, teclado numérico) com − e + pro ajuste fino; total ao vivo na carga ("700 águas") e na volta
+- Tetos com critério: até 1.500 por campo e por caminhão na carga e na volta (~31 t), 300 por pedido de um cliente, 999 no comodato inicial, com recusa em frase inteira
+- Demonstração na escala: 400+300 e 380+320 nas Rotas 1 e 2, 44 pedidos na Rota 1 gerados sem sorteio
+- Lista de pedidos com os 8 recentes à vista e "Ver os outros N pedidos"
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/#/conferente/3 — toque em Crystal 20L e digite 400, em Iaiá 20L e digite 300: o total mostra 700 águas; Registrar carga
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 7 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 5 tamanhos de letra fora da escala · 15 espaços fora da grade
+
+**Saúde do código:** 1111 linhas · maior arquivo public/js/app.js (469) · 14 testes do servidor · 29 conferências no navegador · 9 rotas (0 sem teste aparente)
+
+**Código:** +176 −56 em 8 arquivo(s) ([o que mudou](2026-12-16-1516-dev/mudancas.diff))
+
+<img src="2026-12-16-1516-dev/2-pedido.jpg" width="160" alt="Pedido do motorista"> <img src="2026-12-16-1516-dev/4-rotas-conferente.jpg" width="160" alt="Rotas do conferente"> <img src="2026-12-16-1516-dev/5-carga.jpg" width="160" alt="Carga da manhã"> <img src="2026-12-16-1516-dev/6-volta.jpg" width="160" alt="Conferência da volta"> <img src="2026-12-16-1516-dev/7-confronto.jpg" width="160" alt="Confronto da volta com as vendas">
+
 ## 2026-12-16 15:08 — Dev + Produto + conserto: Vales do motorista com foto do comprovante
 
 Commit `b4fda5f (a rodada sobe no commit seguinte)`

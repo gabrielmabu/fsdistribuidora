@@ -23,9 +23,9 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 0 |
+| rodadas | 1 |
 | propostas | 0 |
-| nada a propor | 0 |
+| nada a propor | 1 |
 | acertou | 0 |
 | cumpriu em parte | 0 |
 | não mexeu | 0 |

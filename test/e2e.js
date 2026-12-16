@@ -76,6 +76,8 @@ async function tarefaPedido(pagina, base, rotulo) {
   await pagina.waitForSelector("#aviso .sucesso");
   const aviso = await pagina.textContent("#aviso");
   conferir(`${rotulo}: pedido lançado mostra os garrafões em comodato do cliente`, /3 Crystal/.test(aviso) && /0 Iaiá/.test(aviso));
+  conferir(`${rotulo}: dezenas de pedidos com os recentes à vista e o resto a um toque`, (await pagina.textContent("#t-pedidos")).includes("(45)")
+    && (await pagina.locator(".pedidos").first().locator("li").count()) === 8 && (await pagina.textContent(".mais-pedidos summary")).includes("Ver os outros 37 pedidos"));
   conferir(`${rotulo}: pedido parcial entra na lista como pago em parte`, (await pagina.textContent(".pedidos")).replace(/\s/g, " ").includes("Pago em parte (R$ 10,00)"));
   await pagina.getByRole("link", { name: "Ver conta do cliente" }).click();
   await pagina.waitForSelector("#saldo-crystal");
@@ -98,12 +100,12 @@ async function tarefaPedido(pagina, base, rotulo) {
     conferir("início mostra os papéis motorista e conferente", (await pagina.locator(".papel").count()) === 2);
     await tarefaPedido(pagina, base, "servidor");
 
-    // vale do motorista: sem foto não entra; com foto abate do dinheiro a entregar (R$ 57,00 − R$ 50,00)
+    // vale do motorista: sem foto não entra; com foto abate do dinheiro a entregar (R$ 2.447,00 − R$ 50,00)
     const vale = await lancarVale(pagina, base);
     conferir("vale sem foto avisa que falta o comprovante", vale.semFoto.includes("Anexe a foto do comprovante"));
     conferir("foto do comprovante é reduzida pra JPEG antes de enviar", vale.previa);
     conferir("motorista lança vale com foto", vale.valesDepois === vale.valesAntes + 1 && vale.primeiro.includes("Combustível · R$ 50,00") && vale.miniatura);
-    conferir("vale abate do dinheiro a entregar", vale.antes.includes("57,00") && vale.depois.includes("7,00") && vale.aviso.replace(/\s/g, " ").includes("R$ 7,00"));
+    conferir("vale abate do dinheiro a entregar", vale.antes.includes("2.447,00") && vale.depois.includes("2.397,00") && vale.aviso.replace(/\s/g, " ").includes("R$ 2.397,00"));
     conferir("toque na miniatura abre a foto do comprovante", vale.fotoGrande);
     conferir("vales sem rolagem lateral a 327px", vale.semRolagem);
 
@@ -127,17 +129,30 @@ async function tarefaPedido(pagina, base, rotulo) {
     conferir("conferente vê a etapa de cada rota", (await pagina.textContent(".rotas")).includes("Sem carga lançada"));
     await pagina.getByRole("link", { name: /Rota 3/ }).click();
     await pagina.waitForSelector("#form-carga");
-    await pagina.fill("#c-crystal", "20");
-    await pagina.fill("#c-iaia", "10");
+    // a carga real (~700 por caminhão) se digita direto: o toque no campo seleciona o 0 e o número o substitui
+    const digitar = async (sel, n) => { await pagina.click(sel); await pagina.keyboard.type(String(n)); };
+    await digitar("#c-crystal", 1600);
+    await pagina.click("#form-carga button[type=submit]");
+    await pagina.waitForSelector("#erro-carga:not([hidden])");
+    conferir("carga acima do que cabe no caminhão avisa com frase inteira", (await pagina.textContent("#erro-carga")).includes("passou de 1.500"));
+    await digitar("#c-crystal", 400);
+    await digitar("#c-iaia", 300);
+    conferir("conferente digita 700 cheias na carga da manhã e vê o total", (await pagina.inputValue("#c-crystal")) === "400" && (await pagina.textContent("#total-carga")) === "700 águas");
+    await pagina.click('button[aria-label="Diminuir Crystal 20L"]');
+    await pagina.click('button[aria-label="Aumentar Crystal 20L"]');
+    conferir("o − e o + ajustam o número digitado", (await pagina.inputValue("#c-crystal")) === "400");
     await pagina.click("#form-carga button[type=submit]");
     await pagina.waitForSelector("#form-volta");
-    conferir("carga da manhã registrada por placa", (await pagina.textContent(".resumo")).includes("20 Crystal · 10 Iaiá"));
-    await pagina.fill("#c-cheias_crystal", "18");
-    await pagina.fill("#c-verde_crystal", "1");
-    await pagina.fill("#c-cheias_iaia", "10");
+    conferir("carga da manhã registrada por placa", (await pagina.textContent(".resumo")).includes("400 Crystal · 300 Iaiá"));
+    // a volta sem venda nenhuma: o conferente digita 700 cheias (398 boas + 1 verde de Crystal e 300 Iaiá: falta uma)
+    await digitar("#c-cheias_crystal", 398);
+    await digitar("#c-verde_crystal", 1);
+    await digitar("#c-cheias_iaia", 300);
+    conferir("conferente digita 700 cheias na volta", (await pagina.textContent("#total-volta")) === "699 garrafões");
     await pagina.click("#form-volta button[type=submit]");
     await pagina.waitForSelector("#t-conf");
     conferir("conferência da volta aponta a diferença com as vendas", (await pagina.textContent("#t-conf")).includes("não bate") && (await pagina.textContent(".confronto")).includes("Faltando 1"));
+    conferir("conferente digita 700 cheias", /Saiu cheia de manhã\s*400/.test(await pagina.textContent(".confronto")) && /Voltou cheia \(398 boas, 0 baixa, 1 verde\)\s*399/.test(await pagina.textContent(".confronto")));
     conferir("conferência mostra avariadas baixa e verde", (await pagina.textContent(".confronto")).includes("1 verde"));
     conferir("conferência sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
   } finally { srv.close(); }
@@ -150,7 +165,7 @@ async function tarefaPedido(pagina, base, rotulo) {
   try {
     await tarefaPedido(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
     const valeDemo = await lancarVale(pagina, `http://localhost:${srv2.address().port}/app`);
-    conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("7,00") && valeDemo.miniatura);
+    conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("2.397,00") && valeDemo.miniatura);
   } finally {
     srv2.close();
     require("node:fs").rmSync(pasta, { recursive: true, force: true });

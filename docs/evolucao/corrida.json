@@ -61,9 +61,51 @@
    "apoio": "designer",
    "item": "Escala real de ~700 águas por caminhão (pedido do dono)",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-16T18:10:35.635Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, rodando loop verificar antes de mexer",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-16T18:10:40.896Z",
+   "tipo": "passo",
+   "texto": "Passo 2: lendo domínio, telas e testes pra levar carga e conferência à escala de 700 águas",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-16T18:11:35.505Z",
+   "tipo": "passo",
+   "texto": "Passo 2: limites por campo (carga e conferência até 1.500, pedido até 300) e seed na escala de 700 por placa",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-16T18:13:03.660Z",
+   "tipo": "passo",
+   "texto": "Passo 2: testes da API e do e2e na escala de 700, telas e caso congelado ajustados",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-16T18:16:12.543Z",
+   "tipo": "passo",
+   "texto": "Apoio designer: régua de plataforma, prints da rodada e o juiz cego",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-16T18:16:15.211Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar a rodada com os prints e passar no portão",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-16T18:17:12.870Z",
+   "tipo": "passo",
+   "texto": "Passo 3: diário, backlog, placar do designer, site e commit",
+   "rodada": 2
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:09:52.930Z"
+ "atualizado": "2026-12-16T18:17:12.870Z"
 }

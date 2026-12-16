@@ -243,12 +243,12 @@
               "metodo": "POST",
               "url": "/api/rotas/1/conferencia",
               "corpo": {
-                "cheias_crystal": 31,
+                "cheias_crystal": 220,
                 "baixa_crystal": 1,
                 "verde_crystal": 1,
-                "vazios_crystal": 5,
-                "cheias_iaia": 25,
-                "vazios_iaia": 1
+                "vazios_crystal": 172,
+                "cheias_iaia": 175,
+                "vazios_iaia": 119
               }
             }
           },

@@ -15,6 +15,12 @@
   ];
   const VALE_MAX_CENTAVOS = 500000; // R$ 5.000,00: acima disso é engano de digitação ou despesa da empresa
   const FOTO_MAX_CARACTERES = 700000; // ~500 KB: a tela já reduz a foto pra bem menos que isso
+  // a escala do dono: ~700 águas por caminhão. Um garrafão cheio pesa ~21 kg: 700 são ~15 t (um caminhão truck);
+  // 1.500 são ~31 t, mais do que qualquer caminhão de entrega carrega — acima disso é engano de digitação.
+  const MAX_CAMINHAO = 1500;
+  // um pedido é a porta de UM cliente: 300 garrafões já é um condomínio grande ou um evento
+  const MAX_PEDIDO = 300;
+  const MAX_COMODATO = 999; // garrafões que já estavam com o cliente antes do sistema
 
   const ESQUEMA = `
   CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
@@ -76,23 +82,49 @@
     ];
     clientes.forEach((c) => db.run(
       "INSERT INTO clientes (rota_id, nome, endereco, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (?, ?, ?, ?, ?)", c));
-    // o dia de hoje já começado na Rota 1: carga conferida de manhã e três pedidos lançados
-    carregar(db, 1, { data, placa: "QWE-1A23", crystal: 40, iaia: 30 });
-    carregar(db, 2, { data, placa: "RTY-4B56", crystal: 35, iaia: 25 });
+    // a escala do dono: ~700 águas por caminhão. Rotas 1 e 2 já saíram hoje; a Rota 1 está no meio do dia.
+    carregar(db, 1, { data, placa: "QWE-1A23", crystal: 400, iaia: 300 });
+    carregar(db, 2, { data, placa: "RTY-4B56", crystal: 380, iaia: 320 });
     lancarPedido(db, 1, { data, cliente_id: 1, crystal: 3, iaia: 0, vazios_crystal: 3, vazios_iaia: 0, pagamento: { tipo: "total", forma: "dinheiro" } });
     lancarPedido(db, 1, { data, cliente_id: 2, crystal: 4, iaia: 2, vazios_crystal: 2, vazios_iaia: 0, pagamento: { tipo: "parcial", forma: "dinheiro", valor: 3000 } });
     lancarPedido(db, 1, { data, cliente_id: 3, crystal: 0, iaia: 2, vazios_crystal: 0, vazios_iaia: 2, pagamento: { tipo: "fiado" } });
+    pedidosDoCentro(db, data);
     lancarVale(db, 1, { data, tipo: "almoco", valor: 2500, foto: FOTO_EXEMPLO, observacao: "Restaurante da praça" });
+  }
+
+  // mais 41 clientes na Rota 1, cada um com o pedido de hoje — sem sorteio: tudo sai do número do cliente (i),
+  // então a demonstração é igual em todo lugar e os testes sabem os totais
+  const RAMOS = ["Mercearia", "Bar", "Lanchonete", "Academia", "Escola", "Consultório", "Restaurante", "Pet Shop",
+    "Salão", "Oficina", "Padaria", "Açougue", "Farmácia", "Loja"];
+  const SOBRENOMES = ["Silva", "Oliveira", "Santos", "Souza", "Pereira", "Costa", "Almeida", "Ribeiro", "Carvalho", "Gomes",
+    "Martins", "Araújo", "Rocha", "Barbosa", "Lima", "Teixeira", "Moreira", "Cardoso", "Nunes", "Mendes", "Freitas"];
+  const RUAS = ["Rua Sete de Setembro", "Av. Brasil", "Rua XV", "Rua das Palmeiras", "Rua Tiradentes", "Rua Floriano Peixoto"];
+  const CRYSTAL_POR_PEDIDO = [2, 3, 4, 5, 6, 8, 10, 12], IAIA_POR_PEDIDO = [2, 3, 4, 6, 8];
+  function pedidosDoCentro(db, data) {
+    for (let i = 0; i < 41; i++) {
+      const crystal = i % 3 === 2 ? 0 : CRYSTAL_POR_PEDIDO[(i * 5) % 8];
+      const iaia = i % 3 === 0 ? 0 : IAIA_POR_PEDIDO[(i * 3) % 5];
+      const fica = i % 7 === 0 ? 1 : 0; // de vez em quando o cliente fica com um garrafão a mais
+      db.run("INSERT INTO clientes (rota_id, nome, endereco, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (1, ?, ?, ?, ?)",
+        [`${RAMOS[i % 14]} ${SOBRENOMES[(i * 7) % 21]}`, `${RUAS[i % 6]}, ${10 + i * 17}`, crystal ? crystal + (i % 3) : 0, iaia ? iaia + (i % 2) : 0]);
+      const id = db.get("SELECT MAX(id) AS id FROM clientes").id;
+      const total = crystal * 1400 + iaia * 1200, jeito = i % 10;
+      const pagamento = jeito <= 5 ? { tipo: "total", forma: "dinheiro" } : jeito <= 7 ? { tipo: "total", forma: "pix" }
+        : jeito === 8 ? { tipo: "parcial", forma: "dinheiro", valor: Math.floor(total / 200) * 100 } : { tipo: "fiado" };
+      lancarPedido(db, 1, { data, cliente_id: id, crystal, iaia,
+        vazios_crystal: Math.max(0, crystal - fica), vazios_iaia: crystal ? iaia : Math.max(0, iaia - fica), pagamento });
+    }
   }
 
   // ── regras ─────────────────────────────────────────────────────────────────────────
   class Recusa extends Error { constructor(msg, status) { super(msg); this.status = status || 400; } }
 
-  const inteiro = (v, nome) => {
+  const milhar = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const inteiro = (v, nome, max) => {
     if (v === undefined || v === null || v === "") return 0;
     const n = Number(v);
     if (!Number.isInteger(n) || n < 0) throw new Recusa(`${nome} precisa ser um número inteiro de 0 pra cima.`);
-    if (n > 999) throw new Recusa(`${nome} passou de 999: confira o número digitado.`);
+    if (n > max) throw new Recusa(`${nome} passou de ${milhar(max)}: confira o número digitado.`);
     return n;
   };
   const dataValida = (d) => {
@@ -122,8 +154,9 @@
     const data = dataValida(c.data);
     const placa = String(c.placa || "").trim().toUpperCase();
     if (!/^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/.test(placa)) throw new Recusa("Placa inválida: use o formato ABC-1234 ou ABC1D23.");
-    const crystal = inteiro(c.crystal, "Crystal cheias"), iaia = inteiro(c.iaia, "Iaiá cheias");
+    const crystal = inteiro(c.crystal, "Crystal cheias", MAX_CAMINHAO), iaia = inteiro(c.iaia, "Iaiá cheias", MAX_CAMINHAO);
     if (crystal + iaia === 0) throw new Recusa("Informe quantas águas cheias saíram no caminhão.");
+    if (crystal + iaia > MAX_CAMINHAO) throw new Recusa(`A carga somou ${milhar(crystal + iaia)} águas: passa de ${milhar(MAX_CAMINHAO)}, mais do que cabe num caminhão. Confira os números.`);
     const v = viagemDoDia(db, rotaId, data, true);
     if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: a carga da manhã não pode mais mudar.", 409);
     db.run("UPDATE viagens SET placa = ?, saida_crystal = ?, saida_iaia = ?, carga_conferida = 1 WHERE id = ?", [placa, crystal, iaia, v.id]);
@@ -143,8 +176,8 @@
     if (!cliente) throw new Recusa("Escolha o cliente do pedido.");
     if (cliente.rota_id !== Number(rotaId)) throw new Recusa("Esse cliente é de outra rota.");
     const q = {
-      crystal: inteiro(c.crystal, "Crystal cheias"), iaia: inteiro(c.iaia, "Iaiá cheias"),
-      vazios_crystal: inteiro(c.vazios_crystal, "Vazios Crystal"), vazios_iaia: inteiro(c.vazios_iaia, "Vazios Iaiá"),
+      crystal: inteiro(c.crystal, "Crystal cheias", MAX_PEDIDO), iaia: inteiro(c.iaia, "Iaiá cheias", MAX_PEDIDO),
+      vazios_crystal: inteiro(c.vazios_crystal, "Vazios Crystal", MAX_PEDIDO), vazios_iaia: inteiro(c.vazios_iaia, "Vazios Iaiá", MAX_PEDIDO),
     };
     if (q.crystal + q.iaia + q.vazios_crystal + q.vazios_iaia === 0) throw new Recusa("O pedido está vazio: informe as águas entregues ou os vazios recolhidos.");
     const v = viagemDoDia(db, Number(rotaId), data, true);
@@ -260,8 +293,10 @@
     const n = {};
     ["cheias", "baixa", "verde", "vazios"].forEach((t) => MARCAS.forEach((m) => {
       const rot = { cheias: "Cheias boas", baixa: "Avariadas (baixa)", verde: "Avariadas (verde)", vazios: "Vazios" }[t];
-      n[`volta_${t}_${m.id}`] = inteiro(c[`${t}_${m.id}`], `${rot} ${m.nome}`);
+      n[`volta_${t}_${m.id}`] = inteiro(c[`${t}_${m.id}`], `${rot} ${m.nome}`, MAX_CAMINHAO);
     }));
+    const naVolta = Object.keys(n).reduce((t, k) => t + n[k], 0);
+    if (naVolta > MAX_CAMINHAO) throw new Recusa(`A volta somou ${milhar(naVolta)} garrafões entre cheias, avariadas e vazios: passa de ${milhar(MAX_CAMINHAO)}, mais do que cabe num caminhão. Confira os números.`);
     db.run(`UPDATE viagens SET volta_cheias_crystal = ?, volta_cheias_iaia = ?, volta_baixa_crystal = ?, volta_baixa_iaia = ?,
       volta_verde_crystal = ?, volta_verde_iaia = ?, volta_vazios_crystal = ?, volta_vazios_iaia = ?, conferida_em = ? WHERE id = ?`,
       [n.volta_cheias_crystal, n.volta_cheias_iaia, n.volta_baixa_crystal, n.volta_baixa_iaia, n.volta_verde_crystal, n.volta_verde_iaia,
@@ -304,7 +339,7 @@
     rotaOuRecusa(db, c.rota_id);
     db.run("INSERT INTO clientes (nome, rota_id, endereco, telefone, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (?, ?, ?, ?, ?, ?)",
       [nome, Number(c.rota_id), String(c.endereco || "").trim().slice(0, 160), String(c.telefone || "").trim().slice(0, 30),
-        inteiro(c.comodato_crystal, "Garrafões Crystal com o cliente"), inteiro(c.comodato_iaia, "Garrafões Iaiá com o cliente")]);
+        inteiro(c.comodato_crystal, "Garrafões Crystal com o cliente", MAX_COMODATO), inteiro(c.comodato_iaia, "Garrafões Iaiá com o cliente", MAX_COMODATO)]);
     const id = db.get("SELECT MAX(id) AS id FROM clientes").id;
     return contaDoCliente(db, id);
   }
@@ -338,6 +373,6 @@
     return { status: 404, corpo: { erro: "Esse endereço não existe no Vai e Volta." } };
   }
 
-  const Dominio = { MARCAS, TIPOS_VALE, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
+  const Dominio = { MARCAS, TIPOS_VALE, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
 })(typeof self !== "undefined" ? self : this);

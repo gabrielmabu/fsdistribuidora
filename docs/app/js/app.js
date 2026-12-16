@@ -21,14 +21,19 @@
     conteudo.innerHTML = `<section class="cartao aviso" role="alert"><h1>Não deu pra abrir</h1><p>${esc(e.message)}</p><p><a class="botao" href="#/">Voltar ao início</a></p></section>`;
   }
 
-  // um contador com − e + (toque grande, sem teclado), que continua sendo um campo de número
-  function contador(nome, rotulo, valor) {
-    const id = "c-" + nome;
+  // os tetos por campo (os mesmos da API): o caminhão leva ~700 águas, até 1.500; um pedido é a porta de um cliente
+  const MAX = { caminhao: 1500, pedido: 300, comodato: 999 };
+  const milhar = (n) => n.toLocaleString("pt-BR");
+  // um campo de quantidade: digita-se o número direto (teclado numérico; o toque seleciona o que está lá, então
+  // "700" substitui o 0) e o − e + ficam pro ajuste fino
+  function contador(nome, rotulo, valor, max) {
+    const id = "c-" + nome, teto = max || MAX.pedido;
     return `<div class="contador">
       <label for="${id}">${esc(rotulo)}</label>
       <div class="contador-linha">
         <button type="button" class="menos" data-alvo="${id}" aria-label="Diminuir ${esc(rotulo)}">−</button>
-        <input id="${id}" name="${nome}" type="number" inputmode="numeric" min="0" max="999" value="${valor || 0}">
+        <input id="${id}" name="${nome}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${String(teto).length}"
+          autocomplete="off" enterkeyhint="next" data-max="${teto}" value="${valor || 0}">
         <button type="button" class="mais" data-alvo="${id}" aria-label="Aumentar ${esc(rotulo)}">+</button>
       </div>
     </div>`;
@@ -36,9 +41,13 @@
   function ligarContadores(raiz, aoMudar) {
     raiz.querySelectorAll(".menos, .mais").forEach((b) => b.addEventListener("click", () => {
       const i = document.getElementById(b.dataset.alvo);
-      const n = Math.max(0, Math.min(999, (parseInt(i.value, 10) || 0) + (b.classList.contains("mais") ? 1 : -1)));
+      const n = Math.max(0, Math.min(Number(i.dataset.max), (parseInt(i.value, 10) || 0) + (b.classList.contains("mais") ? 1 : -1)));
       i.value = n; i.dispatchEvent(new Event("input", { bubbles: true }));
     }));
+    raiz.querySelectorAll(".contador input").forEach((i) => {
+      i.addEventListener("focus", () => i.select());
+      i.addEventListener("input", () => { const so = i.value.replace(/\D/g, ""); if (so !== i.value) i.value = so; });
+    });
     if (aoMudar) raiz.addEventListener("input", aoMudar);
   }
   const num = (form, nome) => parseInt(form.elements[nome] && form.elements[nome].value, 10) || 0;
@@ -90,8 +99,8 @@
       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
       ${conferida ? `<p class="cartao">A volta desta rota já foi conferida: os pedidos de hoje estão fechados.</p>` : formPedido(d)}
       <section aria-labelledby="t-pedidos">
-        <h2 id="t-pedidos">Pedidos de hoje</h2>
-        ${d.pedidos.length ? `<ul class="lista pedidos">${d.pedidos.map(linhaPedido).join("")}</ul>` : `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`}
+        <h2 id="t-pedidos">Pedidos de hoje${d.pedidos.length ? ` (${d.pedidos.length})` : ""}</h2>
+        ${listaPedidos(d.pedidos)}
       </section>
       <section aria-labelledby="t-vales">
         <h2 id="t-vales">Vales do dia</h2>
@@ -102,6 +111,16 @@
     if (!conferida) ligarPedido(d);
     ligarVale(d);
     clienteEscolhido = null;
+  }
+
+  // um dia de rota tem dezenas de pedidos: os mais recentes à vista, o resto a um toque
+  const A_VISTA = 8;
+  function listaPedidos(pedidos) {
+    if (!pedidos.length) return `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`;
+    const resto = pedidos.slice(A_VISTA);
+    return `<ul class="lista pedidos">${pedidos.slice(0, A_VISTA).map(linhaPedido).join("")}</ul>
+      ${resto.length ? `<details class="mais-pedidos"><summary>Ver os outros ${resto.length} pedidos</summary>
+        <ul class="lista pedidos">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
   }
 
   function linhaPedido(p) {
@@ -284,7 +303,7 @@
         <div class="campo"><label for="endereco">Endereço</label>
           <input id="endereco" name="endereco" maxlength="160" autocomplete="off"></div>
         <fieldset><legend>Garrafões que já estão com ele</legend>
-          ${contador("comodato_crystal", "Crystal", 0)}${contador("comodato_iaia", "Iaiá", 0)}
+          ${contador("comodato_crystal", "Crystal", 0, MAX.comodato)}${contador("comodato_iaia", "Iaiá", 0, MAX.comodato)}
         </fieldset>
         <p id="erro-cliente" class="erro" role="alert" hidden></p>
         <button class="botao primario" type="submit">Cadastrar cliente</button>
@@ -342,7 +361,8 @@
       <p><a class="botao" href="#/conferente">Outras rotas</a></p>`;
     const fc = $("#form-carga"), fv = $("#form-volta");
     if (fc) {
-      ligarContadores(fc);
+      const somar = () => { $("#total-carga").textContent = `${milhar(num(fc, "crystal") + num(fc, "iaia"))} águas`; };
+      ligarContadores(fc, somar);
       fc.addEventListener("submit", async (e) => {
         e.preventDefault();
         try {
@@ -352,7 +372,12 @@
       });
     }
     if (fv) {
-      ligarContadores(fv);
+      const somar = () => {
+        let t = 0;
+        ["cheias", "baixa", "verde", "vazios"].forEach((k) => MARCAS.forEach((m) => { t += num(fv, `${k}_${m.id}`); }));
+        $("#total-volta").textContent = `${milhar(t)} garrafões`;
+      };
+      ligarContadores(fv, somar);
       fv.addEventListener("submit", async (e) => {
         e.preventDefault();
         const c = {};
@@ -371,8 +396,9 @@
       <div class="campo"><label for="placa">Placa do caminhão</label>
         <input id="placa" name="placa" value="${esc(d.rota.placa)}" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="8"></div>
       <fieldset><legend>Águas cheias que saíram</legend>
-        ${MARCAS.map((m) => contador(m.id, m.nome, 0)).join("")}
+        ${MARCAS.map((m) => contador(m.id, m.nome, 0, MAX.caminhao)).join("")}
       </fieldset>
+      <p class="total" aria-live="polite">Total no caminhão: <strong id="total-carga">0 águas</strong></p>
       <p id="erro-carga" class="erro" role="alert" hidden></p>
       <button class="botao primario" type="submit">Registrar carga</button>
     </form>`;
@@ -389,11 +415,12 @@
       <h2 id="t-volta">Conferência da volta</h2>
       <p class="apoio">Conte o que está no caminhão agora. Avariada: água baixa ou verde.</p>
       ${MARCAS.map((m) => `<fieldset><legend>${m.nome}</legend>
-        ${contador("cheias_" + m.id, "Cheias boas", 0)}
-        ${contador("baixa_" + m.id, "Avariadas — baixa", 0)}
-        ${contador("verde_" + m.id, "Avariadas — verde", 0)}
-        ${contador("vazios_" + m.id, "Vazios", 0)}
+        ${contador("cheias_" + m.id, "Cheias boas", 0, MAX.caminhao)}
+        ${contador("baixa_" + m.id, "Avariadas — baixa", 0, MAX.caminhao)}
+        ${contador("verde_" + m.id, "Avariadas — verde", 0, MAX.caminhao)}
+        ${contador("vazios_" + m.id, "Vazios", 0, MAX.caminhao)}
       </fieldset>`).join("")}
+      <p class="total" aria-live="polite">Contados no caminhão: <strong id="total-volta">0 garrafões</strong></p>
       <p id="erro-volta" class="erro" role="alert" hidden></p>
       <button class="botao primario" type="submit">Conferir com as vendas</button>
     </form>`;

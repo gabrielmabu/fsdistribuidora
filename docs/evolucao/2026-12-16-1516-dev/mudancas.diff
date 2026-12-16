@@ -1,0 +1,514 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index ea89326..4c0f7b3 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -6,7 +6,7 @@ cadastro ou decisão do dono — a linha diz o quê).
+ 
+ ## Prioridade alta
+ 
+-- [ ] Escala real de ~700 águas por caminhão: carga da manhã e conferência da volta com o número digitado direto (o + e − ficam pro ajuste fino), limite por campo que aceite a carga real, e os dados de demonstração na escala do dono (cerca de 700 por placa, várias dezenas de pedidos). Serve: pedido do dono ("Sai em média 700 águas em cada um dos 7 caminhões"), tarefas 1 e 2. Pronto quando: teste da API "carga de 700 águas numa placa é aceita" e conferência no e2e "conferente digita 700 cheias".
++- [~] Escala real de ~700 águas por caminhão: carga da manhã e conferência da volta com o número digitado direto (o + e − ficam pro ajuste fino), limite por campo que aceite a carga real, e os dados de demonstração na escala do dono (cerca de 700 por placa, várias dezenas de pedidos). Serve: pedido do dono ("Sai em média 700 águas em cada um dos 7 caminhões"), tarefas 1 e 2. Pronto quando: teste da API "carga de 700 águas numa placa é aceita" e conferência no e2e "conferente digita 700 cheias".
+ - [ ] Logo da F.S. Distribuidora refeita em SVG (a gota com a gota menor dentro, as ondas azuis em círculo e a gotinha ao lado, a partir de `docs/decisoes/referencias/logo-fs-distribuidora-original.jpg`) e o nome "F.S. Distribuidora" no topo do app, no título da página e no ícone (favicon); "Vai e Volta" sai da tela. Serve: pedido do dono ("refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora"). Pronto quando: conferência no e2e "topo mostra a logo e o nome F.S. Distribuidora" e o SVG em `public/logo.svg` sem imagem embutida.
+ - [x] (2026-12-16, commit "Vales do motorista com foto") Vales do motorista: combustível, diária, almoço ou reparo mecânico, com valor e foto do comprovante, deduzidos do dinheiro a entregar da rota. Serve: tarefa 3 (pedido do dono). Pronto quando: teste da API "vale com foto abate do dinheiro a entregar" e conferência no e2e "motorista lança vale com foto". A prova vai pro `capacidades.json` (vale-com-foto).
+ - [ ] Fechamento de caixa da rota pelo financeiro: dinheiro recebido − vales = dinheiro a entregar; o financeiro informa o contado e vê a diferença; rota fechada não aceita mais lançamento. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "fechamento de caixa mostra a diferença entre o esperado e o contado" e conferência no e2e. A prova vai pro `capacidades.json` (fechamento-caixa).
+diff --git a/loop.config.json b/loop.config.json
+index 114deb0..1005477 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -243,12 +243,12 @@
+               "metodo": "POST",
+               "url": "/api/rotas/1/conferencia",
+               "corpo": {
+-                "cheias_crystal": 31,
++                "cheias_crystal": 220,
+                 "baixa_crystal": 1,
+                 "verde_crystal": 1,
+-                "vazios_crystal": 5,
+-                "cheias_iaia": 25,
+-                "vazios_iaia": 1
++                "vazios_crystal": 172,
++                "cheias_iaia": 175,
++                "vazios_iaia": 119
+               }
+             }
+           },
+diff --git a/public/app.css b/public/app.css
+index 3e5b8b5..1a915aa 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -105,3 +105,9 @@ input[type=file] { padding: .6rem .5rem; font-size: .95rem; }
+ .foto-grande { display: block; width: calc(100% - 2rem); height: auto; margin: 0 1rem 1rem; max-width: calc(100% - 2rem); border-radius: 8px; image-rendering: auto; }
+ [hidden] { display: none !important; }
+ .lista.vales { margin-bottom: 1rem; }
++/* dezenas de pedidos num dia: os recentes à vista, o resto num "ver os outros" de toque grande */
++.mais-pedidos { margin-top: .5rem; }
++.mais-pedidos summary { display: flex; align-items: center; min-height: 48px; padding: 0 1rem; border-radius: 999px;
++  border: 1px solid var(--borda); color: var(--primaria); font-weight: 600; cursor: pointer; margin-bottom: .5rem; }
++.mais-pedidos[open] summary { margin-bottom: .5rem; }
++.contador input { width: 4.5rem; font-variant-numeric: tabular-nums; }
+diff --git a/public/js/app.js b/public/js/app.js
+index c88225b..b1d79ad 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -21,14 +21,19 @@
+     conteudo.innerHTML = `<section class="cartao aviso" role="alert"><h1>Não deu pra abrir</h1><p>${esc(e.message)}</p><p><a class="botao" href="#/">Voltar ao início</a></p></section>`;
+   }
+ 
+-  // um contador com − e + (toque grande, sem teclado), que continua sendo um campo de número
+-  function contador(nome, rotulo, valor) {
+-    const id = "c-" + nome;
++  // os tetos por campo (os mesmos da API): o caminhão leva ~700 águas, até 1.500; um pedido é a porta de um cliente
++  const MAX = { caminhao: 1500, pedido: 300, comodato: 999 };
++  const milhar = (n) => n.toLocaleString("pt-BR");
++  // um campo de quantidade: digita-se o número direto (teclado numérico; o toque seleciona o que está lá, então
++  // "700" substitui o 0) e o − e + ficam pro ajuste fino
++  function contador(nome, rotulo, valor, max) {
++    const id = "c-" + nome, teto = max || MAX.pedido;
+     return `<div class="contador">
+       <label for="${id}">${esc(rotulo)}</label>
+       <div class="contador-linha">
+         <button type="button" class="menos" data-alvo="${id}" aria-label="Diminuir ${esc(rotulo)}">−</button>
+-        <input id="${id}" name="${nome}" type="number" inputmode="numeric" min="0" max="999" value="${valor || 0}">
++        <input id="${id}" name="${nome}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${String(teto).length}"
++          autocomplete="off" enterkeyhint="next" data-max="${teto}" value="${valor || 0}">
+         <button type="button" class="mais" data-alvo="${id}" aria-label="Aumentar ${esc(rotulo)}">+</button>
+       </div>
+     </div>`;
+@@ -36,9 +41,13 @@
+   function ligarContadores(raiz, aoMudar) {
+     raiz.querySelectorAll(".menos, .mais").forEach((b) => b.addEventListener("click", () => {
+       const i = document.getElementById(b.dataset.alvo);
+-      const n = Math.max(0, Math.min(999, (parseInt(i.value, 10) || 0) + (b.classList.contains("mais") ? 1 : -1)));
++      const n = Math.max(0, Math.min(Number(i.dataset.max), (parseInt(i.value, 10) || 0) + (b.classList.contains("mais") ? 1 : -1)));
+       i.value = n; i.dispatchEvent(new Event("input", { bubbles: true }));
+     }));
++    raiz.querySelectorAll(".contador input").forEach((i) => {
++      i.addEventListener("focus", () => i.select());
++      i.addEventListener("input", () => { const so = i.value.replace(/\D/g, ""); if (so !== i.value) i.value = so; });
++    });
+     if (aoMudar) raiz.addEventListener("input", aoMudar);
+   }
+   const num = (form, nome) => parseInt(form.elements[nome] && form.elements[nome].value, 10) || 0;
+@@ -90,8 +99,8 @@
+       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
+       ${conferida ? `<p class="cartao">A volta desta rota já foi conferida: os pedidos de hoje estão fechados.</p>` : formPedido(d)}
+       <section aria-labelledby="t-pedidos">
+-        <h2 id="t-pedidos">Pedidos de hoje</h2>
+-        ${d.pedidos.length ? `<ul class="lista pedidos">${d.pedidos.map(linhaPedido).join("")}</ul>` : `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`}
++        <h2 id="t-pedidos">Pedidos de hoje${d.pedidos.length ? ` (${d.pedidos.length})` : ""}</h2>
++        ${listaPedidos(d.pedidos)}
+       </section>
+       <section aria-labelledby="t-vales">
+         <h2 id="t-vales">Vales do dia</h2>
+@@ -104,6 +113,16 @@
+     clienteEscolhido = null;
+   }
+ 
++  // um dia de rota tem dezenas de pedidos: os mais recentes à vista, o resto a um toque
++  const A_VISTA = 8;
++  function listaPedidos(pedidos) {
++    if (!pedidos.length) return `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`;
++    const resto = pedidos.slice(A_VISTA);
++    return `<ul class="lista pedidos">${pedidos.slice(0, A_VISTA).map(linhaPedido).join("")}</ul>
++      ${resto.length ? `<details class="mais-pedidos"><summary>Ver os outros ${resto.length} pedidos</summary>
++        <ul class="lista pedidos">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
++  }
++
+   function linhaPedido(p) {
+     const ent = [p.crystal && `${p.crystal} Crystal`, p.iaia && `${p.iaia} Iaiá`].filter(Boolean).join(" + ") || "Sem água";
+     const vaz = [p.vazios_crystal && `${p.vazios_crystal} Crystal`, p.vazios_iaia && `${p.vazios_iaia} Iaiá`].filter(Boolean).join(" + ") || "nenhum";
+@@ -284,7 +303,7 @@
+         <div class="campo"><label for="endereco">Endereço</label>
+           <input id="endereco" name="endereco" maxlength="160" autocomplete="off"></div>
+         <fieldset><legend>Garrafões que já estão com ele</legend>
+-          ${contador("comodato_crystal", "Crystal", 0)}${contador("comodato_iaia", "Iaiá", 0)}
++          ${contador("comodato_crystal", "Crystal", 0, MAX.comodato)}${contador("comodato_iaia", "Iaiá", 0, MAX.comodato)}
+         </fieldset>
+         <p id="erro-cliente" class="erro" role="alert" hidden></p>
+         <button class="botao primario" type="submit">Cadastrar cliente</button>
+@@ -342,7 +361,8 @@
+       <p><a class="botao" href="#/conferente">Outras rotas</a></p>`;
+     const fc = $("#form-carga"), fv = $("#form-volta");
+     if (fc) {
+-      ligarContadores(fc);
++      const somar = () => { $("#total-carga").textContent = `${milhar(num(fc, "crystal") + num(fc, "iaia"))} águas`; };
++      ligarContadores(fc, somar);
+       fc.addEventListener("submit", async (e) => {
+         e.preventDefault();
+         try {
+@@ -352,7 +372,12 @@
+       });
+     }
+     if (fv) {
+-      ligarContadores(fv);
++      const somar = () => {
++        let t = 0;
++        ["cheias", "baixa", "verde", "vazios"].forEach((k) => MARCAS.forEach((m) => { t += num(fv, `${k}_${m.id}`); }));
++        $("#total-volta").textContent = `${milhar(t)} garrafões`;
++      };
++      ligarContadores(fv, somar);
+       fv.addEventListener("submit", async (e) => {
+         e.preventDefault();
+         const c = {};
+@@ -371,8 +396,9 @@
+       <div class="campo"><label for="placa">Placa do caminhão</label>
+         <input id="placa" name="placa" value="${esc(d.rota.placa)}" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="8"></div>
+       <fieldset><legend>Águas cheias que saíram</legend>
+-        ${MARCAS.map((m) => contador(m.id, m.nome, 0)).join("")}
++        ${MARCAS.map((m) => contador(m.id, m.nome, 0, MAX.caminhao)).join("")}
+       </fieldset>
++      <p class="total" aria-live="polite">Total no caminhão: <strong id="total-carga">0 águas</strong></p>
+       <p id="erro-carga" class="erro" role="alert" hidden></p>
+       <button class="botao primario" type="submit">Registrar carga</button>
+     </form>`;
+@@ -389,11 +415,12 @@
+       <h2 id="t-volta">Conferência da volta</h2>
+       <p class="apoio">Conte o que está no caminhão agora. Avariada: água baixa ou verde.</p>
+       ${MARCAS.map((m) => `<fieldset><legend>${m.nome}</legend>
+-        ${contador("cheias_" + m.id, "Cheias boas", 0)}
+-        ${contador("baixa_" + m.id, "Avariadas — baixa", 0)}
+-        ${contador("verde_" + m.id, "Avariadas — verde", 0)}
+-        ${contador("vazios_" + m.id, "Vazios", 0)}
++        ${contador("cheias_" + m.id, "Cheias boas", 0, MAX.caminhao)}
++        ${contador("baixa_" + m.id, "Avariadas — baixa", 0, MAX.caminhao)}
++        ${contador("verde_" + m.id, "Avariadas — verde", 0, MAX.caminhao)}
++        ${contador("vazios_" + m.id, "Vazios", 0, MAX.caminhao)}
+       </fieldset>`).join("")}
++      <p class="total" aria-live="polite">Contados no caminhão: <strong id="total-volta">0 garrafões</strong></p>
+       <p id="erro-volta" class="erro" role="alert" hidden></p>
+       <button class="botao primario" type="submit">Conferir com as vendas</button>
+     </form>`;
+diff --git a/public/shared/dominio.js b/public/shared/dominio.js
+index e37a467..8dc7252 100644
+--- a/public/shared/dominio.js
++++ b/public/shared/dominio.js
+@@ -15,6 +15,12 @@
+   ];
+   const VALE_MAX_CENTAVOS = 500000; // R$ 5.000,00: acima disso é engano de digitação ou despesa da empresa
+   const FOTO_MAX_CARACTERES = 700000; // ~500 KB: a tela já reduz a foto pra bem menos que isso
++  // a escala do dono: ~700 águas por caminhão. Um garrafão cheio pesa ~21 kg: 700 são ~15 t (um caminhão truck);
++  // 1.500 são ~31 t, mais do que qualquer caminhão de entrega carrega — acima disso é engano de digitação.
++  const MAX_CAMINHAO = 1500;
++  // um pedido é a porta de UM cliente: 300 garrafões já é um condomínio grande ou um evento
++  const MAX_PEDIDO = 300;
++  const MAX_COMODATO = 999; // garrafões que já estavam com o cliente antes do sistema
+ 
+   const ESQUEMA = `
+   CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
+@@ -76,23 +82,49 @@
+     ];
+     clientes.forEach((c) => db.run(
+       "INSERT INTO clientes (rota_id, nome, endereco, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (?, ?, ?, ?, ?)", c));
+-    // o dia de hoje já começado na Rota 1: carga conferida de manhã e três pedidos lançados
+-    carregar(db, 1, { data, placa: "QWE-1A23", crystal: 40, iaia: 30 });
+-    carregar(db, 2, { data, placa: "RTY-4B56", crystal: 35, iaia: 25 });
++    // a escala do dono: ~700 águas por caminhão. Rotas 1 e 2 já saíram hoje; a Rota 1 está no meio do dia.
++    carregar(db, 1, { data, placa: "QWE-1A23", crystal: 400, iaia: 300 });
++    carregar(db, 2, { data, placa: "RTY-4B56", crystal: 380, iaia: 320 });
+     lancarPedido(db, 1, { data, cliente_id: 1, crystal: 3, iaia: 0, vazios_crystal: 3, vazios_iaia: 0, pagamento: { tipo: "total", forma: "dinheiro" } });
+     lancarPedido(db, 1, { data, cliente_id: 2, crystal: 4, iaia: 2, vazios_crystal: 2, vazios_iaia: 0, pagamento: { tipo: "parcial", forma: "dinheiro", valor: 3000 } });
+     lancarPedido(db, 1, { data, cliente_id: 3, crystal: 0, iaia: 2, vazios_crystal: 0, vazios_iaia: 2, pagamento: { tipo: "fiado" } });
++    pedidosDoCentro(db, data);
+     lancarVale(db, 1, { data, tipo: "almoco", valor: 2500, foto: FOTO_EXEMPLO, observacao: "Restaurante da praça" });
+   }
+ 
++  // mais 41 clientes na Rota 1, cada um com o pedido de hoje — sem sorteio: tudo sai do número do cliente (i),
++  // então a demonstração é igual em todo lugar e os testes sabem os totais
++  const RAMOS = ["Mercearia", "Bar", "Lanchonete", "Academia", "Escola", "Consultório", "Restaurante", "Pet Shop",
++    "Salão", "Oficina", "Padaria", "Açougue", "Farmácia", "Loja"];
++  const SOBRENOMES = ["Silva", "Oliveira", "Santos", "Souza", "Pereira", "Costa", "Almeida", "Ribeiro", "Carvalho", "Gomes",
++    "Martins", "Araújo", "Rocha", "Barbosa", "Lima", "Teixeira", "Moreira", "Cardoso", "Nunes", "Mendes", "Freitas"];
++  const RUAS = ["Rua Sete de Setembro", "Av. Brasil", "Rua XV", "Rua das Palmeiras", "Rua Tiradentes", "Rua Floriano Peixoto"];
++  const CRYSTAL_POR_PEDIDO = [2, 3, 4, 5, 6, 8, 10, 12], IAIA_POR_PEDIDO = [2, 3, 4, 6, 8];
++  function pedidosDoCentro(db, data) {
++    for (let i = 0; i < 41; i++) {
++      const crystal = i % 3 === 2 ? 0 : CRYSTAL_POR_PEDIDO[(i * 5) % 8];
++      const iaia = i % 3 === 0 ? 0 : IAIA_POR_PEDIDO[(i * 3) % 5];
++      const fica = i % 7 === 0 ? 1 : 0; // de vez em quando o cliente fica com um garrafão a mais
++      db.run("INSERT INTO clientes (rota_id, nome, endereco, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (1, ?, ?, ?, ?)",
++        [`${RAMOS[i % 14]} ${SOBRENOMES[(i * 7) % 21]}`, `${RUAS[i % 6]}, ${10 + i * 17}`, crystal ? crystal + (i % 3) : 0, iaia ? iaia + (i % 2) : 0]);
++      const id = db.get("SELECT MAX(id) AS id FROM clientes").id;
++      const total = crystal * 1400 + iaia * 1200, jeito = i % 10;
++      const pagamento = jeito <= 5 ? { tipo: "total", forma: "dinheiro" } : jeito <= 7 ? { tipo: "total", forma: "pix" }
++        : jeito === 8 ? { tipo: "parcial", forma: "dinheiro", valor: Math.floor(total / 200) * 100 } : { tipo: "fiado" };
++      lancarPedido(db, 1, { data, cliente_id: id, crystal, iaia,
++        vazios_crystal: Math.max(0, crystal - fica), vazios_iaia: crystal ? iaia : Math.max(0, iaia - fica), pagamento });
++    }
++  }
++
+   // ── regras ─────────────────────────────────────────────────────────────────────────
+   class Recusa extends Error { constructor(msg, status) { super(msg); this.status = status || 400; } }
+ 
+-  const inteiro = (v, nome) => {
++  const milhar = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
++  const inteiro = (v, nome, max) => {
+     if (v === undefined || v === null || v === "") return 0;
+     const n = Number(v);
+     if (!Number.isInteger(n) || n < 0) throw new Recusa(`${nome} precisa ser um número inteiro de 0 pra cima.`);
+-    if (n > 999) throw new Recusa(`${nome} passou de 999: confira o número digitado.`);
++    if (n > max) throw new Recusa(`${nome} passou de ${milhar(max)}: confira o número digitado.`);
+     return n;
+   };
+   const dataValida = (d) => {
+@@ -122,8 +154,9 @@
+     const data = dataValida(c.data);
+     const placa = String(c.placa || "").trim().toUpperCase();
+     if (!/^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/.test(placa)) throw new Recusa("Placa inválida: use o formato ABC-1234 ou ABC1D23.");
+-    const crystal = inteiro(c.crystal, "Crystal cheias"), iaia = inteiro(c.iaia, "Iaiá cheias");
++    const crystal = inteiro(c.crystal, "Crystal cheias", MAX_CAMINHAO), iaia = inteiro(c.iaia, "Iaiá cheias", MAX_CAMINHAO);
+     if (crystal + iaia === 0) throw new Recusa("Informe quantas águas cheias saíram no caminhão.");
++    if (crystal + iaia > MAX_CAMINHAO) throw new Recusa(`A carga somou ${milhar(crystal + iaia)} águas: passa de ${milhar(MAX_CAMINHAO)}, mais do que cabe num caminhão. Confira os números.`);
+     const v = viagemDoDia(db, rotaId, data, true);
+     if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: a carga da manhã não pode mais mudar.", 409);
+     db.run("UPDATE viagens SET placa = ?, saida_crystal = ?, saida_iaia = ?, carga_conferida = 1 WHERE id = ?", [placa, crystal, iaia, v.id]);
+@@ -143,8 +176,8 @@
+     if (!cliente) throw new Recusa("Escolha o cliente do pedido.");
+     if (cliente.rota_id !== Number(rotaId)) throw new Recusa("Esse cliente é de outra rota.");
+     const q = {
+-      crystal: inteiro(c.crystal, "Crystal cheias"), iaia: inteiro(c.iaia, "Iaiá cheias"),
+-      vazios_crystal: inteiro(c.vazios_crystal, "Vazios Crystal"), vazios_iaia: inteiro(c.vazios_iaia, "Vazios Iaiá"),
++      crystal: inteiro(c.crystal, "Crystal cheias", MAX_PEDIDO), iaia: inteiro(c.iaia, "Iaiá cheias", MAX_PEDIDO),
++      vazios_crystal: inteiro(c.vazios_crystal, "Vazios Crystal", MAX_PEDIDO), vazios_iaia: inteiro(c.vazios_iaia, "Vazios Iaiá", MAX_PEDIDO),
+     };
+     if (q.crystal + q.iaia + q.vazios_crystal + q.vazios_iaia === 0) throw new Recusa("O pedido está vazio: informe as águas entregues ou os vazios recolhidos.");
+     const v = viagemDoDia(db, Number(rotaId), data, true);
+@@ -260,8 +293,10 @@
+     const n = {};
+     ["cheias", "baixa", "verde", "vazios"].forEach((t) => MARCAS.forEach((m) => {
+       const rot = { cheias: "Cheias boas", baixa: "Avariadas (baixa)", verde: "Avariadas (verde)", vazios: "Vazios" }[t];
+-      n[`volta_${t}_${m.id}`] = inteiro(c[`${t}_${m.id}`], `${rot} ${m.nome}`);
++      n[`volta_${t}_${m.id}`] = inteiro(c[`${t}_${m.id}`], `${rot} ${m.nome}`, MAX_CAMINHAO);
+     }));
++    const naVolta = Object.keys(n).reduce((t, k) => t + n[k], 0);
++    if (naVolta > MAX_CAMINHAO) throw new Recusa(`A volta somou ${milhar(naVolta)} garrafões entre cheias, avariadas e vazios: passa de ${milhar(MAX_CAMINHAO)}, mais do que cabe num caminhão. Confira os números.`);
+     db.run(`UPDATE viagens SET volta_cheias_crystal = ?, volta_cheias_iaia = ?, volta_baixa_crystal = ?, volta_baixa_iaia = ?,
+       volta_verde_crystal = ?, volta_verde_iaia = ?, volta_vazios_crystal = ?, volta_vazios_iaia = ?, conferida_em = ? WHERE id = ?`,
+       [n.volta_cheias_crystal, n.volta_cheias_iaia, n.volta_baixa_crystal, n.volta_baixa_iaia, n.volta_verde_crystal, n.volta_verde_iaia,
+@@ -304,7 +339,7 @@
+     rotaOuRecusa(db, c.rota_id);
+     db.run("INSERT INTO clientes (nome, rota_id, endereco, telefone, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (?, ?, ?, ?, ?, ?)",
+       [nome, Number(c.rota_id), String(c.endereco || "").trim().slice(0, 160), String(c.telefone || "").trim().slice(0, 30),
+-        inteiro(c.comodato_crystal, "Garrafões Crystal com o cliente"), inteiro(c.comodato_iaia, "Garrafões Iaiá com o cliente")]);
++        inteiro(c.comodato_crystal, "Garrafões Crystal com o cliente", MAX_COMODATO), inteiro(c.comodato_iaia, "Garrafões Iaiá com o cliente", MAX_COMODATO)]);
+     const id = db.get("SELECT MAX(id) AS id FROM clientes").id;
+     return contaDoCliente(db, id);
+   }
+@@ -338,6 +373,6 @@
+     return { status: 404, corpo: { erro: "Esse endereço não existe no Vai e Volta." } };
+   }
+ 
+-  const Dominio = { MARCAS, TIPOS_VALE, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
++  const Dominio = { MARCAS, TIPOS_VALE, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
+   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
+ })(typeof self !== "undefined" ? self : this);
+diff --git a/test/api.test.js b/test/api.test.js
+index 4d956a8..c5a9917 100644
+--- a/test/api.test.js
++++ b/test/api.test.js
+@@ -59,8 +59,8 @@ test("pagamento parcial, fiado e pix a confirmar ficam como a receber", async ()
+   const pix = await a.chamar("POST", "/api/rotas/1/pedidos", { ...base, pagamento: { tipo: "total", forma: "pix" } });
+   assert.equal(pix.corpo.pedido.situacao, "a_confirmar");
+   const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
+-  assert.equal(dia.resumo.pedidos, 6);
+-  assert.equal(dia.resumo.pix_centavos, 2800);
++  assert.equal(dia.resumo.pedidos, 44 + 3); // os 44 da demonstração + os 3 deste teste
++  assert.equal(dia.resumo.pix_centavos, 78400 + 2800); // o pix da demonstração + o deste teste
+   a.fechar();
+ });
+ 
+@@ -91,14 +91,14 @@ test("conferente lança a carga da manhã pela placa", async () => {
+ 
+ test("conferência da volta confronta cheias (boas + baixa + verde) e vazios com as vendas", async () => {
+   const a = await subir();
+-  // Rota 1 saiu com 40 Crystal e 30 Iaiá; vendeu 7 Crystal e 4 Iaiá; recolheu 5 vazios Crystal e 2 Iaiá
++  // Rota 1 saiu com 400 Crystal e 300 Iaiá; vendeu 178 Crystal e 124 Iaiá em 44 pedidos; recolheu 172 vazios Crystal e 120 Iaiá
+   const r = await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA,
+-    cheias_crystal: 31, baixa_crystal: 1, verde_crystal: 1, vazios_crystal: 5,
+-    cheias_iaia: 25, baixa_iaia: 0, verde_iaia: 0, vazios_iaia: 1 });
++    cheias_crystal: 220, baixa_crystal: 1, verde_crystal: 1, vazios_crystal: 172,
++    cheias_iaia: 175, baixa_iaia: 0, verde_iaia: 0, vazios_iaia: 119 });
+   assert.equal(r.status, 200);
+   const [c, i] = r.corpo.confronto.linhas;
+-  assert.equal(c.esperado_cheias, 33);
+-  assert.equal(c.contado_cheias, 33);
++  assert.equal(c.esperado_cheias, 222);
++  assert.equal(c.contado_cheias, 222);
+   assert.equal(c.diferenca_cheias, 0);
+   assert.equal(c.diferenca_vazios, 0);
+   assert.equal(i.diferenca_cheias, -1); // falta uma Iaiá cheia
+@@ -136,17 +136,17 @@ const FOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptV
+ 
+ test("vale com foto abate do dinheiro a entregar", async () => {
+   const a = await subir();
+-  // Rota 1 na demonstração: R$ 72,00 em dinheiro (pedido pago + parte do parcial) e um vale de almoço de R$ 25,00
++  // Rota 1 na demonstração: R$ 2.462,00 em dinheiro (pedidos pagos + parte dos parciais) e um vale de almoço de R$ 25,00
+   const antes = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
+-  assert.equal(antes.resumo.dinheiro_centavos, 7200);
++  assert.equal(antes.resumo.dinheiro_centavos, 246200);
+   assert.equal(antes.resumo.vales_centavos, 2500);
+-  assert.equal(antes.resumo.dinheiro_a_entregar_centavos, 4700);
++  assert.equal(antes.resumo.dinheiro_a_entregar_centavos, 243700);
+   const r = await a.chamar("POST", "/api/rotas/1/vales", { data: DATA, tipo: "combustivel", valor: 15000, foto: FOTO, observacao: "Posto da saída" });
+   assert.equal(r.status, 201);
+   assert.equal(r.corpo.vale.tipo, "combustivel");
+   assert.equal(r.corpo.vale.foto, FOTO);
+   assert.equal(r.corpo.dia.resumo.vales_centavos, 17500);
+-  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 7200 - 17500); // negativo: a empresa deve ao motorista
++  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 246200 - 17500);
+   const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
+   assert.deepEqual(dia.vales.map((v) => v.tipo), ["combustivel", "almoco"]);
+   assert.equal(dia.vales[0].observacao, "Posto da saída");
+@@ -180,9 +180,46 @@ test("vale sem foto, sem tipo, sem valor ou com foto que não é imagem é recus
+ 
+ test("vale ainda entra depois da conferência da volta: é dinheiro, quem fecha o caixa é o financeiro", async () => {
+   const a = await subir();
+-  await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 33, cheias_iaia: 26, vazios_crystal: 5, vazios_iaia: 2 });
++  const conf = await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 222, cheias_iaia: 176, vazios_crystal: 172, vazios_iaia: 120 });
++  assert.equal(conf.corpo.confronto.bate, true);
+   const r = await a.chamar("POST", "/api/rotas/1/vales", { data: DATA, tipo: "combustivel", valor: 10000, foto: FOTO });
+   assert.equal(r.status, 201);
+-  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 7200 - 2500 - 10000);
++  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 246200 - 2500 - 10000);
++  a.fechar();
++});
++
++test("carga de 700 águas numa placa é aceita", async () => {
++  const a = await subir();
++  const r = await a.chamar("POST", "/api/rotas/3/carga", { data: DATA, placa: "UIO-7C89", crystal: 400, iaia: 300 });
++  assert.equal(r.status, 200);
++  assert.equal(r.corpo.viagem.saida_crystal + r.corpo.viagem.saida_iaia, 700);
++  // a volta sem nenhuma venda: as 700 cheias voltam e batem
++  const volta = await a.chamar("POST", "/api/rotas/3/conferencia", { data: DATA, cheias_crystal: 400, cheias_iaia: 300 });
++  assert.equal(volta.status, 200);
++  assert.equal(volta.corpo.confronto.bate, true);
++  // a demonstração já está na escala do dono: ~700 por placa nas rotas que saíram e dezenas de pedidos na Rota 1
++  const rotas = (await a.chamar("GET", `/api/rotas?data=${DATA}`)).corpo.rotas;
++  assert.equal(rotas[0].pedidos, 44);
++  for (const id of [1, 2]) {
++    const v = (await a.chamar("GET", `/api/rotas/${id}/dia?data=${DATA}`)).corpo.viagem;
++    assert.equal(v.saida_crystal + v.saida_iaia, 700);
++  }
++  a.fechar();
++});
++
++test("acima do que cabe num caminhão a carga e a volta são recusadas; o pedido de um cliente tem teto menor", async () => {
++  const a = await subir();
++  const campo = await a.chamar("POST", "/api/rotas/3/carga", { data: DATA, placa: "UIO-7C89", crystal: 1501 });
++  assert.equal(campo.status, 400);
++  assert.match(campo.corpo.erro, /Crystal cheias passou de 1\.500/);
++  const soma = await a.chamar("POST", "/api/rotas/3/carga", { data: DATA, placa: "UIO-7C89", crystal: 900, iaia: 700 });
++  assert.match(soma.corpo.erro, /A carga somou 1\.600 águas: passa de 1\.500, mais do que cabe num caminhão/);
++  await a.chamar("POST", "/api/rotas/3/carga", { data: DATA, placa: "UIO-7C89", crystal: 1500 });
++  const volta = await a.chamar("POST", "/api/rotas/3/conferencia", { data: DATA, cheias_crystal: 1000, vazios_crystal: 600 });
++  assert.match(volta.corpo.erro, /A volta somou 1\.600 garrafões/);
++  const pedido = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 1, crystal: 301, pagamento: { tipo: "total" } });
++  assert.match(pedido.corpo.erro, /Crystal cheias passou de 300/);
++  const grande = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 1, crystal: 300, vazios_crystal: 300, pagamento: { tipo: "fiado" } });
++  assert.equal(grande.status, 201);
+   a.fechar();
+ });
+diff --git a/test/congelados/pedido-com-vazios.json b/test/congelados/pedido-com-vazios.json
+index 7c7d6cb..938885f 100644
+--- a/test/congelados/pedido-com-vazios.json
++++ b/test/congelados/pedido-com-vazios.json
+@@ -54,7 +54,7 @@
+         "status": 201,
+         "corpo": {
+           "pedido": {
+-            "id": 4,
++            "id": 45,
+             "viagem_id": 3,
+             "cliente_id": 4,
+             "crystal": 2,
+@@ -90,7 +90,7 @@
+               },
+               {
+                 "data": "2026-03-10",
+-                "pedido_id": 4,
++                "pedido_id": 45,
+                 "descricao": "Pedido",
+                 "crystal": 1,
+                 "iaia": 1,
+@@ -136,7 +136,7 @@
+             },
+             {
+               "data": "2026-03-10",
+-              "pedido_id": 4,
++              "pedido_id": 45,
+               "descricao": "Pedido",
+               "crystal": 1,
+               "iaia": 1,
+diff --git a/test/e2e.js b/test/e2e.js
+index 297ee0a..0c5fe05 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -76,6 +76,8 @@ async function tarefaPedido(pagina, base, rotulo) {
+   await pagina.waitForSelector("#aviso .sucesso");
+   const aviso = await pagina.textContent("#aviso");
+   conferir(`${rotulo}: pedido lançado mostra os garrafões em comodato do cliente`, /3 Crystal/.test(aviso) && /0 Iaiá/.test(aviso));
++  conferir(`${rotulo}: dezenas de pedidos com os recentes à vista e o resto a um toque`, (await pagina.textContent("#t-pedidos")).includes("(45)")
++    && (await pagina.locator(".pedidos").first().locator("li").count()) === 8 && (await pagina.textContent(".mais-pedidos summary")).includes("Ver os outros 37 pedidos"));
+   conferir(`${rotulo}: pedido parcial entra na lista como pago em parte`, (await pagina.textContent(".pedidos")).replace(/\s/g, " ").includes("Pago em parte (R$ 10,00)"));
+   await pagina.getByRole("link", { name: "Ver conta do cliente" }).click();
+   await pagina.waitForSelector("#saldo-crystal");
+@@ -98,12 +100,12 @@ async function tarefaPedido(pagina, base, rotulo) {
+     conferir("início mostra os papéis motorista e conferente", (await pagina.locator(".papel").count()) === 2);
+     await tarefaPedido(pagina, base, "servidor");
+ 
+-    // vale do motorista: sem foto não entra; com foto abate do dinheiro a entregar (R$ 57,00 − R$ 50,00)
++    // vale do motorista: sem foto não entra; com foto abate do dinheiro a entregar (R$ 2.447,00 − R$ 50,00)
+     const vale = await lancarVale(pagina, base);
+     conferir("vale sem foto avisa que falta o comprovante", vale.semFoto.includes("Anexe a foto do comprovante"));
+     conferir("foto do comprovante é reduzida pra JPEG antes de enviar", vale.previa);
+     conferir("motorista lança vale com foto", vale.valesDepois === vale.valesAntes + 1 && vale.primeiro.includes("Combustível · R$ 50,00") && vale.miniatura);
+-    conferir("vale abate do dinheiro a entregar", vale.antes.includes("57,00") && vale.depois.includes("7,00") && vale.aviso.replace(/\s/g, " ").includes("R$ 7,00"));
++    conferir("vale abate do dinheiro a entregar", vale.antes.includes("2.447,00") && vale.depois.includes("2.397,00") && vale.aviso.replace(/\s/g, " ").includes("R$ 2.397,00"));
+     conferir("toque na miniatura abre a foto do comprovante", vale.fotoGrande);
+     conferir("vales sem rolagem lateral a 327px", vale.semRolagem);
+ 
+@@ -127,17 +129,30 @@ async function tarefaPedido(pagina, base, rotulo) {
+     conferir("conferente vê a etapa de cada rota", (await pagina.textContent(".rotas")).includes("Sem carga lançada"));
+     await pagina.getByRole("link", { name: /Rota 3/ }).click();
+     await pagina.waitForSelector("#form-carga");
+-    await pagina.fill("#c-crystal", "20");
+-    await pagina.fill("#c-iaia", "10");
++    // a carga real (~700 por caminhão) se digita direto: o toque no campo seleciona o 0 e o número o substitui
++    const digitar = async (sel, n) => { await pagina.click(sel); await pagina.keyboard.type(String(n)); };
++    await digitar("#c-crystal", 1600);
++    await pagina.click("#form-carga button[type=submit]");
++    await pagina.waitForSelector("#erro-carga:not([hidden])");
++    conferir("carga acima do que cabe no caminhão avisa com frase inteira", (await pagina.textContent("#erro-carga")).includes("passou de 1.500"));
++    await digitar("#c-crystal", 400);
++    await digitar("#c-iaia", 300);
++    conferir("conferente digita 700 cheias na carga da manhã e vê o total", (await pagina.inputValue("#c-crystal")) === "400" && (await pagina.textContent("#total-carga")) === "700 águas");
++    await pagina.click('button[aria-label="Diminuir Crystal 20L"]');
++    await pagina.click('button[aria-label="Aumentar Crystal 20L"]');
++    conferir("o − e o + ajustam o número digitado", (await pagina.inputValue("#c-crystal")) === "400");
+     await pagina.click("#form-carga button[type=submit]");
+     await pagina.waitForSelector("#form-volta");
+-    conferir("carga da manhã registrada por placa", (await pagina.textContent(".resumo")).includes("20 Crystal · 10 Iaiá"));
+-    await pagina.fill("#c-cheias_crystal", "18");
+-    await pagina.fill("#c-verde_crystal", "1");
+-    await pagina.fill("#c-cheias_iaia", "10");
++    conferir("carga da manhã registrada por placa", (await pagina.textContent(".resumo")).includes("400 Crystal · 300 Iaiá"));
++    // a volta sem venda nenhuma: o conferente digita 700 cheias (398 boas + 1 verde de Crystal e 300 Iaiá: falta uma)
++    await digitar("#c-cheias_crystal", 398);
++    await digitar("#c-verde_crystal", 1);
++    await digitar("#c-cheias_iaia", 300);
++    conferir("conferente digita 700 cheias na volta", (await pagina.textContent("#total-volta")) === "699 garrafões");
+     await pagina.click("#form-volta button[type=submit]");
+     await pagina.waitForSelector("#t-conf");
+     conferir("conferência da volta aponta a diferença com as vendas", (await pagina.textContent("#t-conf")).includes("não bate") && (await pagina.textContent(".confronto")).includes("Faltando 1"));
++    conferir("conferente digita 700 cheias", /Saiu cheia de manhã\s*400/.test(await pagina.textContent(".confronto")) && /Voltou cheia \(398 boas, 0 baixa, 1 verde\)\s*399/.test(await pagina.textContent(".confronto")));
+     conferir("conferência mostra avariadas baixa e verde", (await pagina.textContent(".confronto")).includes("1 verde"));
+     conferir("conferência sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+   } finally { srv.close(); }
+@@ -150,7 +165,7 @@ async function tarefaPedido(pagina, base, rotulo) {
+   try {
+     await tarefaPedido(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
+     const valeDemo = await lancarVale(pagina, `http://localhost:${srv2.address().port}/app`);
+-    conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("7,00") && valeDemo.miniatura);
++    conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("2.397,00") && valeDemo.miniatura);
+   } finally {
+     srv2.close();
+     require("node:fs").rmSync(pasta, { recursive: true, force: true });

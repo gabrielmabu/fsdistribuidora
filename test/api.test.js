@@ -59,8 +59,8 @@ test("pagamento parcial, fiado e pix a confirmar ficam como a receber", async ()
   const pix = await a.chamar("POST", "/api/rotas/1/pedidos", { ...base, pagamento: { tipo: "total", forma: "pix" } });
   assert.equal(pix.corpo.pedido.situacao, "a_confirmar");
   const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
-  assert.equal(dia.resumo.pedidos, 6);
-  assert.equal(dia.resumo.pix_centavos, 2800);
+  assert.equal(dia.resumo.pedidos, 44 + 3); // os 44 da demonstração + os 3 deste teste
+  assert.equal(dia.resumo.pix_centavos, 78400 + 2800); // o pix da demonstração + o deste teste
   a.fechar();
 });
 
@@ -91,14 +91,14 @@ test("conferente lança a carga da manhã pela placa", async () => {
 
 test("conferência da volta confronta cheias (boas + baixa + verde) e vazios com as vendas", async () => {
   const a = await subir();
-  // Rota 1 saiu com 40 Crystal e 30 Iaiá; vendeu 7 Crystal e 4 Iaiá; recolheu 5 vazios Crystal e 2 Iaiá
+  // Rota 1 saiu com 400 Crystal e 300 Iaiá; vendeu 178 Crystal e 124 Iaiá em 44 pedidos; recolheu 172 vazios Crystal e 120 Iaiá
   const r = await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA,
-    cheias_crystal: 31, baixa_crystal: 1, verde_crystal: 1, vazios_crystal: 5,
-    cheias_iaia: 25, baixa_iaia: 0, verde_iaia: 0, vazios_iaia: 1 });
+    cheias_crystal: 220, baixa_crystal: 1, verde_crystal: 1, vazios_crystal: 172,
+    cheias_iaia: 175, baixa_iaia: 0, verde_iaia: 0, vazios_iaia: 119 });
   assert.equal(r.status, 200);
   const [c, i] = r.corpo.confronto.linhas;
-  assert.equal(c.esperado_cheias, 33);
-  assert.equal(c.contado_cheias, 33);
+  assert.equal(c.esperado_cheias, 222);
+  assert.equal(c.contado_cheias, 222);
   assert.equal(c.diferenca_cheias, 0);
   assert.equal(c.diferenca_vazios, 0);
   assert.equal(i.diferenca_cheias, -1); // falta uma Iaiá cheia
@@ -136,17 +136,17 @@ const FOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptV
 
 test("vale com foto abate do dinheiro a entregar", async () => {
   const a = await subir();
-  // Rota 1 na demonstração: R$ 72,00 em dinheiro (pedido pago + parte do parcial) e um vale de almoço de R$ 25,00
+  // Rota 1 na demonstração: R$ 2.462,00 em dinheiro (pedidos pagos + parte dos parciais) e um vale de almoço de R$ 25,00
   const antes = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
-  assert.equal(antes.resumo.dinheiro_centavos, 7200);
+  assert.equal(antes.resumo.dinheiro_centavos, 246200);
   assert.equal(antes.resumo.vales_centavos, 2500);
-  assert.equal(antes.resumo.dinheiro_a_entregar_centavos, 4700);
+  assert.equal(antes.resumo.dinheiro_a_entregar_centavos, 243700);
   const r = await a.chamar("POST", "/api/rotas/1/vales", { data: DATA, tipo: "combustivel", valor: 15000, foto: FOTO, observacao: "Posto da saída" });
   assert.equal(r.status, 201);
   assert.equal(r.corpo.vale.tipo, "combustivel");
   assert.equal(r.corpo.vale.foto, FOTO);
   assert.equal(r.corpo.dia.resumo.vales_centavos, 17500);
-  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 7200 - 17500); // negativo: a empresa deve ao motorista
+  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 246200 - 17500);
   const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
   assert.deepEqual(dia.vales.map((v) => v.tipo), ["combustivel", "almoco"]);
   assert.equal(dia.vales[0].observacao, "Posto da saída");
@@ -180,9 +180,46 @@ test("vale sem foto, sem tipo, sem valor ou com foto que não é imagem é recus
 
 test("vale ainda entra depois da conferência da volta: é dinheiro, quem fecha o caixa é o financeiro", async () => {
   const a = await subir();
-  await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 33, cheias_iaia: 26, vazios_crystal: 5, vazios_iaia: 2 });
+  const conf = await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 222, cheias_iaia: 176, vazios_crystal: 172, vazios_iaia: 120 });
+  assert.equal(conf.corpo.confronto.bate, true);
   const r = await a.chamar("POST", "/api/rotas/1/vales", { data: DATA, tipo: "combustivel", valor: 10000, foto: FOTO });
   assert.equal(r.status, 201);
-  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 7200 - 2500 - 10000);
+  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 246200 - 2500 - 10000);
+  a.fechar();
+});
+
+test("carga de 700 águas numa placa é aceita", async () => {
+  const a = await subir();
+  const r = await a.chamar("POST", "/api/rotas/3/carga", { data: DATA, placa: "UIO-7C89", crystal: 400, iaia: 300 });
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.viagem.saida_crystal + r.corpo.viagem.saida_iaia, 700);
+  // a volta sem nenhuma venda: as 700 cheias voltam e batem
+  const volta = await a.chamar("POST", "/api/rotas/3/conferencia", { data: DATA, cheias_crystal: 400, cheias_iaia: 300 });
+  assert.equal(volta.status, 200);
+  assert.equal(volta.corpo.confronto.bate, true);
+  // a demonstração já está na escala do dono: ~700 por placa nas rotas que saíram e dezenas de pedidos na Rota 1
+  const rotas = (await a.chamar("GET", `/api/rotas?data=${DATA}`)).corpo.rotas;
+  assert.equal(rotas[0].pedidos, 44);
+  for (const id of [1, 2]) {
+    const v = (await a.chamar("GET", `/api/rotas/${id}/dia?data=${DATA}`)).corpo.viagem;
+    assert.equal(v.saida_crystal + v.saida_iaia, 700);
+  }
+  a.fechar();
+});
+
+test("acima do que cabe num caminhão a carga e a volta são recusadas; o pedido de um cliente tem teto menor", async () => {
+  const a = await subir();
+  const campo = await a.chamar("POST", "/api/rotas/3/carga", { data: DATA, placa: "UIO-7C89", crystal: 1501 });
+  assert.equal(campo.status, 400);
+  assert.match(campo.corpo.erro, /Crystal cheias passou de 1\.500/);
+  const soma = await a.chamar("POST", "/api/rotas/3/carga", { data: DATA, placa: "UIO-7C89", crystal: 900, iaia: 700 });
+  assert.match(soma.corpo.erro, /A carga somou 1\.600 águas: passa de 1\.500, mais do que cabe num caminhão/);
+  await a.chamar("POST", "/api/rotas/3/carga", { data: DATA, placa: "UIO-7C89", crystal: 1500 });
+  const volta = await a.chamar("POST", "/api/rotas/3/conferencia", { data: DATA, cheias_crystal: 1000, vazios_crystal: 600 });
+  assert.match(volta.corpo.erro, /A volta somou 1\.600 garrafões/);
+  const pedido = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 1, crystal: 301, pagamento: { tipo: "total" } });
+  assert.match(pedido.corpo.erro, /Crystal cheias passou de 300/);
+  const grande = await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: 1, crystal: 300, vazios_crystal: 300, pagamento: { tipo: "fiado" } });
+  assert.equal(grande.status, 201);
   a.fechar();
 });

@@ -2,6 +2,33 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-16 15:40 — Escala real: 700 águas por caminhão, digitadas direto (Dev + Designer)
+
+- **Entrou:** a carga da manhã e a conferência da volta na escala do dono ("Sai em média 700 águas em cada um dos 7
+  caminhões"). O campo de quantidade agora se digita direto: teclado numérico (`type=text` + `inputmode=numeric`), o
+  toque seleciona o 0 e "700" o substitui; o − e o + ficam pro ajuste fino. A carga mostra o total ao vivo
+  ("Total no caminhão: 700 águas") e a volta, "Contados no caminhão: N garrafões".
+- **Decisão (tetos, com critério):** um garrafão cheio pesa ~21 kg, então 700 são ~15 t (caminhão truck). Carga e
+  volta aceitam até **1.500 por campo e no caminhão todo** (~31 t, mais do que qualquer caminhão de entrega leva);
+  o **pedido de um cliente fica em 300** por campo (um condomínio grande ou um evento; acima é dedo escorregando);
+  o comodato inicial do cliente novo fica em 999. Recusas em frase inteira ("A carga somou 1.600 águas: passa de
+  1.500, mais do que cabe num caminhão. Confira os números.").
+- **Demonstração na escala:** Rota 1 com 400 Crystal + 300 Iaiá e **44 pedidos** (41 clientes novos gerados pelo
+  número do cliente, sem sorteio: o mesmo em todo lugar), Rota 2 com 380 + 320. A lista de pedidos mostra os 8 mais
+  recentes e "Ver os outros N pedidos" (toque de 48px), pra tela não virar uma rolagem sem fim.
+- **Caso congelado:** `pedido-com-vazios` mudou de propósito só no id do pedido (4 → 45: os 44 da demonstração vêm
+  antes); conferido com `repetir --ver` e congelado de novo. A tela 7 (confronto) ganhou os números da demo nova.
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/#/conferente/3 — toque em Crystal 20L e digite 400,
+  em Iaiá 20L e digite 300: o total mostra "700 águas"; toque "Registrar carga" e confira a volta digitando 700.
+- **Apoio (designer):** régua de plataforma lida (`form-factor-adaptation,accessibility`: alvo de 44/48px, nada de
+  cabeçalho dentro do `<summary>` — seguido). Nas prints, a tela do motorista com 44 pedidos ficou legível com os 8 à
+  vista. Referências: as buscas de site falharam (o DuckDuckGo pediu prova de humano), seguiu a biblioteca. **Juiz
+  cego não rodou**: o agente da rodada não tem a ferramenta de abrir agentes (atrito anotado). Nada a propor.
+- Guia web: forms
+- **Prova** (`node loop/cli.js verificar`): `npm test` → `# fail 0` (14 testes, com "carga de 700 águas numa placa é
+  aceita") · `npm run e2e` → 37 conferências, `tudo certo` (com "conferente digita 700 cheias") · `repetir` →
+  `IGUAL — pedido-com-vazios`, `nada mexeu` · `tudo verde`. Portão: PASSA. Commit desta entrada.
+
 ## 2026-12-16 15:20 — Vales do motorista com foto do comprovante (Dev + Produto)
 
 - **Entrou:** no dia do motorista, o bloco "Vales do dia": tipo (Combustível, Diária, Almoço, Reparo mecânico),
