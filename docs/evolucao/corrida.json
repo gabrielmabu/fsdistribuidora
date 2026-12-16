@@ -155,9 +155,17 @@
    "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/",
    "tokens": 121919,
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-16T18:25:56.283Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "produto",
+   "item": "Fechamento de caixa da rota pelo financeiro",
+   "rodada": 4
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:25:49.750Z"
+ "atualizado": "2026-12-16T18:25:56.283Z"
 }
