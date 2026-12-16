@@ -22,7 +22,8 @@
       "despesas": "precisamos ter também despesas fixas, variáveis, e pagamento ou despesas futuras",
       "volume": "Sai em média 700 águas em cada um dos 7 caminhões",
       "nome": "F.S. Distribuidora",
-      "logo": "refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora (referência enviada pelo dono: docs/decisoes/referencias/logo-fs-distribuidora-original.jpg — gota de água com gota menor dentro, ondas azuis em círculo, gotinha ao lado, azul e prata)"
+      "logo": "refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora (referência enviada pelo dono: docs/decisoes/referencias/logo-fs-distribuidora-original.jpg — gota de água com gota menor dentro, ondas azuis em círculo, gotinha ao lado, azul e prata)",
+      "avariadas": "Água baixa e verde pode ser identificada no ato da entrega do cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e ambas devem passar pela conferência no final da rota"
     }
   },
   "projeto": {
