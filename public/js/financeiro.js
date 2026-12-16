@@ -5,8 +5,8 @@
 
   // a diferença em palavras: o financeiro lê "Faltando R$ 20,00", não "-2000"
   function diferenca(fs, c) {
-    if (c === 0) return { texto: "Bate", classe: "selo-pago" };
-    return { texto: `${c > 0 ? "Sobrando" : "Faltando"} ${fs.reais(Math.abs(c))}`, classe: "selo-diferenca" };
+    if (c === 0) return { texto: "Bate", classe: "selo-pago", icone: "certo" };
+    return { texto: `${c > 0 ? "Sobrando" : "Faltando"} ${fs.reais(Math.abs(c))}`, classe: "selo-diferenca", icone: "alerta" };
   }
 
   async function lista(fs) {
@@ -16,13 +16,13 @@
     fs.conteudo.innerHTML = `
       <h1>Caixa das rotas de hoje</h1>
       <p class="apoio">${prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora."}</p>
-      <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">Pendências a receber de todas as rotas</a></p>
-      <ul class="lista rotas">${rotas.map((r) => {
+      <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">${fs.ic("relogio")}Pendências a receber de todas as rotas</a></p>
+      <ul class="lista rotas com-ic">${rotas.map((r) => {
         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
         return `<li><a href="#/financeiro/${r.id}">
-          <strong>${fs.esc(r.nome)}</strong>
+          ${fs.bola("caminhao")}<strong>${fs.esc(r.nome)}</strong>
           <span>${fs.esc(r.motorista)} · ${r.etapa === "sem_carga" ? "não saiu hoje" : `a entregar ${fs.reais(r.a_entregar_centavos)}`}</span>
-          <span><span class="selo selo-${r.etapa}">${fs.ETAPA[r.etapa]}</span>${d ? ` <span class="selo ${d.classe}">${d.texto}</span>` : ""}</span>
+          <span>${fs.seloEtapa(r.etapa)}${d ? ` <span class="selo ${d.classe}">${fs.ic(d.icone)}${d.texto}</span>` : ""}</span>
         </a></li>`;
       }).join("")}</ul>`;
   }
@@ -40,16 +40,16 @@
       <h1>Caixa da ${fs.esc(d.rota.nome)}</h1>
       <p class="apoio">${fs.esc(d.rota.motorista)} · placa ${fs.esc(v ? v.placa : d.rota.placa)} · ${fs.dataBR(d.data)}</p>
       <section class="resumo" aria-label="Resumo do caixa">
-        <div><span>Dinheiro recebido</span><strong>${fs.reais(r ? r.dinheiro_centavos : 0)}</strong></div>
-        <div><span>Pix recebido</span><strong>${fs.reais(r ? r.pix_centavos : 0)}</strong></div>
-        <div><span>Vales (${d.vales.length})</span><strong>− ${fs.reais(r ? r.vales_centavos : 0)}</strong></div>
-        <div><span>A receber</span><strong>${fs.reais(r ? r.a_receber_centavos : 0)}</strong></div>
-        <div class="largo destaque"><span>Dinheiro a entregar (dinheiro − vales)</span><strong id="f-esperado">${fs.reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
+        <div><span>${fs.ic("dinheiro")}Dinheiro recebido</span><strong>${fs.reais(r ? r.dinheiro_centavos : 0)}</strong></div>
+        <div><span>${fs.ic("pix")}Pix recebido</span><strong>${fs.reais(r ? r.pix_centavos : 0)}</strong></div>
+        <div><span>${fs.ic("recibo")}Vales (${d.vales.length})</span><strong>− ${fs.reais(r ? r.vales_centavos : 0)}</strong></div>
+        <div><span>${fs.ic("relogio")}A receber</span><strong>${fs.reais(r ? r.a_receber_centavos : 0)}</strong></div>
+        <div class="largo destaque"><span>${fs.ic("dinheiro")}Dinheiro a entregar (dinheiro − vales)</span><strong id="f-esperado">${fs.reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
       </section>
       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
       ${corpo}
       <section aria-labelledby="t-vales-f">
-        <h2 id="t-vales-f">Vales do motorista</h2>
+        <h2 id="t-vales-f">${fs.ic("recibo")}Vales do motorista</h2>
         ${d.vales.length ? `<ul class="lista vales">${d.vales.map(fs.linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
       </section>
       <p><a class="botao" href="#/financeiro">Outras rotas</a></p>`;
@@ -62,12 +62,12 @@
     const hora = new Date(f.fechado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     return `
     <section class="cartao ${f.diferenca_centavos === 0 ? "sucesso" : "aviso"}" aria-labelledby="t-fechado">
-      <h2 id="t-fechado">Caixa fechado${f.diferenca_centavos === 0 ? ": bate" : ""}</h2>
+      <h2 id="t-fechado">${fs.ic(dif.icone)}Caixa fechado${f.diferenca_centavos === 0 ? ": bate" : ""}</h2>
       <table class="confronto">
         <tbody>
           <tr><th scope="row">Dinheiro a entregar</th><td>${fs.reais(f.esperado_centavos)}</td></tr>
           <tr><th scope="row">Dinheiro contado</th><td id="f-contado">${fs.reais(f.contado_centavos)}</td></tr>
-          <tr><th scope="row">Diferença</th><td><span class="selo ${dif.classe}" id="f-diferenca">${dif.texto}</span></td></tr>
+          <tr><th scope="row">Diferença</th><td><span class="selo ${dif.classe}" id="f-diferenca">${fs.ic(dif.icone)}${dif.texto}</span></td></tr>
         </tbody>
       </table>
       ${f.observacao ? `<p><strong>Observação:</strong> ${fs.esc(f.observacao)}</p>` : ""}
@@ -78,10 +78,10 @@
   function formFechar(fs, r) {
     return `
     <form id="form-fechar" class="cartao" novalidate aria-labelledby="t-fechar">
-      <h2 id="t-fechar">Fechar o caixa</h2>
+      <h2 id="t-fechar">${fs.ic("dinheiro")}Fechar o caixa</h2>
       <p class="apoio">Conte o dinheiro que o motorista entregou. Depois de fechado, a rota não aceita mais pedido nem vale.</p>
       <div class="campo">
-        <label for="contado">Dinheiro contado (R$) <span aria-hidden="true">*</span></label>
+        <label for="contado">${fs.ic("dinheiro")}Dinheiro contado (R$) <span aria-hidden="true">*</span></label>
         <input id="contado" name="contado" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required aria-describedby="previa-dif">
         <output id="previa-dif" for="contado" class="ajuda" aria-live="polite">A entregar: ${fs.reais(r.dinheiro_a_entregar_centavos)}</output>
       </div>
@@ -90,7 +90,7 @@
         <input id="obs-fechar" name="observacao" maxlength="140" autocomplete="off" placeholder="Ex.: faltou o troco de um cliente">
       </div>
       <p id="erro-fechar" class="erro" role="alert" hidden></p>
-      <button type="submit" class="botao primario">Fechar caixa</button>
+      <button type="submit" class="botao primario">${fs.ic("certo")}Fechar caixa</button>
     </form>`;
   }
 

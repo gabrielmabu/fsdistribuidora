@@ -161,6 +161,37 @@ test("logo e ícone são SVG de verdade, sem imagem nem dado embutido", () => {
   assert.match(fs.readFileSync(path.join(__dirname, "..", "public", "logo.svg"), "utf8"), />F\.S\. Distribuidora<\/text>/);
 });
 
+test("o conjunto de ícones (public/icones.svg) é SVG feito no projeto, sem imagem nem dado embutido", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const svg = fs.readFileSync(path.join(__dirname, "..", "public", "icones.svg"), "utf8");
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, "começa com <svg>");
+  assert.match(svg.trim(), /<\/svg>$/, "fecha o <svg>");
+  assert.doesNotMatch(svg, /<image|data:|<script|href=/i, "sem imagem, dado, script nem referência de fora");
+  // os símbolos que a proposta pediu, cada um 24×24 em traço 2px na cor do texto (o azul vem do CSS)
+  const simbolos = [...svg.matchAll(/<symbol id="ic-([a-z]+)"([^>]*)>/g)];
+  const ids = simbolos.map((m) => m[1]);
+  for (const id of ["garrafao", "caminhao", "prancheta", "dinheiro", "dono", "pix", "recibo", "camera", "cliente", "alerta"]) assert.ok(ids.includes(id), `tem o ícone ${id}`);
+  assert.equal(new Set(ids).size, ids.length, "nenhum id repetido");
+  for (const [, id, atr] of simbolos) {
+    assert.match(atr, /viewBox="0 0 24 24"/, `${id} em 24×24`);
+    assert.match(atr, /stroke="currentColor"/, `${id} na cor do texto`);
+    assert.match(atr, /stroke-width="2"/, `${id} com traço 2px`);
+  }
+  // todo ícone que as telas pedem existe no sprite
+  const telas = ["app.js", "financeiro.js", "pendencias.js"].map((f) => fs.readFileSync(path.join(__dirname, "..", "public", "js", f), "utf8")).join("\n");
+  const pedidos = new Set([...telas.matchAll(/\b(?:ic|bola)\("([a-z]+)"/g)].map((m) => m[1]));
+  for (const id of pedidos) assert.ok(ids.includes(id), `a tela pede o ícone ${id} e ele existe no sprite`);
+  // as tags abrem e fecham em par
+  const pilha = [];
+  for (const [, fecha, tag, auto] of svg.matchAll(/<(\/?)([a-zA-Z]+)[^>]*?(\/?)>/g)) {
+    if (auto) continue;
+    if (fecha) assert.equal(pilha.pop(), tag, `</${tag}> fecha a tag certa`);
+    else pilha.push(tag);
+  }
+  assert.deepEqual(pilha, [], "toda tag aberta foi fechada");
+});
+
 test("endereço de cliente que não existe responde com frase", async () => {
   const a = await subir();
   const c = await a.chamar("GET", "/api/clientes/999");

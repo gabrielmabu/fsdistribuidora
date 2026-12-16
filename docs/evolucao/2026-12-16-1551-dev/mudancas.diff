@@ -1,0 +1,674 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 0943d84..301172c 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -7,7 +7,7 @@ cadastro ou decisão do dono — a linha diz o quê).
+ ## Prioridade alta
+ 
+ - [x] (2026-12-16, commit "Vales e fechamento de caixa em public/shared/caixa.js") (arquitetura) Vales e fechamento de caixa saem do `public/shared/dominio.js` para `public/shared/caixa.js`, pelo `Dominio.estender` (passo 2 da proposta `docs/decisoes/2026-12-16-1840-dominio-em-modulos.md`). Pronto quando: `npm test` e `npm run e2e` verdes sem mudar nenhum teste, e `dominio.js` abaixo de 400 linhas.
+-- [ ] (design) Um conjunto de ícones da F.S. Distribuidora em `public/icones.svg` (SVG feito no projeto, traço 2px, `currentColor`, azul da logo): garrafão, caminhão, prancheta, caixa, dono, pix, recibo, câmera, cliente, alerta — decorativos (`aria-hidden`) ao lado do texto nos 4 papéis da tela inicial, nos cartões das rotas, nos botões de lançar pedido e vale, nas marcas do pedido e no resumo do dia. Passo 1 da proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`. Pronto quando: o juiz cego cai de 35 pra no máximo 28 itens que não atendem (o de ícones passa nas 7 telas) e o e2e confere "a tela inicial mostra um ícone em cada papel".
++- [~] (design) Um conjunto de ícones da F.S. Distribuidora em `public/icones.svg` (SVG feito no projeto, traço 2px, `currentColor`, azul da logo): garrafão, caminhão, prancheta, caixa, dono, pix, recibo, câmera, cliente, alerta — decorativos (`aria-hidden`) ao lado do texto nos 4 papéis da tela inicial, nos cartões das rotas, nos botões de lançar pedido e vale, nas marcas do pedido e no resumo do dia. Passo 1 da proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`. Pronto quando: o juiz cego cai de 35 pra no máximo 28 itens que não atendem (o de ícones passa nas 7 telas) e o e2e confere "a tela inicial mostra um ícone em cada papel".
+ - [x] (2026-12-16, commit "Escala real: 700 águas por caminhão") Escala real de ~700 águas por caminhão: carga da manhã e conferência da volta com o número digitado direto (o + e − ficam pro ajuste fino), limite por campo que aceite a carga real, e os dados de demonstração na escala do dono (cerca de 700 por placa, várias dezenas de pedidos). Serve: pedido do dono ("Sai em média 700 águas em cada um dos 7 caminhões"), tarefas 1 e 2. Pronto quando: teste da API "carga de 700 águas numa placa é aceita" e conferência no e2e "conferente digita 700 cheias".
+ - [x] (2026-12-16, commit "Logo da F.S. Distribuidora em SVG") Logo da F.S. Distribuidora refeita em SVG (a gota com a gota menor dentro, as ondas azuis em círculo e a gotinha ao lado, a partir de `docs/decisoes/referencias/logo-fs-distribuidora-original.jpg`) e o nome "F.S. Distribuidora" no topo do app, no título da página e no ícone (favicon); "Vai e Volta" sai da tela. Serve: pedido do dono ("refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora"). Pronto quando: conferência no e2e "topo mostra a logo e o nome F.S. Distribuidora" e o SVG em `public/logo.svg` sem imagem embutida.
+ - [x] (2026-12-16, commit "Vales do motorista com foto") Vales do motorista: combustível, diária, almoço ou reparo mecânico, com valor e foto do comprovante, deduzidos do dinheiro a entregar da rota. Serve: tarefa 3 (pedido do dono). Pronto quando: teste da API "vale com foto abate do dinheiro a entregar" e conferência no e2e "motorista lança vale com foto". A prova vai pro `capacidades.json` (vale-com-foto).
+diff --git a/public/app.css b/public/app.css
+index 3fbe343..04b1539 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -138,3 +138,23 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ .receber[open] summary { margin-bottom: .75rem; }
+ .form-receber { display: grid; }
+ #ir-pendencias { width: 100%; }
++/* os ícones do conjunto (public/icones.svg): traço na cor do texto em volta, azul da marca nos rótulos;
++   decorativos (aria-hidden) e nunca menores que o texto; o alvo de toque continua sendo o botão inteiro (48px) */
++.ic { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; margin-right: .4em; color: var(--primaria); }
++.botao .ic, .selo .ic, .sucesso .ic, .aviso .ic { color: currentColor; }
++.selo .ic { width: 1.05em; height: 1.05em; margin-right: .25em; vertical-align: -.2em; }
++.ic-bola { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%;
++  background: var(--primaria-cont); color: var(--primaria); }
++.ic-bola .ic { margin: 0; width: 24px; height: 24px; color: inherit; }
++.papel { grid-template-columns: 44px 1fr; column-gap: .875rem; align-items: center; }
++.papel .ic-bola { grid-row: 1 / span 2; background: #fff; }
++.papel > :not(.ic-bola) { grid-column: 2; }
++.lista.com-ic > li > a, .lista.com-ic > li > div { grid-template-columns: 44px 1fr; column-gap: .75rem; }
++.lista.com-ic .ic-bola { grid-row: 1 / span 3; align-self: start; }
++.lista.com-ic > li > * > :not(.ic-bola) { grid-column: 2; }
++.resumo span .ic { margin-right: .3em; }
++.contador label { display: inline-flex; align-items: center; }
++.opcoes label .ic { margin-right: .1em; }
++.confronto caption .ic { margin-right: .3em; }
++.lista .ic-bola, .papel .ic-bola { color: var(--primaria); align-self: start; }
++.confronto th { min-width: 6.5rem; } .confronto td .selo { white-space: normal; border-radius: 8px; }
+diff --git a/public/js/app.js b/public/js/app.js
+index e6830d5..062e918 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -8,10 +8,17 @@
+   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+   const SITUACAO = { pago: "Pago", parcial: "Pago em parte", pendente: "Fiado — a receber", a_confirmar: "Pix a confirmar" };
+   const ETAPA = { sem_carga: "Sem carga lançada", na_rua: "Na rua", conferida: "Volta conferida", fechada: "Caixa fechado" };
++  // os ícones do conjunto da F.S. (public/icones.svg): decorativos, sempre ao lado de um texto que já diz tudo.
++  // Caminho relativo: o sprite é da mesma origem no servidor e na demonstração em /fsdistribuidora/app/.
++  const ic = (id, classe) => `<svg class="ic${classe ? " " + classe : ""}" aria-hidden="true" focusable="false" width="24" height="24"><use href="icones.svg#ic-${id}"/></svg>`;
++  const bola = (id) => `<span class="ic-bola">${ic(id)}</span>`;
++  const ETAPA_IC = { sem_carga: "relogio", na_rua: "caminhao", conferida: "prancheta", fechada: "certo" };
++  const SIT_IC = { pago: "certo", parcial: "relogio", pendente: "alerta", a_confirmar: "pix" };
++  const seloEtapa = (e, extra) => `<span class="selo selo-${e}">${ic(ETAPA_IC[e])}${ETAPA[e]}${extra || ""}</span>`;
+   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
+   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
+   const TIPOS_VALE = [{ id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
+-    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" }];
++    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" }]; // o id é também o do ícone
+   const nomeVale = (id) => (TIPOS_VALE.find((t) => t.id === id) || { nome: "Vale" }).nome;
+   // "12,50" ou "1.250,00" → centavos; vazio ou inválido → NaN (a API responde com a frase)
+   const centavos = (txt) => Math.round(parseFloat(String(txt || "").replace(/\s|R\$/g, "").replace(/\./g, "").replace(",", ".")) * 100);
+@@ -26,10 +33,10 @@
+   const milhar = (n) => n.toLocaleString("pt-BR");
+   // um campo de quantidade: digita-se o número direto (teclado numérico; o toque seleciona o que está lá, então
+   // "700" substitui o 0) e o − e + ficam pro ajuste fino
+-  function contador(nome, rotulo, valor, max) {
++  function contador(nome, rotulo, valor, max, icone) {
+     const id = "c-" + nome, teto = max || MAX.pedido;
+     return `<div class="contador">
+-      <label for="${id}">${esc(rotulo)}</label>
++      <label for="${id}">${icone ? ic(icone) : ""}${esc(rotulo)}</label>
+       <div class="contador-linha">
+         <button type="button" class="menos" data-alvo="${id}" aria-label="Diminuir ${esc(rotulo)}">−</button>
+         <input id="${id}" name="${nome}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${String(teto).length}"
+@@ -63,10 +70,10 @@
+       <h1>Quem está usando?</h1>
+       <p class="apoio">Escolha o seu papel pra ver só o que é seu.</p>
+       <nav class="papeis" aria-label="Papéis">
+-        <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
+-        <a class="papel" href="#/conferente"><strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
+-        <a class="papel" href="#/financeiro"><strong>Financeiro</strong><span>Fechamento do caixa de cada rota e as pendências a receber</span></a>
+-        <a class="papel" href="#/pendencias"><strong>Dono</strong><span>Quem cobrar: fiado, pago em parte e pix a confirmar de todas as rotas</span></a>
++        <a class="papel" href="#/motorista">${bola("caminhao")}<strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
++        <a class="papel" href="#/conferente">${bola("prancheta")}<strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
++        <a class="papel" href="#/financeiro">${bola("dinheiro")}<strong>Financeiro</strong><span>Fechamento do caixa de cada rota e as pendências a receber</span></a>
++        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>Quem cobrar: fiado, pago em parte e pix a confirmar de todas as rotas</span></a>
+       </nav>
+       <p class="apoio">As despesas e o resultado por rota chegam nas próximas versões.</p>`;
+   }
+@@ -76,11 +83,11 @@
+     const { rotas } = await api("GET", "api/rotas");
+     conteudo.innerHTML = `
+       <h1>${papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje"}</h1>
+-      <ul class="lista rotas">${rotas.map((r) => `
++      <ul class="lista rotas com-ic">${rotas.map((r) => `
+         <li><a href="#/${papel}/${r.id}">
+-          <strong>${esc(r.nome)}</strong>
++          ${bola("caminhao")}<strong>${esc(r.nome)}</strong>
+           <span>${esc(r.motorista)} · ${esc(r.placa)}</span>
+-          <span class="selo selo-${r.etapa}">${ETAPA[r.etapa]}${r.pedidos ? ` · ${r.pedidos} pedido${r.pedidos > 1 ? "s" : ""}` : ""}</span>
++          <span>${seloEtapa(r.etapa, r.pedidos ? ` · ${r.pedidos} pedido${r.pedidos > 1 ? "s" : ""}` : "")}</span>
+         </a></li>`).join("")}</ul>`;
+   }
+ 
+@@ -95,12 +102,12 @@
+       <p class="apoio">${esc(d.rota.motorista)} · placa ${esc(d.viagem ? d.viagem.placa : d.rota.placa)} · ${dataBR(d.data)}</p>
+       ${!d.viagem || !d.viagem.carga_conferida ? `<p class="cartao aviso">A carga da manhã ainda não foi lançada pelo conferente. Você já pode lançar pedidos.</p>` : ""}
+       <section class="resumo" aria-label="Resumo do dia">
+-        <div><span>No caminhão</span><strong>${r ? `${r.na_carga_crystal} Crystal · ${r.na_carga_iaia} Iaiá` : "—"}</strong></div>
+-        <div><span>Dinheiro recebido</span><strong>${reais(r ? r.dinheiro_centavos : 0)}</strong></div>
+-        <div><span>Pix recebido</span><strong>${reais(r ? r.pix_centavos : 0)}</strong></div>
+-        <div><span>A receber</span><strong>${reais(r ? r.a_receber_centavos : 0)}</strong></div>
+-        <div><span>Vales do dia</span><strong id="r-vales">${reais(r ? r.vales_centavos : 0)}</strong></div>
+-        <div class="largo destaque"><span>Dinheiro a entregar (dinheiro − vales)</span><strong id="r-entregar">${reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
++        <div><span>${ic("garrafao")}No caminhão</span><strong>${r ? `${r.na_carga_crystal} Crystal · ${r.na_carga_iaia} Iaiá` : "—"}</strong></div>
++        <div><span>${ic("dinheiro")}Dinheiro recebido</span><strong>${reais(r ? r.dinheiro_centavos : 0)}</strong></div>
++        <div><span>${ic("pix")}Pix recebido</span><strong>${reais(r ? r.pix_centavos : 0)}</strong></div>
++        <div><span>${ic("relogio")}A receber</span><strong>${reais(r ? r.a_receber_centavos : 0)}</strong></div>
++        <div><span>${ic("recibo")}Vales do dia</span><strong id="r-vales">${reais(r ? r.vales_centavos : 0)}</strong></div>
++        <div class="largo destaque"><span>${ic("dinheiro")}Dinheiro a entregar (dinheiro − vales)</span><strong id="r-entregar">${reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
+       </section>
+       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
+       ${conferida ? `<p class="cartao">A volta desta rota já foi conferida: os pedidos de hoje estão fechados.</p>` : formPedido(d)}
+@@ -109,7 +116,7 @@
+         ${listaPedidos(d.pedidos)}
+       </section>
+       <section aria-labelledby="t-vales">
+-        <h2 id="t-vales">Vales do dia</h2>
++        <h2 id="t-vales">${ic("recibo")}Vales do dia</h2>
+         <p class="apoio">Gasto da rota pago com o dinheiro recebido. Sai do dinheiro a entregar, com a foto do comprovante.</p>
+         ${d.vales.length ? `<ul class="lista vales">${d.vales.map(linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
+         ${d.fechamento ? `<p class="cartao" id="caixa-fechado">O financeiro já fechou o caixa desta rota: não entra mais vale hoje.</p>` : formVale()}
+@@ -124,18 +131,18 @@
+   function listaPedidos(pedidos) {
+     if (!pedidos.length) return `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`;
+     const resto = pedidos.slice(A_VISTA);
+-    return `<ul class="lista pedidos">${pedidos.slice(0, A_VISTA).map(linhaPedido).join("")}</ul>
++    return `<ul class="lista pedidos com-ic">${pedidos.slice(0, A_VISTA).map(linhaPedido).join("")}</ul>
+       ${resto.length ? `<details class="mais-pedidos"><summary>Ver os outros ${resto.length} pedidos</summary>
+-        <ul class="lista pedidos">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
++        <ul class="lista pedidos com-ic">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
+   }
+ 
+   function linhaPedido(p) {
+     const ent = [p.crystal && `${p.crystal} Crystal`, p.iaia && `${p.iaia} Iaiá`].filter(Boolean).join(" + ") || "Sem água";
+     const vaz = [p.vazios_crystal && `${p.vazios_crystal} Crystal`, p.vazios_iaia && `${p.vazios_iaia} Iaiá`].filter(Boolean).join(" + ") || "nenhum";
+     return `<li><a href="#/cliente/${p.cliente_id}">
+-      <strong>${esc(p.cliente)}</strong>
++      ${bola("cliente")}<strong>${esc(p.cliente)}</strong>
+       <span>Entregou ${ent} · vazios: ${vaz}</span>
+-      <span>${reais(p.total_centavos)} <span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
++      <span>${reais(p.total_centavos)} <span class="selo selo-${p.situacao}">${ic(SIT_IC[p.situacao] || "relogio")}${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
+     </a></li>`;
+   }
+ 
+@@ -152,16 +159,16 @@
+   function formVale() {
+     return `
+     <form id="form-vale" class="cartao" aria-labelledby="t-novo-vale" novalidate>
+-      <h3 id="t-novo-vale">Lançar vale</h3>
++      <h3 id="t-novo-vale">${ic("recibo")}Lançar vale</h3>
+       <fieldset><legend>Tipo do vale</legend>
+-        <div class="opcoes">${TIPOS_VALE.map((t) => `<label><input type="radio" name="tipo_vale" value="${t.id}"> ${t.nome}</label>`).join("")}</div>
++        <div class="opcoes">${TIPOS_VALE.map((t) => `<label><input type="radio" name="tipo_vale" value="${t.id}"> ${ic(t.id)}${t.nome}</label>`).join("")}</div>
+       </fieldset>
+       <div class="campo">
+         <label for="valor-vale">Valor (R$) <span aria-hidden="true">*</span></label>
+         <input id="valor-vale" name="valor_vale" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+       </div>
+       <div class="campo">
+-        <label for="foto-vale">Foto do comprovante <span aria-hidden="true">*</span></label>
++        <label for="foto-vale">${ic("camera")}Foto do comprovante <span aria-hidden="true">*</span></label>
+         <input id="foto-vale" name="foto_vale" type="file" accept="image/*" capture="environment" required aria-describedby="ajuda-foto">
+         <span id="ajuda-foto" class="ajuda">Tire a foto do cupom ou da nota. O app diminui a foto antes de enviar.</span>
+         <img id="previa-vale" class="previa" alt="Prévia da foto do comprovante" hidden>
+@@ -171,7 +178,7 @@
+         <input id="obs-vale" name="obs_vale" maxlength="140" autocomplete="off" placeholder="Ex.: posto da saída da cidade">
+       </div>
+       <p id="erro-vale" class="erro" role="alert" hidden></p>
+-      <button type="submit" class="botao primario">Lançar vale</button>
++      <button type="submit" class="botao primario">${ic("recibo")}Lançar vale</button>
+     </form>`;
+   }
+ 
+@@ -231,7 +238,7 @@
+     <form id="form-pedido" class="cartao" aria-labelledby="t-novo" novalidate>
+       <h2 id="t-novo">Novo pedido</h2>
+       <div class="campo">
+-        <label for="cliente">Cliente <span aria-hidden="true">*</span></label>
++        <label for="cliente">${ic("cliente")}Cliente <span aria-hidden="true">*</span></label>
+         <select id="cliente" name="cliente_id" required>
+           <option value="">Escolha o cliente</option>
+           ${d.clientes.map((c) => `<option value="${c.id}"${c.id === clienteEscolhido ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}
+@@ -239,10 +246,10 @@
+         <a class="link-pequeno" href="#/motorista/${d.rota.id}/cliente-novo">Cliente novo nesta rota</a>
+       </div>
+       <fieldset><legend>Águas cheias entregues</legend>
+-        ${MARCAS.map((m) => contador(m.id, m.nome, 0)).join("")}
++        ${MARCAS.map((m) => contador(m.id, m.nome, 0, MAX.pedido, "garrafao")).join("")}
+       </fieldset>
+       <fieldset><legend>Garrafões vazios que subiram no caminhão</legend>
+-        ${MARCAS.map((m) => contador("vazios_" + m.id, "Vazios " + m.nome.replace(" 20L", ""), 0)).join("")}
++        ${MARCAS.map((m) => contador("vazios_" + m.id, "Vazios " + m.nome.replace(" 20L", ""), 0, MAX.pedido, "garrafao")).join("")}
+       </fieldset>
+       <p class="total">Total do pedido: <strong id="total">${reais(0)}</strong></p>
+       <fieldset><legend>Pagamento</legend>
+@@ -252,8 +259,8 @@
+           <label><input type="radio" name="tipo" value="fiado"> Fiado (paga depois)</label>
+         </div>
+         <div class="opcoes" id="formas">
+-          <label><input type="radio" name="forma" value="dinheiro" checked> Dinheiro</label>
+-          <label><input type="radio" name="forma" value="pix"> Pix</label>
++          <label><input type="radio" name="forma" value="dinheiro" checked> ${ic("dinheiro")}Dinheiro</label>
++          <label><input type="radio" name="forma" value="pix"> ${ic("pix")}Pix</label>
+         </div>
+         <div class="campo" id="campo-valor" hidden>
+           <label for="valor">Quanto pagou agora (R$)</label>
+@@ -261,7 +268,7 @@
+         </div>
+       </fieldset>
+       <p id="erro-pedido" class="erro" role="alert" hidden></p>
+-      <button type="submit" class="botao primario">Lançar pedido</button>
++      <button type="submit" class="botao primario">${ic("garrafao")}Lançar pedido</button>
+     </form>`;
+   }
+ 
+@@ -336,14 +343,14 @@
+       <h1>${esc(c.nome)}</h1>
+       <p class="apoio">${esc(c.rota)}${c.endereco ? " · " + esc(c.endereco) : ""}</p>
+       <section class="resumo" aria-label="Garrafões em comodato">
+-        <div><span>Crystal com o cliente</span><strong id="saldo-crystal">${c.comodato.crystal}</strong></div>
+-        <div><span>Iaiá com o cliente</span><strong id="saldo-iaia">${c.comodato.iaia}</strong></div>
+-        <div class="largo"><span>Devendo</span><strong>${reais(c.devendo_centavos)}</strong></div>
++        <div><span>${ic("garrafao")}Crystal com o cliente</span><strong id="saldo-crystal">${c.comodato.crystal}</strong></div>
++        <div><span>${ic("garrafao")}Iaiá com o cliente</span><strong id="saldo-iaia">${c.comodato.iaia}</strong></div>
++        <div class="largo"><span>${ic("relogio")}Devendo</span><strong>${reais(c.devendo_centavos)}</strong></div>
+       </section>
+-      <h2>Movimento dos garrafões</h2>
+-      <ul class="lista extrato">${c.extrato.toReversed().map((m) => `
++      <h2>${ic("garrafao")}Movimento dos garrafões</h2>
++      <ul class="lista extrato com-ic">${c.extrato.toReversed().map((m) => `
+         <li><div>
+-          <strong>${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
++          ${bola(m.data ? "garrafao" : "cliente")}<strong>${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
+           ${m.data ? `<span>Entregou ${m.entregue_crystal} Crystal e ${m.entregue_iaia} Iaiá · voltaram ${m.vazios_crystal} e ${m.vazios_iaia} vazios</span>` : ""}
+           <span>Ficou com ${m.saldo_crystal} Crystal e ${m.saldo_iaia} Iaiá</span>
+         </div></li>`).join("")}</ul>
+@@ -398,15 +405,15 @@
+   function formCarga(d) {
+     return `
+     <form id="form-carga" class="cartao" novalidate aria-labelledby="t-carga">
+-      <h2 id="t-carga">Carga da manhã</h2>
+-      <div class="campo"><label for="placa">Placa do caminhão</label>
++      <h2 id="t-carga">${ic("caminhao")}Carga da manhã</h2>
++      <div class="campo"><label for="placa">${ic("caminhao")}Placa do caminhão</label>
+         <input id="placa" name="placa" value="${esc(d.rota.placa)}" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="8"></div>
+       <fieldset><legend>Águas cheias que saíram</legend>
+-        ${MARCAS.map((m) => contador(m.id, m.nome, 0, MAX.caminhao)).join("")}
++        ${MARCAS.map((m) => contador(m.id, m.nome, 0, MAX.caminhao, "garrafao")).join("")}
+       </fieldset>
+       <p class="total" aria-live="polite">Total no caminhão: <strong id="total-carga">0 águas</strong></p>
+       <p id="erro-carga" class="erro" role="alert" hidden></p>
+-      <button class="botao primario" type="submit">Registrar carga</button>
++      <button class="botao primario" type="submit">${ic("prancheta")}Registrar carga</button>
+     </form>`;
+   }
+ 
+@@ -414,33 +421,33 @@
+     const v = d.viagem, r = d.resumo;
+     return `
+     <section class="resumo" aria-label="Carga e vendas">
+-      <div><span>Saiu de manhã (${esc(v.placa)})</span><strong>${v.saida_crystal} Crystal · ${v.saida_iaia} Iaiá</strong></div>
+-      <div><span>Vendido nos pedidos</span><strong>${r.crystal} Crystal · ${r.iaia} Iaiá</strong></div>
++      <div><span>${ic("caminhao")}Saiu de manhã (${esc(v.placa)})</span><strong>${v.saida_crystal} Crystal · ${v.saida_iaia} Iaiá</strong></div>
++      <div><span>${ic("dinheiro")}Vendido nos pedidos</span><strong>${r.crystal} Crystal · ${r.iaia} Iaiá</strong></div>
+     </section>
+     <form id="form-volta" class="cartao" novalidate aria-labelledby="t-volta">
+-      <h2 id="t-volta">Conferência da volta</h2>
++      <h2 id="t-volta">${ic("prancheta")}Conferência da volta</h2>
+       <p class="apoio">Conte o que está no caminhão agora. Avariada: água baixa ou verde.</p>
+       ${MARCAS.map((m) => `<fieldset><legend>${m.nome}</legend>
+-        ${contador("cheias_" + m.id, "Cheias boas", 0, MAX.caminhao)}
+-        ${contador("baixa_" + m.id, "Avariadas — baixa", 0, MAX.caminhao)}
+-        ${contador("verde_" + m.id, "Avariadas — verde", 0, MAX.caminhao)}
+-        ${contador("vazios_" + m.id, "Vazios", 0, MAX.caminhao)}
++        ${contador("cheias_" + m.id, "Cheias boas", 0, MAX.caminhao, "garrafao")}
++        ${contador("baixa_" + m.id, "Avariadas — baixa", 0, MAX.caminhao, "alerta")}
++        ${contador("verde_" + m.id, "Avariadas — verde", 0, MAX.caminhao, "alerta")}
++        ${contador("vazios_" + m.id, "Vazios", 0, MAX.caminhao, "garrafao")}
+       </fieldset>`).join("")}
+       <p class="total" aria-live="polite">Contados no caminhão: <strong id="total-volta">0 garrafões</strong></p>
+       <p id="erro-volta" class="erro" role="alert" hidden></p>
+-      <button class="botao primario" type="submit">Conferir com as vendas</button>
++      <button class="botao primario" type="submit">${ic("prancheta")}Conferir com as vendas</button>
+     </form>`;
+   }
+ 
+   function telaConfronto(d) {
+     const c = d.confronto;
+-    const dif = (n) => n === 0 ? `<span class="selo selo-pago">Bate</span>` : `<span class="selo selo-diferenca">${n > 0 ? "Sobrando " + n : "Faltando " + -n}</span>`;
++    const dif = (n) => n === 0 ? `<span class="selo selo-pago">${ic("certo")}Bate</span>` : `<span class="selo selo-diferenca">${ic("alerta")}${n > 0 ? "Sobrando " + n : "Faltando " + -n}</span>`;
+     return `
+     <section class="cartao ${c.bate ? "sucesso" : "aviso"}" aria-labelledby="t-conf">
+-      <h2 id="t-conf">${c.bate ? "A volta bate com as vendas" : "A volta não bate com as vendas"}</h2>
++      <h2 id="t-conf">${ic(c.bate ? "certo" : "alerta")}${c.bate ? "A volta bate com as vendas" : "A volta não bate com as vendas"}</h2>
+       ${c.linhas.map((l) => `
+         <table class="confronto">
+-          <caption>${esc(l.nome)}</caption>
++          <caption>${ic("garrafao")}${esc(l.nome)}</caption>
+           <tbody>
+             <tr><th scope="row">Saiu cheia de manhã</th><td>${l.saiu}</td></tr>
+             <tr><th scope="row">Vendida nos pedidos</th><td>${l.vendido}</td></tr>
+@@ -454,7 +461,7 @@
+   }
+ 
+   // os ajudantes que as telas do financeiro (js/financeiro.js) usam
+-  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, SITUACAO, linhaVale, api: (...a) => api(...a) };
++  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, api: (...a) => api(...a) };
+ 
+   // ── roteador ────────────────────────────────────────────────────────────────────
+   async function rotear() {
+diff --git a/public/js/financeiro.js b/public/js/financeiro.js
+index 5fbc516..35e7168 100644
+--- a/public/js/financeiro.js
++++ b/public/js/financeiro.js
+@@ -5,8 +5,8 @@
+ 
+   // a diferença em palavras: o financeiro lê "Faltando R$ 20,00", não "-2000"
+   function diferenca(fs, c) {
+-    if (c === 0) return { texto: "Bate", classe: "selo-pago" };
+-    return { texto: `${c > 0 ? "Sobrando" : "Faltando"} ${fs.reais(Math.abs(c))}`, classe: "selo-diferenca" };
++    if (c === 0) return { texto: "Bate", classe: "selo-pago", icone: "certo" };
++    return { texto: `${c > 0 ? "Sobrando" : "Faltando"} ${fs.reais(Math.abs(c))}`, classe: "selo-diferenca", icone: "alerta" };
+   }
+ 
+   async function lista(fs) {
+@@ -16,13 +16,13 @@
+     fs.conteudo.innerHTML = `
+       <h1>Caixa das rotas de hoje</h1>
+       <p class="apoio">${prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora."}</p>
+-      <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">Pendências a receber de todas as rotas</a></p>
+-      <ul class="lista rotas">${rotas.map((r) => {
++      <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">${fs.ic("relogio")}Pendências a receber de todas as rotas</a></p>
++      <ul class="lista rotas com-ic">${rotas.map((r) => {
+         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
+         return `<li><a href="#/financeiro/${r.id}">
+-          <strong>${fs.esc(r.nome)}</strong>
++          ${fs.bola("caminhao")}<strong>${fs.esc(r.nome)}</strong>
+           <span>${fs.esc(r.motorista)} · ${r.etapa === "sem_carga" ? "não saiu hoje" : `a entregar ${fs.reais(r.a_entregar_centavos)}`}</span>
+-          <span><span class="selo selo-${r.etapa}">${fs.ETAPA[r.etapa]}</span>${d ? ` <span class="selo ${d.classe}">${d.texto}</span>` : ""}</span>
++          <span>${fs.seloEtapa(r.etapa)}${d ? ` <span class="selo ${d.classe}">${fs.ic(d.icone)}${d.texto}</span>` : ""}</span>
+         </a></li>`;
+       }).join("")}</ul>`;
+   }
+@@ -40,16 +40,16 @@
+       <h1>Caixa da ${fs.esc(d.rota.nome)}</h1>
+       <p class="apoio">${fs.esc(d.rota.motorista)} · placa ${fs.esc(v ? v.placa : d.rota.placa)} · ${fs.dataBR(d.data)}</p>
+       <section class="resumo" aria-label="Resumo do caixa">
+-        <div><span>Dinheiro recebido</span><strong>${fs.reais(r ? r.dinheiro_centavos : 0)}</strong></div>
+-        <div><span>Pix recebido</span><strong>${fs.reais(r ? r.pix_centavos : 0)}</strong></div>
+-        <div><span>Vales (${d.vales.length})</span><strong>− ${fs.reais(r ? r.vales_centavos : 0)}</strong></div>
+-        <div><span>A receber</span><strong>${fs.reais(r ? r.a_receber_centavos : 0)}</strong></div>
+-        <div class="largo destaque"><span>Dinheiro a entregar (dinheiro − vales)</span><strong id="f-esperado">${fs.reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
++        <div><span>${fs.ic("dinheiro")}Dinheiro recebido</span><strong>${fs.reais(r ? r.dinheiro_centavos : 0)}</strong></div>
++        <div><span>${fs.ic("pix")}Pix recebido</span><strong>${fs.reais(r ? r.pix_centavos : 0)}</strong></div>
++        <div><span>${fs.ic("recibo")}Vales (${d.vales.length})</span><strong>− ${fs.reais(r ? r.vales_centavos : 0)}</strong></div>
++        <div><span>${fs.ic("relogio")}A receber</span><strong>${fs.reais(r ? r.a_receber_centavos : 0)}</strong></div>
++        <div class="largo destaque"><span>${fs.ic("dinheiro")}Dinheiro a entregar (dinheiro − vales)</span><strong id="f-esperado">${fs.reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
+       </section>
+       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
+       ${corpo}
+       <section aria-labelledby="t-vales-f">
+-        <h2 id="t-vales-f">Vales do motorista</h2>
++        <h2 id="t-vales-f">${fs.ic("recibo")}Vales do motorista</h2>
+         ${d.vales.length ? `<ul class="lista vales">${d.vales.map(fs.linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
+       </section>
+       <p><a class="botao" href="#/financeiro">Outras rotas</a></p>`;
+@@ -62,12 +62,12 @@
+     const hora = new Date(f.fechado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+     return `
+     <section class="cartao ${f.diferenca_centavos === 0 ? "sucesso" : "aviso"}" aria-labelledby="t-fechado">
+-      <h2 id="t-fechado">Caixa fechado${f.diferenca_centavos === 0 ? ": bate" : ""}</h2>
++      <h2 id="t-fechado">${fs.ic(dif.icone)}Caixa fechado${f.diferenca_centavos === 0 ? ": bate" : ""}</h2>
+       <table class="confronto">
+         <tbody>
+           <tr><th scope="row">Dinheiro a entregar</th><td>${fs.reais(f.esperado_centavos)}</td></tr>
+           <tr><th scope="row">Dinheiro contado</th><td id="f-contado">${fs.reais(f.contado_centavos)}</td></tr>
+-          <tr><th scope="row">Diferença</th><td><span class="selo ${dif.classe}" id="f-diferenca">${dif.texto}</span></td></tr>
++          <tr><th scope="row">Diferença</th><td><span class="selo ${dif.classe}" id="f-diferenca">${fs.ic(dif.icone)}${dif.texto}</span></td></tr>
+         </tbody>
+       </table>
+       ${f.observacao ? `<p><strong>Observação:</strong> ${fs.esc(f.observacao)}</p>` : ""}
+@@ -78,10 +78,10 @@
+   function formFechar(fs, r) {
+     return `
+     <form id="form-fechar" class="cartao" novalidate aria-labelledby="t-fechar">
+-      <h2 id="t-fechar">Fechar o caixa</h2>
++      <h2 id="t-fechar">${fs.ic("dinheiro")}Fechar o caixa</h2>
+       <p class="apoio">Conte o dinheiro que o motorista entregou. Depois de fechado, a rota não aceita mais pedido nem vale.</p>
+       <div class="campo">
+-        <label for="contado">Dinheiro contado (R$) <span aria-hidden="true">*</span></label>
++        <label for="contado">${fs.ic("dinheiro")}Dinheiro contado (R$) <span aria-hidden="true">*</span></label>
+         <input id="contado" name="contado" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required aria-describedby="previa-dif">
+         <output id="previa-dif" for="contado" class="ajuda" aria-live="polite">A entregar: ${fs.reais(r.dinheiro_a_entregar_centavos)}</output>
+       </div>
+@@ -90,7 +90,7 @@
+         <input id="obs-fechar" name="observacao" maxlength="140" autocomplete="off" placeholder="Ex.: faltou o troco de um cliente">
+       </div>
+       <p id="erro-fechar" class="erro" role="alert" hidden></p>
+-      <button type="submit" class="botao primario">Fechar caixa</button>
++      <button type="submit" class="botao primario">${fs.ic("certo")}Fechar caixa</button>
+     </form>`;
+   }
+ 
+diff --git a/public/js/pendencias.js b/public/js/pendencias.js
+index 67c821a..b0a1571 100644
+--- a/public/js/pendencias.js
++++ b/public/js/pendencias.js
+@@ -16,11 +16,11 @@
+       <h1>Quem cobrar</h1>
+       <p class="apoio">Fiado, pago em parte e pix a confirmar de todas as rotas, do mais antigo pro mais novo.</p>
+       <section class="resumo" aria-label="Total das pendências">
+-        <div class="largo destaque"><span>A receber${filtro.rota || filtro.tipo ? " (no filtro)" : ""}</span><strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></div>
+-        <div><span>Pix a confirmar</span><strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></div>
+-        <div><span>Clientes</span><strong>${p.clientes}</strong></div>
+-        <div><span>Fiado</span><strong>${p.quantos.fiado}</strong></div>
+-        <div><span>Pago em parte</span><strong>${p.quantos.parcial}</strong></div>
++        <div class="largo destaque"><span>${fs.ic("relogio")}A receber${filtro.rota || filtro.tipo ? " (no filtro)" : ""}</span><strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></div>
++        <div><span>${fs.ic("pix")}Pix a confirmar</span><strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></div>
++        <div><span>${fs.ic("cliente")}Clientes</span><strong>${p.clientes}</strong></div>
++        <div><span>${fs.ic("alerta")}Fiado</span><strong>${p.quantos.fiado}</strong></div>
++        <div><span>${fs.ic("relogio")}Pago em parte</span><strong>${p.quantos.parcial}</strong></div>
+       </section>
+       <form id="filtro-pend" class="filtros" aria-label="Filtrar pendências">
+         <div class="campo"><label for="f-rota">Rota</label>
+@@ -44,17 +44,17 @@
+       : `Deve <strong>${fs.reais(x.saldo_centavos)}</strong> de ${fs.reais(x.total_centavos)}`;
+     const id = x.pedido_id;
+     return `<li class="pendencia" id="pend-${id}"><div>
+-      <a class="cliente" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
+-      <span>${fs.esc(x.rota)} · desde ${fs.dataBR(x.data)} (${haQuanto(x.dias)})</span>
+-      <span class="valor"><span class="selo selo-${x.situacao}">${fs.SITUACAO[x.situacao]}</span> ${valor}</span>
+-      ${pix ? `<button type="button" class="botao confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">Confirmar pix</button>`
+-        : `<details class="receber"><summary>Registrar recebimento</summary>
++      <a class="cliente" href="#/cliente/${x.cliente_id}">${fs.ic("cliente")}<strong>${fs.esc(x.cliente)}</strong></a>
++      <span>${fs.ic("caminhao")}${fs.esc(x.rota)} · desde ${fs.dataBR(x.data)} (${haQuanto(x.dias)})</span>
++      <span class="valor"><span class="selo selo-${x.situacao}">${fs.ic(fs.SIT_IC[x.situacao])}${fs.SITUACAO[x.situacao]}</span> ${valor}</span>
++      ${pix ? `<button type="button" class="botao confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar pix</button>`
++        : `<details class="receber"><summary>${fs.ic("dinheiro")}Registrar recebimento</summary>
+         <form class="form-receber" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}" novalidate>
+           <div class="campo"><label for="valor-${id}">Quanto pagou (R$)</label>
+             <input id="valor-${id}" name="valor" type="text" inputmode="decimal" autocomplete="off" value="${(x.saldo_centavos / 100).toFixed(2).replace(".", ",")}"></div>
+           <fieldset><legend>Como pagou</legend><div class="opcoes">
+-            <label><input type="radio" name="forma" value="dinheiro" checked> Dinheiro</label>
+-            <label><input type="radio" name="forma" value="pix"> Pix</label>
++            <label><input type="radio" name="forma" value="dinheiro" checked> ${fs.ic("dinheiro")}Dinheiro</label>
++            <label><input type="radio" name="forma" value="pix"> ${fs.ic("pix")}Pix</label>
+           </div></fieldset>
+           <p class="erro" role="alert" hidden></p>
+           <button type="submit" class="botao primario">Registrar recebimento</button>
+diff --git a/test/api.test.js b/test/api.test.js
+index 09153cb..d6ed2f8 100644
+--- a/test/api.test.js
++++ b/test/api.test.js
+@@ -161,6 +161,37 @@ test("logo e ícone são SVG de verdade, sem imagem nem dado embutido", () => {
+   assert.match(fs.readFileSync(path.join(__dirname, "..", "public", "logo.svg"), "utf8"), />F\.S\. Distribuidora<\/text>/);
+ });
+ 
++test("o conjunto de ícones (public/icones.svg) é SVG feito no projeto, sem imagem nem dado embutido", () => {
++  const fs = require("node:fs");
++  const path = require("node:path");
++  const svg = fs.readFileSync(path.join(__dirname, "..", "public", "icones.svg"), "utf8");
++  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, "começa com <svg>");
++  assert.match(svg.trim(), /<\/svg>$/, "fecha o <svg>");
++  assert.doesNotMatch(svg, /<image|data:|<script|href=/i, "sem imagem, dado, script nem referência de fora");
++  // os símbolos que a proposta pediu, cada um 24×24 em traço 2px na cor do texto (o azul vem do CSS)
++  const simbolos = [...svg.matchAll(/<symbol id="ic-([a-z]+)"([^>]*)>/g)];
++  const ids = simbolos.map((m) => m[1]);
++  for (const id of ["garrafao", "caminhao", "prancheta", "dinheiro", "dono", "pix", "recibo", "camera", "cliente", "alerta"]) assert.ok(ids.includes(id), `tem o ícone ${id}`);
++  assert.equal(new Set(ids).size, ids.length, "nenhum id repetido");
++  for (const [, id, atr] of simbolos) {
++    assert.match(atr, /viewBox="0 0 24 24"/, `${id} em 24×24`);
++    assert.match(atr, /stroke="currentColor"/, `${id} na cor do texto`);
++    assert.match(atr, /stroke-width="2"/, `${id} com traço 2px`);
++  }
++  // todo ícone que as telas pedem existe no sprite
++  const telas = ["app.js", "financeiro.js", "pendencias.js"].map((f) => fs.readFileSync(path.join(__dirname, "..", "public", "js", f), "utf8")).join("\n");
++  const pedidos = new Set([...telas.matchAll(/\b(?:ic|bola)\("([a-z]+)"/g)].map((m) => m[1]));
++  for (const id of pedidos) assert.ok(ids.includes(id), `a tela pede o ícone ${id} e ele existe no sprite`);
++  // as tags abrem e fecham em par
++  const pilha = [];
++  for (const [, fecha, tag, auto] of svg.matchAll(/<(\/?)([a-zA-Z]+)[^>]*?(\/?)>/g)) {
++    if (auto) continue;
++    if (fecha) assert.equal(pilha.pop(), tag, `</${tag}> fecha a tag certa`);
++    else pilha.push(tag);
++  }
++  assert.deepEqual(pilha, [], "toda tag aberta foi fechada");
++});
++
+ test("endereço de cliente que não existe responde com frase", async () => {
+   const a = await subir();
+   const c = await a.chamar("GET", "/api/clientes/999");
+diff --git a/test/e2e.js b/test/e2e.js
+index 4c9e131..6c39041 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -59,6 +59,49 @@ async function conferirMarca(pagina, base, rotulo) {
+ }
+ 
+ // o motorista lança um vale de combustível de R$ 50,00 com foto na Rota 1 e devolve o que a tela mostrou
++// os ícones do conjunto (public/icones.svg) nos papéis da tela inicial: o <use> resolve de verdade — o sprite chega
++// pelo caminho relativo, o símbolo existe nele, o desenho tem caixa > 0 — e é decorativo (aria-hidden)
++async function conferirIcones(pagina, base, rotulo) {
++  await pagina.goto(base + "/#/");
++  await pagina.waitForSelector(".papel .ic");
++  const r = await pagina.evaluate(async () => {
++    const usos = [...document.querySelectorAll(".papel svg.ic")];
++    const href = usos[0] && usos[0].querySelector("use").getAttribute("href");
++    const resp = await fetch(new URL(href.split("#")[0], location.href));
++    const sprite = new DOMParser().parseFromString(await resp.text(), "image/svg+xml");
++    // o navegador busca o sprite à parte: espera o desenho do <use> ganhar tamanho
++    for (let i = 0; i < 40 && !usos.every((s) => s.querySelector("use").getBBox().width > 0); i++) await new Promise((ok) => setTimeout(ok, 50));
++    return {
++      papeis: document.querySelectorAll(".papel").length, relativo: !/^(\/|https?:)/.test(href), ok: resp.ok,
++      ids: usos.map((s) => s.querySelector("use").getAttribute("href").split("#")[1]),
++      existem: usos.every((s) => sprite.getElementById(s.querySelector("use").getAttribute("href").split("#")[1])),
++      desenhados: usos.every((s) => { const b = s.getBoundingClientRect(), d = s.querySelector("use").getBBox(); return b.width > 0 && b.height > 0 && d.width > 0 && d.height > 0; }),
++      decorativos: usos.every((s) => s.getAttribute("aria-hidden") === "true"),
++    };
++  });
++  conferir(`${rotulo}: ícones do ramo aparecem nos papéis da tela inicial`, r.papeis === 4 && r.ids.length === 4 && new Set(r.ids).size === 4
++    && r.relativo && r.ok && r.existem && r.desenhados && r.decorativos);
++  // e as rotas do conferente: um caminhão em cada cartão, o selo da etapa com o ícone dela
++  await pagina.goto(base + "/#/conferente");
++  await pagina.waitForSelector(".rotas li");
++  const rotas = await pagina.evaluate(() => [...document.querySelectorAll(".rotas li")].every((li) =>
++    li.querySelector('.ic-bola use[href$="#ic-caminhao"]') && li.querySelector(".selo svg.ic")));
++  conferir(`${rotulo}: cada rota do conferente mostra o caminhão e o ícone da etapa`, rotas);
++}
++
++// Teste (motorista com pressa, a 327px): o dedo cai em cima do ícone, não no texto. Tocar no ícone do Pix escolhe o
++// pix, no do Almoço escolhe o almoço; e o leitor de tela ouve o botão só pelo texto ("Lançar pedido"), sem ícone no nome
++async function toqueNoIcone(pagina, base) {
++  await pagina.goto(base + "/#/motorista/2");
++  await pagina.waitForSelector("#form-pedido");
++  await pagina.locator('#form-pedido label:has(input[value="pix"]) svg.ic').click();
++  await pagina.locator('#form-vale label:has(input[value="almoco"]) svg.ic').click();
++  const r = await pagina.evaluate(() => ({ pix: document.querySelector('#form-pedido input[value="pix"]').checked,
++    almoco: document.querySelector('#form-vale input[value="almoco"]').checked }));
++  const nomes = await Promise.all(["Lançar pedido", "Lançar vale"].map((n) => pagina.getByRole("button", { name: n, exact: true }).count()));
++  conferir("tocar no ícone escolhe a opção (pix, almoço) e o botão com ícone se chama só pelo texto", r.pix && r.almoco && nomes.every((n) => n === 1));
++}
++
+ async function lancarVale(pagina, base) {
+   await pagina.goto(base + "/#/motorista/1");
+   await pagina.waitForSelector("#form-vale");
+@@ -178,6 +221,8 @@ async function tarefaPedido(pagina, base, rotulo) {
+     conferir("início mostra os papéis motorista, conferente, financeiro e dono", (await pagina.locator(".papel").count()) === 4
+       && (await pagina.textContent(".papeis")).includes("Financeiro") && (await pagina.textContent(".papeis")).includes("Dono"));
+     await conferirMarca(pagina, base, "servidor");
++    await conferirIcones(pagina, base, "servidor");
++    await toqueNoIcone(pagina, base);
+     await tarefaPedido(pagina, base, "servidor");
+ 
+     // vale do motorista: sem foto não entra; com foto abate do dinheiro a entregar (R$ 2.447,00 − R$ 50,00)
+@@ -278,9 +323,10 @@ async function tarefaPedido(pagina, base, rotulo) {
+   const srv2 = await ouvir(estatico);
+   const pagina404 = require("node:fs").readFileSync(path.join(pasta, "404.html"), "utf8");
+   conferir("demonstração: a página de endereço perdido diz F.S. Distribuidora", pagina404.includes("Abrindo a F.S. Distribuidora") && !pagina404.includes("Vai e Volta"));
+-  conferir("demonstração leva a logo e o ícone em SVG", ["logo.svg", "icone.svg"].every((f) => require("node:fs").existsSync(path.join(pasta, f))));
++  conferir("demonstração leva a logo, o ícone e o conjunto de ícones em SVG", ["logo.svg", "icone.svg", "icones.svg"].every((f) => require("node:fs").existsSync(path.join(pasta, f))));
+   try {
+     await conferirMarca(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
++    await conferirIcones(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
+     await tarefaPedido(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
+     const valeDemo = await lancarVale(pagina, `http://localhost:${srv2.address().port}/app`);
+     conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("2.397,00") && valeDemo.miniatura);
+diff --git a/public/icones.svg b/public/icones.svg
+new file
+--- /dev/null
++++ b/public/icones.svg
+@@ -0,0 +1,89 @@
++<svg xmlns="http://www.w3.org/2000/svg">
++  <!-- Os ícones da F.S. Distribuidora: desenhados no projeto (sem biblioteca de terceiros), 24x24, traço 2px de
++       cantos redondos e currentColor (o azul #0a56bd da logo vem do CSS). As telas usam cada um pelo id, com caminho
++       relativo e da mesma origem (servidor e demonstração no Pages), sempre decorativo (aria-hidden) ao lado do texto. -->
++  <!-- garrafão retornável de 20L: tampa, gargalo, ombro e o corpo com os anéis -->
++  <symbol id="ic-garrafao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M10 2h4v3h-4z"/>
++    <path d="M10 5v1.5C7 7.5 5.5 9.5 5.5 12v7A3 3 0 0 0 8.5 22h7a3 3 0 0 0 3-3v-7c0-2.5-1.5-4.5-4.5-5.5V5"/>
++    <path d="M5.5 13.5h13M5.5 18h13"/>
++  </symbol>
++  <!-- caminhão da rota: baú, cabine e as duas rodas -->
++  <symbol id="ic-caminhao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M14 17V5H2v12h2.5"/>
++    <path d="M14 9h4l4 4.5V17h-2.5M9.5 17h5"/>
++    <circle cx="7" cy="17.5" r="2.5"/>
++    <circle cx="17" cy="17.5" r="2.5"/>
++  </symbol>
++  <!-- prancheta do conferente, com o visto -->
++  <symbol id="ic-prancheta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/>
++    <rect x="9" y="2" width="6" height="4" rx="1"/>
++    <path d="m9 14 2 2 4-4.5"/>
++  </symbol>
++  <!-- dinheiro: a cédula (o caixa do financeiro) -->
++  <symbol id="ic-dinheiro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <rect x="2" y="6" width="20" height="12" rx="2"/>
++    <circle cx="12" cy="12" r="2.5"/>
++    <path d="M6 12h.01M18 12h.01"/>
++  </symbol>
++  <!-- o dono: pessoa com a pasta de cobrança -->
++  <symbol id="ic-dono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <circle cx="10" cy="7" r="4"/>
++    <path d="M3 21v-1a6 6 0 0 1 9.5-4.9"/>
++    <rect x="15" y="15" width="7" height="6" rx="1"/>
++    <path d="M17 15v-1.5h3V15"/>
++  </symbol>
++  <!-- pix: pagamento instantâneo (losango com a seta de ida e volta, sem a marca oficial) -->
++  <symbol id="ic-pix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M12 2.5 21.5 12 12 21.5 2.5 12Z"/>
++    <path d="M8.5 10.5h6l-2-2M15.5 13.5h-6l2 2"/>
++  </symbol>
++  <!-- recibo: o vale do motorista -->
++  <symbol id="ic-recibo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M5 2.5h14v19l-2.5-1.5-2.3 1.5-2.2-1.5-2.2 1.5L7.5 20 5 21.5Z"/>
++    <path d="M9 7.5h6M9 11.5h6M9 15.5h3.5"/>
++  </symbol>
++  <!-- câmera: a foto do comprovante -->
++  <symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
++    <circle cx="12" cy="13" r="3.5"/>
++  </symbol>
++  <!-- cliente: a casa (o ponto de entrega) -->
++  <symbol id="ic-cliente" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M3 11 12 3.5l9 7.5"/>
++    <path d="M5 9.5V21h14V9.5"/>
++    <path d="M10 21v-6h4v6"/>
++  </symbol>
++  <!-- alerta: diferença, faltando, avariada -->
++  <symbol id="ic-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M10.3 3.8 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/>
++    <path d="M12 9v4.5M12 17.5h.01"/>
++  </symbol>
++  <!-- certo: bate, pago, confirmado -->
++  <symbol id="ic-certo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <circle cx="12" cy="12" r="9.5"/>
++    <path d="m8 12.5 2.8 2.8L16.5 9"/>
++  </symbol>
++  <!-- relógio: a receber, desde quando -->
++  <symbol id="ic-relogio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <circle cx="12" cy="12" r="9.5"/>
++    <path d="M12 7v5l3.5 2"/>
++  </symbol>
++  <!-- os tipos de vale: combustível, diária, almoço e reparo mecânico -->
++  <symbol id="ic-combustivel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/>
++    <path d="M14 8h1.5a2 2 0 0 1 2 2v5.5a1.5 1.5 0 0 0 3 0V8.5L18 6"/>
++  </symbol>
++  <symbol id="ic-diaria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <rect x="3" y="5" width="18" height="16" rx="2"/>
++    <path d="M3 10h18M8 3v4M16 3v4M8 14.5h3"/>
++  </symbol>
++  <symbol id="ic-almoco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18"/>
++    <path d="M19 21V3c-2.5 1.5-4 4.5-4 9h4"/>
++  </symbol>
++  <symbol id="ic-reparo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M14.5 3.5a5 5 0 0 0-5.3 6.8L3 16.5V21h4.5l6.2-6.2a5 5 0 0 0 6.8-5.3l-3 3-3.5-1-1-3.5Z"/>
++  </symbol>
++</svg>

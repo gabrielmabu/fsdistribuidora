@@ -8,10 +8,17 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const SITUACAO = { pago: "Pago", parcial: "Pago em parte", pendente: "Fiado — a receber", a_confirmar: "Pix a confirmar" };
   const ETAPA = { sem_carga: "Sem carga lançada", na_rua: "Na rua", conferida: "Volta conferida", fechada: "Caixa fechado" };
+  // os ícones do conjunto da F.S. (public/icones.svg): decorativos, sempre ao lado de um texto que já diz tudo.
+  // Caminho relativo: o sprite é da mesma origem no servidor e na demonstração em /fsdistribuidora/app/.
+  const ic = (id, classe) => `<svg class="ic${classe ? " " + classe : ""}" aria-hidden="true" focusable="false" width="24" height="24"><use href="icones.svg#ic-${id}"/></svg>`;
+  const bola = (id) => `<span class="ic-bola">${ic(id)}</span>`;
+  const ETAPA_IC = { sem_carga: "relogio", na_rua: "caminhao", conferida: "prancheta", fechada: "certo" };
+  const SIT_IC = { pago: "certo", parcial: "relogio", pendente: "alerta", a_confirmar: "pix" };
+  const seloEtapa = (e, extra) => `<span class="selo selo-${e}">${ic(ETAPA_IC[e])}${ETAPA[e]}${extra || ""}</span>`;
   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
   const TIPOS_VALE = [{ id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
-    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" }];
+    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" }]; // o id é também o do ícone
   const nomeVale = (id) => (TIPOS_VALE.find((t) => t.id === id) || { nome: "Vale" }).nome;
   // "12,50" ou "1.250,00" → centavos; vazio ou inválido → NaN (a API responde com a frase)
   const centavos = (txt) => Math.round(parseFloat(String(txt || "").replace(/\s|R\$/g, "").replace(/\./g, "").replace(",", ".")) * 100);
@@ -26,10 +33,10 @@
   const milhar = (n) => n.toLocaleString("pt-BR");
   // um campo de quantidade: digita-se o número direto (teclado numérico; o toque seleciona o que está lá, então
   // "700" substitui o 0) e o − e + ficam pro ajuste fino
-  function contador(nome, rotulo, valor, max) {
+  function contador(nome, rotulo, valor, max, icone) {
     const id = "c-" + nome, teto = max || MAX.pedido;
     return `<div class="contador">
-      <label for="${id}">${esc(rotulo)}</label>
+      <label for="${id}">${icone ? ic(icone) : ""}${esc(rotulo)}</label>
       <div class="contador-linha">
         <button type="button" class="menos" data-alvo="${id}" aria-label="Diminuir ${esc(rotulo)}">−</button>
         <input id="${id}" name="${nome}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${String(teto).length}"
@@ -63,10 +70,10 @@
       <h1>Quem está usando?</h1>
       <p class="apoio">Escolha o seu papel pra ver só o que é seu.</p>
       <nav class="papeis" aria-label="Papéis">
-        <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
-        <a class="papel" href="#/conferente"><strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
-        <a class="papel" href="#/financeiro"><strong>Financeiro</strong><span>Fechamento do caixa de cada rota e as pendências a receber</span></a>
-        <a class="papel" href="#/pendencias"><strong>Dono</strong><span>Quem cobrar: fiado, pago em parte e pix a confirmar de todas as rotas</span></a>
+        <a class="papel" href="#/motorista">${bola("caminhao")}<strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
+        <a class="papel" href="#/conferente">${bola("prancheta")}<strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
+        <a class="papel" href="#/financeiro">${bola("dinheiro")}<strong>Financeiro</strong><span>Fechamento do caixa de cada rota e as pendências a receber</span></a>
+        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>Quem cobrar: fiado, pago em parte e pix a confirmar de todas as rotas</span></a>
       </nav>
       <p class="apoio">As despesas e o resultado por rota chegam nas próximas versões.</p>`;
   }
@@ -76,11 +83,11 @@
     const { rotas } = await api("GET", "api/rotas");
     conteudo.innerHTML = `
       <h1>${papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje"}</h1>
-      <ul class="lista rotas">${rotas.map((r) => `
+      <ul class="lista rotas com-ic">${rotas.map((r) => `
         <li><a href="#/${papel}/${r.id}">
-          <strong>${esc(r.nome)}</strong>
+          ${bola("caminhao")}<strong>${esc(r.nome)}</strong>
           <span>${esc(r.motorista)} · ${esc(r.placa)}</span>
-          <span class="selo selo-${r.etapa}">${ETAPA[r.etapa]}${r.pedidos ? ` · ${r.pedidos} pedido${r.pedidos > 1 ? "s" : ""}` : ""}</span>
+          <span>${seloEtapa(r.etapa, r.pedidos ? ` · ${r.pedidos} pedido${r.pedidos > 1 ? "s" : ""}` : "")}</span>
         </a></li>`).join("")}</ul>`;
   }
 
@@ -95,12 +102,12 @@
       <p class="apoio">${esc(d.rota.motorista)} · placa ${esc(d.viagem ? d.viagem.placa : d.rota.placa)} · ${dataBR(d.data)}</p>
       ${!d.viagem || !d.viagem.carga_conferida ? `<p class="cartao aviso">A carga da manhã ainda não foi lançada pelo conferente. Você já pode lançar pedidos.</p>` : ""}
       <section class="resumo" aria-label="Resumo do dia">
-        <div><span>No caminhão</span><strong>${r ? `${r.na_carga_crystal} Crystal · ${r.na_carga_iaia} Iaiá` : "—"}</strong></div>
-        <div><span>Dinheiro recebido</span><strong>${reais(r ? r.dinheiro_centavos : 0)}</strong></div>
-        <div><span>Pix recebido</span><strong>${reais(r ? r.pix_centavos : 0)}</strong></div>
-        <div><span>A receber</span><strong>${reais(r ? r.a_receber_centavos : 0)}</strong></div>
-        <div><span>Vales do dia</span><strong id="r-vales">${reais(r ? r.vales_centavos : 0)}</strong></div>
-        <div class="largo destaque"><span>Dinheiro a entregar (dinheiro − vales)</span><strong id="r-entregar">${reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
+        <div><span>${ic("garrafao")}No caminhão</span><strong>${r ? `${r.na_carga_crystal} Crystal · ${r.na_carga_iaia} Iaiá` : "—"}</strong></div>
+        <div><span>${ic("dinheiro")}Dinheiro recebido</span><strong>${reais(r ? r.dinheiro_centavos : 0)}</strong></div>
+        <div><span>${ic("pix")}Pix recebido</span><strong>${reais(r ? r.pix_centavos : 0)}</strong></div>
+        <div><span>${ic("relogio")}A receber</span><strong>${reais(r ? r.a_receber_centavos : 0)}</strong></div>
+        <div><span>${ic("recibo")}Vales do dia</span><strong id="r-vales">${reais(r ? r.vales_centavos : 0)}</strong></div>
+        <div class="largo destaque"><span>${ic("dinheiro")}Dinheiro a entregar (dinheiro − vales)</span><strong id="r-entregar">${reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
       </section>
       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
       ${conferida ? `<p class="cartao">A volta desta rota já foi conferida: os pedidos de hoje estão fechados.</p>` : formPedido(d)}
@@ -109,7 +116,7 @@
         ${listaPedidos(d.pedidos)}
       </section>
       <section aria-labelledby="t-vales">
-        <h2 id="t-vales">Vales do dia</h2>
+        <h2 id="t-vales">${ic("recibo")}Vales do dia</h2>
         <p class="apoio">Gasto da rota pago com o dinheiro recebido. Sai do dinheiro a entregar, com a foto do comprovante.</p>
         ${d.vales.length ? `<ul class="lista vales">${d.vales.map(linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
         ${d.fechamento ? `<p class="cartao" id="caixa-fechado">O financeiro já fechou o caixa desta rota: não entra mais vale hoje.</p>` : formVale()}
@@ -124,18 +131,18 @@
   function listaPedidos(pedidos) {
     if (!pedidos.length) return `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`;
     const resto = pedidos.slice(A_VISTA);
-    return `<ul class="lista pedidos">${pedidos.slice(0, A_VISTA).map(linhaPedido).join("")}</ul>
+    return `<ul class="lista pedidos com-ic">${pedidos.slice(0, A_VISTA).map(linhaPedido).join("")}</ul>
       ${resto.length ? `<details class="mais-pedidos"><summary>Ver os outros ${resto.length} pedidos</summary>
-        <ul class="lista pedidos">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
+        <ul class="lista pedidos com-ic">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
   }
 
   function linhaPedido(p) {
     const ent = [p.crystal && `${p.crystal} Crystal`, p.iaia && `${p.iaia} Iaiá`].filter(Boolean).join(" + ") || "Sem água";
     const vaz = [p.vazios_crystal && `${p.vazios_crystal} Crystal`, p.vazios_iaia && `${p.vazios_iaia} Iaiá`].filter(Boolean).join(" + ") || "nenhum";
     return `<li><a href="#/cliente/${p.cliente_id}">
-      <strong>${esc(p.cliente)}</strong>
+      ${bola("cliente")}<strong>${esc(p.cliente)}</strong>
       <span>Entregou ${ent} · vazios: ${vaz}</span>
-      <span>${reais(p.total_centavos)} <span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
+      <span>${reais(p.total_centavos)} <span class="selo selo-${p.situacao}">${ic(SIT_IC[p.situacao] || "relogio")}${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
     </a></li>`;
   }
 
@@ -152,16 +159,16 @@
   function formVale() {
     return `
     <form id="form-vale" class="cartao" aria-labelledby="t-novo-vale" novalidate>
-      <h3 id="t-novo-vale">Lançar vale</h3>
+      <h3 id="t-novo-vale">${ic("recibo")}Lançar vale</h3>
       <fieldset><legend>Tipo do vale</legend>
-        <div class="opcoes">${TIPOS_VALE.map((t) => `<label><input type="radio" name="tipo_vale" value="${t.id}"> ${t.nome}</label>`).join("")}</div>
+        <div class="opcoes">${TIPOS_VALE.map((t) => `<label><input type="radio" name="tipo_vale" value="${t.id}"> ${ic(t.id)}${t.nome}</label>`).join("")}</div>
       </fieldset>
       <div class="campo">
         <label for="valor-vale">Valor (R$) <span aria-hidden="true">*</span></label>
         <input id="valor-vale" name="valor_vale" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
       </div>
       <div class="campo">
-        <label for="foto-vale">Foto do comprovante <span aria-hidden="true">*</span></label>
+        <label for="foto-vale">${ic("camera")}Foto do comprovante <span aria-hidden="true">*</span></label>
         <input id="foto-vale" name="foto_vale" type="file" accept="image/*" capture="environment" required aria-describedby="ajuda-foto">
         <span id="ajuda-foto" class="ajuda">Tire a foto do cupom ou da nota. O app diminui a foto antes de enviar.</span>
         <img id="previa-vale" class="previa" alt="Prévia da foto do comprovante" hidden>
@@ -171,7 +178,7 @@
         <input id="obs-vale" name="obs_vale" maxlength="140" autocomplete="off" placeholder="Ex.: posto da saída da cidade">
       </div>
       <p id="erro-vale" class="erro" role="alert" hidden></p>
-      <button type="submit" class="botao primario">Lançar vale</button>
+      <button type="submit" class="botao primario">${ic("recibo")}Lançar vale</button>
     </form>`;
   }
 
@@ -231,7 +238,7 @@
     <form id="form-pedido" class="cartao" aria-labelledby="t-novo" novalidate>
       <h2 id="t-novo">Novo pedido</h2>
       <div class="campo">
-        <label for="cliente">Cliente <span aria-hidden="true">*</span></label>
+        <label for="cliente">${ic("cliente")}Cliente <span aria-hidden="true">*</span></label>
         <select id="cliente" name="cliente_id" required>
           <option value="">Escolha o cliente</option>
           ${d.clientes.map((c) => `<option value="${c.id}"${c.id === clienteEscolhido ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}
@@ -239,10 +246,10 @@
         <a class="link-pequeno" href="#/motorista/${d.rota.id}/cliente-novo">Cliente novo nesta rota</a>
       </div>
       <fieldset><legend>Águas cheias entregues</legend>
-        ${MARCAS.map((m) => contador(m.id, m.nome, 0)).join("")}
+        ${MARCAS.map((m) => contador(m.id, m.nome, 0, MAX.pedido, "garrafao")).join("")}
       </fieldset>
       <fieldset><legend>Garrafões vazios que subiram no caminhão</legend>
-        ${MARCAS.map((m) => contador("vazios_" + m.id, "Vazios " + m.nome.replace(" 20L", ""), 0)).join("")}
+        ${MARCAS.map((m) => contador("vazios_" + m.id, "Vazios " + m.nome.replace(" 20L", ""), 0, MAX.pedido, "garrafao")).join("")}
       </fieldset>
       <p class="total">Total do pedido: <strong id="total">${reais(0)}</strong></p>
       <fieldset><legend>Pagamento</legend>
@@ -252,8 +259,8 @@
           <label><input type="radio" name="tipo" value="fiado"> Fiado (paga depois)</label>
         </div>
         <div class="opcoes" id="formas">
-          <label><input type="radio" name="forma" value="dinheiro" checked> Dinheiro</label>
-          <label><input type="radio" name="forma" value="pix"> Pix</label>
+          <label><input type="radio" name="forma" value="dinheiro" checked> ${ic("dinheiro")}Dinheiro</label>
+          <label><input type="radio" name="forma" value="pix"> ${ic("pix")}Pix</label>
         </div>
         <div class="campo" id="campo-valor" hidden>
           <label for="valor">Quanto pagou agora (R$)</label>
@@ -261,7 +268,7 @@
         </div>
       </fieldset>
       <p id="erro-pedido" class="erro" role="alert" hidden></p>
-      <button type="submit" class="botao primario">Lançar pedido</button>
+      <button type="submit" class="botao primario">${ic("garrafao")}Lançar pedido</button>
     </form>`;
   }
 
@@ -336,14 +343,14 @@
       <h1>${esc(c.nome)}</h1>
       <p class="apoio">${esc(c.rota)}${c.endereco ? " · " + esc(c.endereco) : ""}</p>
       <section class="resumo" aria-label="Garrafões em comodato">
-        <div><span>Crystal com o cliente</span><strong id="saldo-crystal">${c.comodato.crystal}</strong></div>
-        <div><span>Iaiá com o cliente</span><strong id="saldo-iaia">${c.comodato.iaia}</strong></div>
-        <div class="largo"><span>Devendo</span><strong>${reais(c.devendo_centavos)}</strong></div>
+        <div><span>${ic("garrafao")}Crystal com o cliente</span><strong id="saldo-crystal">${c.comodato.crystal}</strong></div>
+        <div><span>${ic("garrafao")}Iaiá com o cliente</span><strong id="saldo-iaia">${c.comodato.iaia}</strong></div>
+        <div class="largo"><span>${ic("relogio")}Devendo</span><strong>${reais(c.devendo_centavos)}</strong></div>
       </section>
-      <h2>Movimento dos garrafões</h2>
-      <ul class="lista extrato">${c.extrato.toReversed().map((m) => `
+      <h2>${ic("garrafao")}Movimento dos garrafões</h2>
+      <ul class="lista extrato com-ic">${c.extrato.toReversed().map((m) => `
         <li><div>
-          <strong>${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
+          ${bola(m.data ? "garrafao" : "cliente")}<strong>${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
           ${m.data ? `<span>Entregou ${m.entregue_crystal} Crystal e ${m.entregue_iaia} Iaiá · voltaram ${m.vazios_crystal} e ${m.vazios_iaia} vazios</span>` : ""}
           <span>Ficou com ${m.saldo_crystal} Crystal e ${m.saldo_iaia} Iaiá</span>
         </div></li>`).join("")}</ul>
@@ -398,15 +405,15 @@
   function formCarga(d) {
     return `
     <form id="form-carga" class="cartao" novalidate aria-labelledby="t-carga">
-      <h2 id="t-carga">Carga da manhã</h2>
-      <div class="campo"><label for="placa">Placa do caminhão</label>
+      <h2 id="t-carga">${ic("caminhao")}Carga da manhã</h2>
+      <div class="campo"><label for="placa">${ic("caminhao")}Placa do caminhão</label>
         <input id="placa" name="placa" value="${esc(d.rota.placa)}" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="8"></div>
       <fieldset><legend>Águas cheias que saíram</legend>
-        ${MARCAS.map((m) => contador(m.id, m.nome, 0, MAX.caminhao)).join("")}
+        ${MARCAS.map((m) => contador(m.id, m.nome, 0, MAX.caminhao, "garrafao")).join("")}
       </fieldset>
       <p class="total" aria-live="polite">Total no caminhão: <strong id="total-carga">0 águas</strong></p>
       <p id="erro-carga" class="erro" role="alert" hidden></p>
-      <button class="botao primario" type="submit">Registrar carga</button>
+      <button class="botao primario" type="submit">${ic("prancheta")}Registrar carga</button>
     </form>`;
   }
 
@@ -414,33 +421,33 @@
     const v = d.viagem, r = d.resumo;
     return `
     <section class="resumo" aria-label="Carga e vendas">
-      <div><span>Saiu de manhã (${esc(v.placa)})</span><strong>${v.saida_crystal} Crystal · ${v.saida_iaia} Iaiá</strong></div>
-      <div><span>Vendido nos pedidos</span><strong>${r.crystal} Crystal · ${r.iaia} Iaiá</strong></div>
+      <div><span>${ic("caminhao")}Saiu de manhã (${esc(v.placa)})</span><strong>${v.saida_crystal} Crystal · ${v.saida_iaia} Iaiá</strong></div>
+      <div><span>${ic("dinheiro")}Vendido nos pedidos</span><strong>${r.crystal} Crystal · ${r.iaia} Iaiá</strong></div>
     </section>
     <form id="form-volta" class="cartao" novalidate aria-labelledby="t-volta">
-      <h2 id="t-volta">Conferência da volta</h2>
+      <h2 id="t-volta">${ic("prancheta")}Conferência da volta</h2>
       <p class="apoio">Conte o que está no caminhão agora. Avariada: água baixa ou verde.</p>
       ${MARCAS.map((m) => `<fieldset><legend>${m.nome}</legend>
-        ${contador("cheias_" + m.id, "Cheias boas", 0, MAX.caminhao)}
-        ${contador("baixa_" + m.id, "Avariadas — baixa", 0, MAX.caminhao)}
-        ${contador("verde_" + m.id, "Avariadas — verde", 0, MAX.caminhao)}
-        ${contador("vazios_" + m.id, "Vazios", 0, MAX.caminhao)}
+        ${contador("cheias_" + m.id, "Cheias boas", 0, MAX.caminhao, "garrafao")}
+        ${contador("baixa_" + m.id, "Avariadas — baixa", 0, MAX.caminhao, "alerta")}
+        ${contador("verde_" + m.id, "Avariadas — verde", 0, MAX.caminhao, "alerta")}
+        ${contador("vazios_" + m.id, "Vazios", 0, MAX.caminhao, "garrafao")}
       </fieldset>`).join("")}
       <p class="total" aria-live="polite">Contados no caminhão: <strong id="total-volta">0 garrafões</strong></p>
       <p id="erro-volta" class="erro" role="alert" hidden></p>
-      <button class="botao primario" type="submit">Conferir com as vendas</button>
+      <button class="botao primario" type="submit">${ic("prancheta")}Conferir com as vendas</button>
     </form>`;
   }
 
   function telaConfronto(d) {
     const c = d.confronto;
-    const dif = (n) => n === 0 ? `<span class="selo selo-pago">Bate</span>` : `<span class="selo selo-diferenca">${n > 0 ? "Sobrando " + n : "Faltando " + -n}</span>`;
+    const dif = (n) => n === 0 ? `<span class="selo selo-pago">${ic("certo")}Bate</span>` : `<span class="selo selo-diferenca">${ic("alerta")}${n > 0 ? "Sobrando " + n : "Faltando " + -n}</span>`;
     return `
     <section class="cartao ${c.bate ? "sucesso" : "aviso"}" aria-labelledby="t-conf">
-      <h2 id="t-conf">${c.bate ? "A volta bate com as vendas" : "A volta não bate com as vendas"}</h2>
+      <h2 id="t-conf">${ic(c.bate ? "certo" : "alerta")}${c.bate ? "A volta bate com as vendas" : "A volta não bate com as vendas"}</h2>
       ${c.linhas.map((l) => `
         <table class="confronto">
-          <caption>${esc(l.nome)}</caption>
+          <caption>${ic("garrafao")}${esc(l.nome)}</caption>
           <tbody>
             <tr><th scope="row">Saiu cheia de manhã</th><td>${l.saiu}</td></tr>
             <tr><th scope="row">Vendida nos pedidos</th><td>${l.vendido}</td></tr>
@@ -454,7 +461,7 @@
   }
 
   // os ajudantes que as telas do financeiro (js/financeiro.js) usam
-  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, SITUACAO, linhaVale, api: (...a) => api(...a) };
+  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, api: (...a) => api(...a) };
 
   // ── roteador ────────────────────────────────────────────────────────────────────
   async function rotear() {

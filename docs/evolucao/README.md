@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-16 15:51 — Dev + Teste: Ícones da F.S. Distribuidora: o conjunto em SVG nas 11 telas
+
+Commit `3a15d82 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- As telas eram só texto e cartão: o juiz cego acusou falta de ícones nas 11 telas (50 itens não atendem)
+- Teste: motorista com pressa toca em cima do ícone e não do texto — o ícone do Pix e do Almoço escolhem a opção, e o botão com ícone continua se chamando só pelo texto
+
+**Implementado**
+
+- public/icones.svg com 16 ícones feitos no projeto (garrafão, caminhão, prancheta, dinheiro, dono, pix, recibo, câmera, cliente, alerta, certo, relógio e os 4 tipos de vale), traço 2px, azul da logo
+- Nos 4 papéis do início, nos cartões das rotas (caminhão + ícone da etapa), no resumo do dia, nas marcas e vazios do pedido, nos botões de lançar pedido e vale, na conferência, no caixa e em quem cobrar
+- Testes: ícones dos papéis resolvem no servidor e na demonstração, sprite sem imagem embutida, toque no ícone
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/ — a tela inicial (cada papel com o seu ícone) e Conferente de carga (um caminhão em cada rota e o ícone da etapa)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 6 tamanhos de letra fora da escala · 21 espaços fora da grade
+
+**Saúde do código:** 1625 linhas · maior arquivo public/js/app.js (489) · 25 testes do servidor · 60 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +277 −84 em 8 arquivo(s) ([o que mudou](2026-12-16-1551-dev/mudancas.diff))
+
+<img src="2026-12-16-1551-dev/1-inicio.jpg" width="160" alt="Início"> <img src="2026-12-16-1551-dev/2-pedido.jpg" width="160" alt="Pedido do motorista"> <img src="2026-12-16-1551-dev/3-conta-cliente.jpg" width="160" alt="Conta de garrafões do cliente"> <img src="2026-12-16-1551-dev/4-rotas-conferente.jpg" width="160" alt="Rotas do conferente"> <img src="2026-12-16-1551-dev/5-carga.jpg" width="160" alt="Carga da manhã"> <img src="2026-12-16-1551-dev/6-volta.jpg" width="160" alt="Conferência da volta"> <img src="2026-12-16-1551-dev/7-confronto.jpg" width="160" alt="Confronto da volta com as vendas"> <img src="2026-12-16-1551-dev/8-caixa-rotas.jpg" width="160" alt="Caixa das rotas"> <img src="2026-12-16-1551-dev/9-fechamento.jpg" width="160" alt="Fechamento de caixa"> <img src="2026-12-16-1551-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença"> <img src="2026-12-16-1551-dev/11-pendencias.jpg" width="160" alt="Quem cobrar">
+
 ## 2026-12-16 15:41 — Dev + Designer: Vales e fechamento de caixa em módulo próprio (caixa.js) e o botão da foto no estilo do app
 
 Commit `6eb89fa (a rodada sobe no commit seguinte)`

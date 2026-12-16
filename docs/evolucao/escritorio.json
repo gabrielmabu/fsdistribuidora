@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T18:45:34.829Z",
+  "atualizado": "2026-12-16T18:51:30.157Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 7,
+      "rodadas": 8,
       "pastas": [
+        "2026-12-16-1551-dev",
         "2026-12-16-1541-dev",
         "2026-12-16-1536-dev",
         "2026-12-16-1529-dev",
@@ -30,9 +31,9 @@
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Vales e fechamento de caixa em módulo próprio (caixa.js) e o botão da foto no estilo do app",
-        "data": "2026-12-16T18:41:29.162Z",
-        "pasta": "2026-12-16-1541-dev",
+        "titulo": "Ícones da F.S. Distribuidora: o conjunto em SVG nas 11 telas",
+        "data": "2026-12-16T18:51:16.899Z",
+        "pasta": "2026-12-16-1551-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -40,14 +41,15 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 1,
+      "rodadas": 2,
       "pastas": [
+        "2026-12-16-1551-dev",
         "2026-12-16-1524-dev"
       ],
       "ultima": {
-        "titulo": "Logo da F.S. Distribuidora em SVG e o nome no app",
-        "data": "2026-12-16T18:24:44.976Z",
-        "pasta": "2026-12-16-1524-dev",
+        "titulo": "Ícones da F.S. Distribuidora: o conjunto em SVG nas 11 telas",
+        "data": "2026-12-16T18:51:16.899Z",
+        "pasta": "2026-12-16-1551-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

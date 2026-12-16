@@ -287,9 +287,39 @@
    "apoio": "teste",
    "item": "(design) conjunto de ícones da F.S. Distribuidora",
    "rodada": 7
+  },
+  {
+   "hora": "2026-12-16T18:46:08.856Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade com loop verificar antes dos ícones",
+   "rodada": 7
+  },
+  {
+   "hora": "2026-12-16T18:46:25.958Z",
+   "tipo": "passo",
+   "texto": "Passo 2: guia web e o sprite de ícones em public/icones.svg",
+   "rodada": 7
+  },
+  {
+   "hora": "2026-12-16T18:49:58.289Z",
+   "tipo": "passo",
+   "texto": "Testes: ícones nos papéis (servidor e demonstração) e o sprite sem imagem embutida",
+   "rodada": 7
+  },
+  {
+   "hora": "2026-12-16T18:50:48.888Z",
+   "tipo": "passo",
+   "texto": "Apoio teste: persona tenta quebrar os ícones (nome falado dos botões, leitor de tela)",
+   "rodada": 7
+  },
+  {
+   "hora": "2026-12-16T18:51:05.942Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar e portão",
+   "rodada": 7
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:45:46.541Z"
+ "atualizado": "2026-12-16T18:51:05.942Z"
 }

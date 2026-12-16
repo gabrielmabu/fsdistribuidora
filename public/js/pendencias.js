@@ -16,11 +16,11 @@
       <h1>Quem cobrar</h1>
       <p class="apoio">Fiado, pago em parte e pix a confirmar de todas as rotas, do mais antigo pro mais novo.</p>
       <section class="resumo" aria-label="Total das pendências">
-        <div class="largo destaque"><span>A receber${filtro.rota || filtro.tipo ? " (no filtro)" : ""}</span><strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></div>
-        <div><span>Pix a confirmar</span><strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></div>
-        <div><span>Clientes</span><strong>${p.clientes}</strong></div>
-        <div><span>Fiado</span><strong>${p.quantos.fiado}</strong></div>
-        <div><span>Pago em parte</span><strong>${p.quantos.parcial}</strong></div>
+        <div class="largo destaque"><span>${fs.ic("relogio")}A receber${filtro.rota || filtro.tipo ? " (no filtro)" : ""}</span><strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></div>
+        <div><span>${fs.ic("pix")}Pix a confirmar</span><strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></div>
+        <div><span>${fs.ic("cliente")}Clientes</span><strong>${p.clientes}</strong></div>
+        <div><span>${fs.ic("alerta")}Fiado</span><strong>${p.quantos.fiado}</strong></div>
+        <div><span>${fs.ic("relogio")}Pago em parte</span><strong>${p.quantos.parcial}</strong></div>
       </section>
       <form id="filtro-pend" class="filtros" aria-label="Filtrar pendências">
         <div class="campo"><label for="f-rota">Rota</label>
@@ -44,17 +44,17 @@
       : `Deve <strong>${fs.reais(x.saldo_centavos)}</strong> de ${fs.reais(x.total_centavos)}`;
     const id = x.pedido_id;
     return `<li class="pendencia" id="pend-${id}"><div>
-      <a class="cliente" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
-      <span>${fs.esc(x.rota)} · desde ${fs.dataBR(x.data)} (${haQuanto(x.dias)})</span>
-      <span class="valor"><span class="selo selo-${x.situacao}">${fs.SITUACAO[x.situacao]}</span> ${valor}</span>
-      ${pix ? `<button type="button" class="botao confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">Confirmar pix</button>`
-        : `<details class="receber"><summary>Registrar recebimento</summary>
+      <a class="cliente" href="#/cliente/${x.cliente_id}">${fs.ic("cliente")}<strong>${fs.esc(x.cliente)}</strong></a>
+      <span>${fs.ic("caminhao")}${fs.esc(x.rota)} · desde ${fs.dataBR(x.data)} (${haQuanto(x.dias)})</span>
+      <span class="valor"><span class="selo selo-${x.situacao}">${fs.ic(fs.SIT_IC[x.situacao])}${fs.SITUACAO[x.situacao]}</span> ${valor}</span>
+      ${pix ? `<button type="button" class="botao confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar pix</button>`
+        : `<details class="receber"><summary>${fs.ic("dinheiro")}Registrar recebimento</summary>
         <form class="form-receber" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}" novalidate>
           <div class="campo"><label for="valor-${id}">Quanto pagou (R$)</label>
             <input id="valor-${id}" name="valor" type="text" inputmode="decimal" autocomplete="off" value="${(x.saldo_centavos / 100).toFixed(2).replace(".", ",")}"></div>
           <fieldset><legend>Como pagou</legend><div class="opcoes">
-            <label><input type="radio" name="forma" value="dinheiro" checked> Dinheiro</label>
-            <label><input type="radio" name="forma" value="pix"> Pix</label>
+            <label><input type="radio" name="forma" value="dinheiro" checked> ${fs.ic("dinheiro")}Dinheiro</label>
+            <label><input type="radio" name="forma" value="pix"> ${fs.ic("pix")}Pix</label>
           </div></fieldset>
           <p class="erro" role="alert" hidden></p>
           <button type="submit" class="botao primario">Registrar recebimento</button>

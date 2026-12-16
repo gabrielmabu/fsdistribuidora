@@ -2,6 +2,40 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-16 19:05 — Ícones da F.S. Distribuidora: o conjunto em SVG nas 11 telas (Dev + Teste)
+
+- **Entrou (passo 1 da proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`):** `public/icones.svg`, um
+  sprite com **16 ícones desenhados nesta rodada** (sem biblioteca de terceiros, nenhuma licença a citar): garrafão
+  20L, caminhão, prancheta, dinheiro, dono, pix (losango com setas, sem a marca oficial), recibo, câmera, cliente
+  (casa), alerta, certo, relógio e os 4 tipos de vale (combustível, diária, almoço, reparo mecânico). 24×24, traço 2px
+  de cantos redondos, `currentColor` — o azul #0a56bd da logo vem do CSS. Usados por `<use href="icones.svg#ic-…">`
+  (caminho relativo, mesma origem: funciona no servidor e em `/fsdistribuidora/app/` no Pages), sempre decorativos
+  (`aria-hidden="true"`, `focusable="false"`) ao lado de um texto que já diz tudo.
+- **Onde aparecem:** os 4 papéis da tela inicial (caminhão, prancheta, dinheiro, dono, numa bola azul-clara); cada
+  cartão de rota (motorista, conferente e financeiro) com o caminhão e o selo da etapa com o ícone dela; o resumo do
+  dia; as marcas e os vazios do pedido; Pagamento (dinheiro/pix); os botões Lançar pedido, Lançar vale, Registrar
+  carga, Conferir com as vendas e Fechar caixa; os tipos de vale e a foto do comprovante; as avariadas (alerta) e o
+  confronto (certo/alerta); a conta do cliente; Quem cobrar (resumo, situação, confirmar pix, registrar recebimento).
+  De quebra: na tabela do caixa fechado, o rótulo não espreme mais em três linhas (selo da diferença quebra em duas).
+  Os itens 2 e 3 da proposta (ilustração do ramo, listas com valor à direita) ficam no backlog.
+- **Guia web:** icons (Modern Web Guidance) — `<use>` com sprite externo só na mesma origem; decorativo com
+  `aria-hidden` e o nome no controle; `currentColor` herdado pelo `<use>`.
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/ — a tela inicial (cada papel com o seu ícone) e
+  Conferente de carga (um caminhão em cada rota e o ícone da etapa).
+- **Apoio (teste):** persona "motorista com pressa": o dedo cai em cima do ícone, não do texto. Conferido no
+  navegador a 327px: tocar no ícone do Pix escolhe o pix, no do Almoço escolhe o almoço, e os botões com ícone se
+  chamam só pelo texto ("Lançar pedido", "Lançar vale"). Não quebrou — virou a conferência "tocar no ícone escolhe a
+  opção…". Testes novos: "ícones do ramo aparecem nos papéis da tela inicial" (o `<use>` resolve: sprite pelo
+  caminho relativo, símbolo existe, desenho com caixa > 0, `aria-hidden`) no servidor e na demonstração; "cada rota do
+  conferente mostra o caminhão e o ícone da etapa"; e na API "o conjunto de ícones … sem imagem nem dado embutido"
+  (também confere que todo ícone pedido pelas telas existe no sprite). Conferido ao contrário: com o id `ic-dono`
+  trocado, os três acusam.
+- **Juiz cego:** não roda no `registrar`; a medição desta rodada (meta da proposta: no máximo 28 "não atende"; a
+  anterior, com 11 telas, deu 50 — 11 deles o item de ícones) fica pra quando o juiz for gravado na pasta.
+- **Prova:** `node loop/cli.js verificar` → VERDE npm test (25) · VERDE npm run e2e (60 conferências, "tudo certo") ·
+  VERDE repetir ("IGUAL — pedido-com-vazios · nada mexeu") · tudo verde. Portão: PASSA (nada piorou; testes 24 → 25,
+  conferências 57 → 60). Rodada em `docs/evolucao/2026-12-16-1551-dev`. Commit desta entrada.
+
 ## 2026-12-16 18:55 — Vales e fechamento de caixa em módulo próprio, e o botão da foto no estilo do app (Dev + Designer)
 
 - **Entrou (arquitetura, passo 2 da proposta `docs/decisoes/2026-12-16-1840-dominio-em-modulos.md`):** os vales do
