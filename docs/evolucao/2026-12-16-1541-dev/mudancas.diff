@@ -1,0 +1,390 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 119af81..9959643 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -6,7 +6,8 @@ cadastro ou decisão do dono — a linha diz o quê).
+ 
+ ## Prioridade alta
+ 
+-- [ ] (arquitetura) Vales e fechamento de caixa saem do `public/shared/dominio.js` para `public/shared/caixa.js`, pelo `Dominio.estender` (passo 2 da proposta `docs/decisoes/2026-12-16-1840-dominio-em-modulos.md`). Pronto quando: `npm test` e `npm run e2e` verdes sem mudar nenhum teste, e `dominio.js` abaixo de 400 linhas.
++- [~] (arquitetura) Vales e fechamento de caixa saem do `public/shared/dominio.js` para `public/shared/caixa.js`, pelo `Dominio.estender` (passo 2 da proposta `docs/decisoes/2026-12-16-1840-dominio-em-modulos.md`). Pronto quando: `npm test` e `npm run e2e` verdes sem mudar nenhum teste, e `dominio.js` abaixo de 400 linhas.
++- [ ] (design) Um conjunto de ícones da F.S. Distribuidora em `public/icones.svg` (SVG feito no projeto, traço 2px, `currentColor`, azul da logo): garrafão, caminhão, prancheta, caixa, dono, pix, recibo, câmera, cliente, alerta — decorativos (`aria-hidden`) ao lado do texto nos 4 papéis da tela inicial, nos cartões das rotas, nos botões de lançar pedido e vale, nas marcas do pedido e no resumo do dia. Passo 1 da proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`. Pronto quando: o juiz cego cai de 35 pra no máximo 28 itens que não atendem (o de ícones passa nas 7 telas) e o e2e confere "a tela inicial mostra um ícone em cada papel".
+ - [x] (2026-12-16, commit "Escala real: 700 águas por caminhão") Escala real de ~700 águas por caminhão: carga da manhã e conferência da volta com o número digitado direto (o + e − ficam pro ajuste fino), limite por campo que aceite a carga real, e os dados de demonstração na escala do dono (cerca de 700 por placa, várias dezenas de pedidos). Serve: pedido do dono ("Sai em média 700 águas em cada um dos 7 caminhões"), tarefas 1 e 2. Pronto quando: teste da API "carga de 700 águas numa placa é aceita" e conferência no e2e "conferente digita 700 cheias".
+ - [x] (2026-12-16, commit "Logo da F.S. Distribuidora em SVG") Logo da F.S. Distribuidora refeita em SVG (a gota com a gota menor dentro, as ondas azuis em círculo e a gotinha ao lado, a partir de `docs/decisoes/referencias/logo-fs-distribuidora-original.jpg`) e o nome "F.S. Distribuidora" no topo do app, no título da página e no ícone (favicon); "Vai e Volta" sai da tela. Serve: pedido do dono ("refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora"). Pronto quando: conferência no e2e "topo mostra a logo e o nome F.S. Distribuidora" e o SVG em `public/logo.svg` sem imagem embutida.
+ - [x] (2026-12-16, commit "Vales do motorista com foto") Vales do motorista: combustível, diária, almoço ou reparo mecânico, com valor e foto do comprovante, deduzidos do dinheiro a entregar da rota. Serve: tarefa 3 (pedido do dono). Pronto quando: teste da API "vale com foto abate do dinheiro a entregar" e conferência no e2e "motorista lança vale com foto". A prova vai pro `capacidades.json` (vale-com-foto).
+diff --git a/docs/decisoes/2026-12-16-1840-dominio-em-modulos.md b/docs/decisoes/2026-12-16-1840-dominio-em-modulos.md
+index 0e64f80..b36b616 100644
+--- a/docs/decisoes/2026-12-16-1840-dominio-em-modulos.md
++++ b/docs/decisoes/2026-12-16-1840-dominio-em-modulos.md
+@@ -26,7 +26,7 @@ Data: 2026-12-16 18:40 · Rodada: pendências (Dev + Arquiteto)
+ 
+ 1. **(feito nesta rodada)** `Dominio.estender` + `public/shared/cobranca.js` (pendências, recebimento, pix): a cobrança
+    já nasceu fora do `dominio.js`.
+-2. **(arquitetura)** `public/shared/caixa.js`: vales e fechamento de caixa saem do `dominio.js` pelo mesmo caminho.
++2. **(feito, 2026-12-16)** `public/shared/caixa.js`: vales e fechamento de caixa saíram do `dominio.js` pelo mesmo caminho (457 → 395 linhas).
+ 3. `public/shared/demonstracao.js`: o `semear` e os nomes de exemplo saem do `dominio.js` (só a demonstração usa).
+ 4. Despesas (próxima entrega do dono) já nascem em `public/shared/despesas.js`.
+ 
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index 3dd2c7d..a7fa9ba 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -18,14 +18,14 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
+-| [domínio em módulos](2026-12-16-1840-dominio-em-modulos.md) | maior arquivo de public/shared (linhas) | 457 | ≤ 300 | (aberta) |
++| [domínio em módulos](2026-12-16-1840-dominio-em-modulos.md) | maior arquivo de public/shared (linhas) | 457 | ≤ 300 | (aberta — passo 2 feito: 395) |
+ 
+ ## Designer
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 1 |
+-| propostas | 0 |
++| rodadas | 2 |
++| propostas | 1 |
+ | nada a propor | 1 |
+ | acertou | 0 |
+ | cumpriu em parte | 0 |
+@@ -35,3 +35,4 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
++| [ícones do ramo](2026-12-16-1840-design-icones-do-ramo.md) | juiz cego: itens que não atendem | 35 | ≤ 28 | (aberta) |
+diff --git a/public/app.css b/public/app.css
+index 37e03c9..3fbe343 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -100,6 +100,9 @@ input:user-invalid { border-color: var(--erro); }
+ h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+ .ajuda { color: var(--texto-2); font-size: .9rem; }
+ input[type=file] { padding: .6rem .5rem; font-size: .95rem; }
++/* o botão do arquivo no estilo do app (guia web: browser-ui-theming, ::file-selector-button), não o cinza do sistema */
++input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem; padding: .5rem 1rem; border-radius: 999px;
++  border: 1px solid var(--primaria); background: var(--primaria-cont); color: var(--na-primaria-cont); font: inherit; font-weight: 600; cursor: pointer; }
+ .previa { max-width: 100%; max-height: 12rem; width: auto; border-radius: 8px; border: 1px solid #c1c7ce; justify-self: start; }
+ 
+ /* vales: a miniatura abre a foto do comprovante */
+diff --git a/public/index.html b/public/index.html
+index c81e7b9..0612354 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -18,6 +18,7 @@
+   </main>
+   <script src="js/modo.js"></script>
+   <script src="shared/dominio.js"></script>
++  <script src="shared/caixa.js"></script>
+   <script src="shared/cobranca.js"></script>
+   <script src="js/api.js"></script>
+   <script src="js/financeiro.js"></script>
+diff --git a/public/shared/dominio.js b/public/shared/dominio.js
+index 90ed681..64735fa 100644
+--- a/public/shared/dominio.js
++++ b/public/shared/dominio.js
+@@ -8,21 +8,12 @@
+     { id: "iaia", nome: "Iaiá 20L" },
+   ];
+   const FORMAS = ["dinheiro", "pix"];
+-  // o vale do motorista: gasto da rota pago com o dinheiro recebido, abatido do que ele entrega no caixa
+-  const TIPOS_VALE = [
+-    { id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
+-    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" },
+-  ];
+-  const VALE_MAX_CENTAVOS = 500000; // R$ 5.000,00: acima disso é engano de digitação ou despesa da empresa
+-  const FOTO_MAX_CARACTERES = 700000; // ~500 KB: a tela já reduz a foto pra bem menos que isso
+   // a escala do dono: ~700 águas por caminhão. Um garrafão cheio pesa ~21 kg: 700 são ~15 t (um caminhão truck);
+   // 1.500 são ~31 t, mais do que qualquer caminhão de entrega carrega — acima disso é engano de digitação.
+   const MAX_CAMINHAO = 1500;
+   // um pedido é a porta de UM cliente: 300 garrafões já é um condomínio grande ou um evento
+   const MAX_PEDIDO = 300;
+   const MAX_COMODATO = 999; // garrafões que já estavam com o cliente antes do sistema
+-  // o caixa de uma rota: ~700 águas a R$ 14,00 são ~R$ 10 mil; R$ 100 mil contados é engano de digitação
+-  const CAIXA_MAX_CENTAVOS = 10000000;
+ 
+   const ESQUEMA = `
+   CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
+@@ -55,8 +46,6 @@
+     id INTEGER PRIMARY KEY, pedido_id INTEGER NOT NULL REFERENCES pedidos(id), valor_centavos INTEGER NOT NULL,
+     forma TEXT NOT NULL, quem TEXT NOT NULL, observacao TEXT NOT NULL DEFAULT '', data TEXT NOT NULL, criado_em TEXT NOT NULL);
+   `;
+-  // um comprovante de exemplo (um cupom desenhado, 30×40) pros dados de demonstração
+-  const FOTO_EXEMPLO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAAAAADMeBXOAAAAMklEQVR42mM4ceIXTnDiBAPtpaOwAHrZTUWXDy6njYb5aJiTI62BADhcjilNQPfAeAwAicgeYS6OX9kAAAAASUVORK5CYII=";
+ 
+   // ── dados ──────────────────────────────────────────────────────────────────────────
+   function preparar(db) { db.exec(ESQUEMA); }
+@@ -98,16 +87,13 @@
+     lancarPedido(db, 1, { data, cliente_id: 2, crystal: 4, iaia: 2, vazios_crystal: 2, vazios_iaia: 0, pagamento: { tipo: "parcial", forma: "dinheiro", valor: 3000 } });
+     lancarPedido(db, 1, { data, cliente_id: 3, crystal: 0, iaia: 2, vazios_crystal: 0, vazios_iaia: 2, pagamento: { tipo: "fiado" } });
+     pedidosDoCentro(db, data);
+-    lancarVale(db, 1, { data, tipo: "almoco", valor: 2500, foto: FOTO_EXEMPLO, observacao: "Restaurante da praça" });
+-    // Rotas 6 e 7 já voltaram e foram conferidas: a 6 espera o financeiro fechar o caixa; a 7 já fechou, faltando R$ 20,00
++    // Rotas 6 e 7 já voltaram e foram conferidas (os vales e o caixa fechado da 7 vêm de public/shared/caixa.js)
+     diaQueVoltou(db, 6, data, { placa: "JKL-6F78", crystal: 360, iaia: 340 }, 0);
+     diaQueVoltou(db, 7, data, { placa: "ZXC-9G01", crystal: 420, iaia: 280 }, 1);
+-    const esperado7 = diaDaRota(db, 7, data).resumo.dinheiro_a_entregar_centavos;
+-    fecharCaixa(db, 7, { data, contado: esperado7 - 2000, observacao: "Motorista diz que deu troco a mais na Av. Ipê" });
+     EXTENSOES.forEach((x) => { if (x.semear) x.semear(db, data); });
+   }
+ 
+-  // um dia inteiro de rota, sem sorteio: 20 clientes novos com o pedido, a volta conferida batendo e um vale
++  // um dia inteiro de rota, sem sorteio: 20 clientes novos com o pedido e a volta conferida batendo
+   const NOMES_DIA = ["Mercado", "Bar", "Escola", "Loja", "Clínica", "Oficina", "Padaria", "Igreja", "Academia", "Salão"];
+   function diaQueVoltou(db, rotaId, data, carga, k) {
+     carregar(db, rotaId, Object.assign({ data }, carga));
+@@ -123,7 +109,6 @@
+     const s = somaVendas(db, viagemDoDia(db, rotaId, data, false).id);
+     conferirVolta(db, rotaId, { data, cheias_crystal: carga.crystal - s.crystal, cheias_iaia: carga.iaia - s.iaia,
+       vazios_crystal: s.vazios_crystal, vazios_iaia: s.vazios_iaia });
+-    lancarVale(db, rotaId, { data, tipo: "combustivel", valor: 18000 + k * 2000, foto: FOTO_EXEMPLO, observacao: "Posto da saída" });
+   }
+ 
+   // mais 41 clientes na Rota 1, cada um com o pedido de hoje — sem sorteio: tudo sai do número do cliente (i),
+@@ -243,57 +228,12 @@
+     return { pedido: pedidoPorId(db, id), cliente: contaDoCliente(db, cliente.id) };
+   }
+ 
+-  function lancarVale(db, rotaId, c) {
+-    rotaOuRecusa(db, rotaId);
+-    const data = dataValida(c.data);
+-    const tipo = TIPOS_VALE.find((t) => t.id === c.tipo);
+-    if (!tipo) throw new Recusa("Escolha o tipo do vale: combustível, diária, almoço ou reparo mecânico.");
+-    const valor = Number(c.valor);
+-    if (!Number.isInteger(valor) || valor <= 0) throw new Recusa("Informe o valor do vale em reais, maior que zero.");
+-    if (valor > VALE_MAX_CENTAVOS) throw new Recusa("O vale passou de R$ 5.000,00: confira o valor digitado.");
+-    const foto = typeof c.foto === "string" ? c.foto : "";
+-    if (!foto) throw new Recusa("Anexe a foto do comprovante: sem ela o vale não pode ser descontado.");
+-    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(foto)) throw new Recusa("A foto do comprovante não é uma imagem que o app consiga guardar: tire a foto de novo.");
+-    if (foto.length > FOTO_MAX_CARACTERES) throw new Recusa("A foto do comprovante ficou grande demais (mais de 500 KB): tire de novo, mais de perto.");
+-    const observacao = String(c.observacao || "").trim();
+-    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
+-    // o vale é dinheiro, não carga: depois da conferência da volta ele ainda entra; quem fecha o caixa é o financeiro
+-    const v = viagemDoDia(db, Number(rotaId), data, true);
+-    caixaAberto(db, v, "vale");
+-    db.run("INSERT INTO vales (viagem_id, tipo, valor_centavos, foto, observacao, criado_em) VALUES (?, ?, ?, ?, ?, ?)",
+-      [v.id, tipo.id, valor, foto, observacao, new Date().toISOString()]);
+-    const id = db.get("SELECT MAX(id) AS id FROM vales").id;
+-    return { vale: db.get("SELECT * FROM vales WHERE id = ?", [id]), dia: diaDaRota(db, rotaId, data) };
+-  }
+-
+   // rota com o caixa fechado não aceita mais lançamento: o que o financeiro conferiu não muda depois
+   function caixaAberto(db, v, oQue) {
+     if (fechamentoDa(db, v.id)) throw new Recusa(`O caixa dessa rota já foi fechado pelo financeiro: não dá mais pra lançar ${oQue} nela hoje.`, 409);
+   }
+   function fechamentoDa(db, viagemId) { return db.get("SELECT * FROM fechamentos WHERE viagem_id = ?", [viagemId]) || null; }
+ 
+-  // o fechamento do caixa: dinheiro recebido − vales = o que o motorista entrega; o financeiro conta e vê a diferença.
+-  // Só depois da volta conferida: antes disso ainda pode entrar pedido, e o caixa fechado mudaria por baixo.
+-  function fecharCaixa(db, rotaId, c) {
+-    rotaOuRecusa(db, rotaId);
+-    const data = dataValida(c.data);
+-    const v = viagemDoDia(db, Number(rotaId), data, false);
+-    if (!v || !v.carga_conferida) throw new Recusa("Essa rota não saiu hoje: não há caixa pra fechar.", 409);
+-    if (!v.conferida_em) throw new Recusa("A volta dessa rota ainda não foi conferida: o conferente confere o caminhão antes de o financeiro fechar o caixa.", 409);
+-    if (fechamentoDa(db, v.id)) throw new Recusa("O caixa dessa rota já foi fechado.", 409);
+-    if (c.contado === undefined || c.contado === null || c.contado === "") throw new Recusa("Informe quanto dinheiro foi contado, em reais.");
+-    const contado = Number(c.contado);
+-    if (!Number.isInteger(contado) || contado < 0) throw new Recusa("O dinheiro contado precisa ser um valor em reais, de zero pra cima.");
+-    if (contado > CAIXA_MAX_CENTAVOS) throw new Recusa("O dinheiro contado passou de R$ 100.000,00: confira o valor digitado.");
+-    const observacao = String(c.observacao || "").trim();
+-    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
+-    const r = diaDaRota(db, rotaId, data).resumo;
+-    db.run(`INSERT INTO fechamentos (viagem_id, dinheiro_centavos, vales_centavos, esperado_centavos, contado_centavos, diferenca_centavos, observacao, fechado_em)
+-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [v.id, r.dinheiro_centavos, r.vales_centavos, r.dinheiro_a_entregar_centavos, contado,
+-      contado - r.dinheiro_a_entregar_centavos, observacao, new Date().toISOString()]);
+-    return diaDaRota(db, rotaId, data);
+-  }
+-
+   function pedidoPorId(db, id) {
+     return db.get(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id WHERE p.id = ?`, [id]);
+   }
+@@ -414,7 +354,7 @@
+   }
+ 
+   // ── a API ──────────────────────────────────────────────────────────────────────────
+-  // um módulo de fora (public/shared/cobranca.js…) acrescenta as rotas dele e o que semeia: o mesmo nos dois lados
++  // um módulo de fora (public/shared/caixa.js, cobranca.js…) acrescenta as rotas dele e o que semeia: o mesmo nos dois lados
+   const EXTENSOES = [];
+   const ROTAS_API = [
+     ["GET", /^\/api\/produtos$/, (db) => ({ marcas: MARCAS, produtos: db.all("SELECT * FROM produtos ORDER BY id") })],
+@@ -422,9 +362,7 @@
+     ["GET", /^\/api\/rotas\/(\d+)\/dia$/, (db, m, q) => diaDaRota(db, m[1], q.data)],
+     ["POST", /^\/api\/rotas\/(\d+)\/carga$/, (db, m, q, c) => ({ viagem: carregar(db, Number(m[1]), c) })],
+     ["POST", /^\/api\/rotas\/(\d+)\/pedidos$/, (db, m, q, c) => lancarPedido(db, Number(m[1]), c), 201],
+-    ["POST", /^\/api\/rotas\/(\d+)\/vales$/, (db, m, q, c) => lancarVale(db, Number(m[1]), c), 201],
+     ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, (db, m, q, c) => conferirVolta(db, Number(m[1]), c)],
+-    ["POST", /^\/api\/rotas\/(\d+)\/fechamento$/, (db, m, q, c) => fecharCaixa(db, Number(m[1]), c)],
+     ["GET", /^\/api\/clientes\/(\d+)$/, (db, m) => contaDoCliente(db, m[1])],
+     ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
+   ];
+@@ -449,9 +387,9 @@
+     EXTENSOES.push(x);
+     (x.rotas || []).forEach((r) => { ROTAS_API.push(r); Dominio.rotasDaApi.push(r[0] + " " + r[1].source); });
+   }
+-  const Dominio = { MARCAS, TIPOS_VALE, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, estender,
++  const Dominio = { MARCAS, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, estender,
+     rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source),
+     // as peças que os módulos usam: as mesmas regras, sem copiar
+-    interno: { Recusa, dataValida, rotaOuRecusa, lancarPedido, pedidoPorId, contaDoCliente } };
++    interno: { Recusa, dataValida, rotaOuRecusa, viagemDoDia, lancarPedido, pedidoPorId, contaDoCliente, diaDaRota, caixaAberto, fechamentoDa } };
+   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
+ })(typeof self !== "undefined" ? self : this);
+diff --git a/server.js b/server.js
+index 6e39802..4834954 100644
+--- a/server.js
++++ b/server.js
+@@ -3,7 +3,10 @@
+ const path = require("node:path");
+ const express = require("express");
+ const { DatabaseSync } = require("node:sqlite");
+-const Dominio = require("./public/shared/cobranca.js"); // o domínio com o módulo de cobrança acrescentado
++// o domínio e os módulos que se registram nele (Dominio.estender), na mesma ordem do public/index.html
++const Dominio = require("./public/shared/dominio.js");
++require("./public/shared/caixa.js");
++require("./public/shared/cobranca.js");
+ 
+ function abrirBanco(arquivo) {
+   const bruto = new DatabaseSync(arquivo || ":memory:");
+diff --git a/docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md b/docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md
+@@ -0,0 +1,42 @@
++# Proposta do Designer: um conjunto de ícones da F.S. Distribuidora (SVG feito no projeto)
++
++Data: 2026-12-16 18:40 · Rodada: caixa em módulo (Dev + Designer)
++
++## O problema, com os números do juiz cego
++
++Última medição (`docs/evolucao/2026-12-16-1516-dev/rodada.json` → `design.juiz`, 3 juízes): **35 itens não atendem**.
++
++- **"Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão" falha nas 7
++  telas** (7 dos 35). Os juízes: "Não há nenhum ícone; a tela é só texto e cartões"; "produtos, pagamento e tipos de
++  vale são só texto".
++- "Ilustração vetorial no tema do negócio" também falha nas 7, e "o mesmo nível de acabamento das referências" nas 7:
++  as duas dependem de a tela deixar de ser só texto, e ícones são o primeiro degrau.
++- Nos prints (`4-rotas-conferente.jpg`, `2-pedido.jpg`): sete cartões de rota iguais, só texto; os papéis da tela
++  inicial sem nada que diga "motorista" ou "conferente" de relance.
++
++## A régua consultada
++
++- Biblioteca de padrões (`config.design.telas`): todas as tarefas pedem o conjunto de ícones.
++- Guia web `accessibility` (Modern Web Guidance): ícone decorativo ao lado de texto leva `aria-hidden="true"`; ícone
++  sozinho num botão precisa de nome acessível; nunca `aria-hidden` em quem recebe foco.
++- Guia web `form-factor-adaptation`: o ícone não diminui o alvo de toque (continua ≥ 44px, o app usa 48px).
++
++## O plano, em passos pequenos
++
++1. **(design)** `public/icones.svg`: um sprite com ~10 símbolos feitos no projeto (traço 2px, cantos redondos, 24×24,
++   `currentColor`, azul #0a56bd da logo): garrafão 20L, caminhão, prancheta (conferente), cifrão/caixa (financeiro),
++   pessoa (dono), pix, recibo (vale), câmera (foto), cliente/casa, alerta. Entram, decorativos ao lado do texto, nos
++   4 papéis da tela inicial, nos cartões das rotas (caminhão + etapa), nos botões "Lançar pedido"/"Lançar vale", nas
++   marcas Crystal/Iaiá do pedido e no resumo do dia. Licença: feitos na rodada (sem terceiro); se usar biblioteca
++   aberta (ex.: Lucide, ISC), recolorida e com a licença no diário.
++2. Ilustração do ramo (caminhão com garrafões, em linha com a logo) nos pontos de respiro: boas-vindas, lista vazia,
++   caixa fechado.
++3. As listas (pedidos, rotas, extrato) com o valor alinhado à direita e o ícone da situação na frente, no lugar da
++   faixa amarela/verde/vermelha de fundo — a cor de destaque volta a ser só o azul.
++
++## O número que vai mudar
++
++- **Juiz cego `nao_atende`: 35 → no máximo 28** ao fim do passo 1 (o item de ícones passa nas 7 telas).
++- Ao fim do passo 2: **no máximo 21** (a ilustração do tema passa nas 7).
++
++Copiar o padrão (ícone de traço de um conjunto só, ao lado do rótulo), nunca a marca nem a arte das referências.
+diff --git a/public/shared/caixa.js b/public/shared/caixa.js
+new file
+--- /dev/null
++++ b/public/shared/caixa.js
+@@ -0,0 +1,91 @@
++// O caixa da rota: os vales do motorista (combustível, diária, almoço, reparo, com a foto do comprovante) e o
++// fechamento do caixa pelo financeiro. Módulo do domínio (public/shared/dominio.js): roda igual no servidor e na
++// demonstração do navegador, sem build.
++//
++// O dia da rota (diaDaRota) continua somando os vales e mostrando o fechamento: aqui moram só os lançamentos e as
++// regras de cada um. Rota com o caixa fechado não aceita mais pedido nem vale (caixaAberto, no domínio).
++(function (raiz) {
++  "use strict";
++  const Dominio = typeof module !== "undefined" && module.exports ? require("./dominio.js") : raiz.Dominio;
++  const { Recusa, dataValida, rotaOuRecusa, viagemDoDia, diaDaRota, caixaAberto, fechamentoDa } = Dominio.interno;
++
++  // o vale do motorista: gasto da rota pago com o dinheiro recebido, abatido do que ele entrega no caixa
++  const TIPOS_VALE = [
++    { id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
++    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" },
++  ];
++  const VALE_MAX_CENTAVOS = 500000; // R$ 5.000,00: acima disso é engano de digitação ou despesa da empresa
++  const FOTO_MAX_CARACTERES = 700000; // ~500 KB: a tela já reduz a foto pra bem menos que isso
++  // o caixa de uma rota: ~700 águas a R$ 14,00 são ~R$ 10 mil; R$ 100 mil contados é engano de digitação
++  const CAIXA_MAX_CENTAVOS = 10000000;
++  // um comprovante de exemplo (um cupom desenhado, 30×40) pros dados de demonstração
++  const FOTO_EXEMPLO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAAAAADMeBXOAAAAMklEQVR42mM4ceIXTnDiBAPtpaOwAHrZTUWXDy6njYb5aJiTI62BADhcjilNQPfAeAwAicgeYS6OX9kAAAAASUVORK5CYII=";
++
++  const observacaoValida = (o) => {
++    const observacao = String(o || "").trim();
++    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
++    return observacao;
++  };
++
++  function lancarVale(db, rotaId, c) {
++    rotaOuRecusa(db, rotaId);
++    const data = dataValida(c.data);
++    const tipo = TIPOS_VALE.find((t) => t.id === c.tipo);
++    if (!tipo) throw new Recusa("Escolha o tipo do vale: combustível, diária, almoço ou reparo mecânico.");
++    const valor = Number(c.valor);
++    if (!Number.isInteger(valor) || valor <= 0) throw new Recusa("Informe o valor do vale em reais, maior que zero.");
++    if (valor > VALE_MAX_CENTAVOS) throw new Recusa("O vale passou de R$ 5.000,00: confira o valor digitado.");
++    const foto = typeof c.foto === "string" ? c.foto : "";
++    if (!foto) throw new Recusa("Anexe a foto do comprovante: sem ela o vale não pode ser descontado.");
++    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(foto)) throw new Recusa("A foto do comprovante não é uma imagem que o app consiga guardar: tire a foto de novo.");
++    if (foto.length > FOTO_MAX_CARACTERES) throw new Recusa("A foto do comprovante ficou grande demais (mais de 500 KB): tire de novo, mais de perto.");
++    const observacao = observacaoValida(c.observacao);
++    // o vale é dinheiro, não carga: depois da conferência da volta ele ainda entra; quem fecha o caixa é o financeiro
++    const v = viagemDoDia(db, Number(rotaId), data, true);
++    caixaAberto(db, v, "vale");
++    db.run("INSERT INTO vales (viagem_id, tipo, valor_centavos, foto, observacao, criado_em) VALUES (?, ?, ?, ?, ?, ?)",
++      [v.id, tipo.id, valor, foto, observacao, new Date().toISOString()]);
++    const id = db.get("SELECT MAX(id) AS id FROM vales").id;
++    return { vale: db.get("SELECT * FROM vales WHERE id = ?", [id]), dia: diaDaRota(db, rotaId, data) };
++  }
++
++  // o fechamento do caixa: dinheiro recebido − vales = o que o motorista entrega; o financeiro conta e vê a diferença.
++  // Só depois da volta conferida: antes disso ainda pode entrar pedido, e o caixa fechado mudaria por baixo.
++  function fecharCaixa(db, rotaId, c) {
++    rotaOuRecusa(db, rotaId);
++    const data = dataValida(c.data);
++    const v = viagemDoDia(db, Number(rotaId), data, false);
++    if (!v || !v.carga_conferida) throw new Recusa("Essa rota não saiu hoje: não há caixa pra fechar.", 409);
++    if (!v.conferida_em) throw new Recusa("A volta dessa rota ainda não foi conferida: o conferente confere o caminhão antes de o financeiro fechar o caixa.", 409);
++    if (fechamentoDa(db, v.id)) throw new Recusa("O caixa dessa rota já foi fechado.", 409);
++    if (c.contado === undefined || c.contado === null || c.contado === "") throw new Recusa("Informe quanto dinheiro foi contado, em reais.");
++    const contado = Number(c.contado);
++    if (!Number.isInteger(contado) || contado < 0) throw new Recusa("O dinheiro contado precisa ser um valor em reais, de zero pra cima.");
++    if (contado > CAIXA_MAX_CENTAVOS) throw new Recusa("O dinheiro contado passou de R$ 100.000,00: confira o valor digitado.");
++    const observacao = observacaoValida(c.observacao);
++    const r = diaDaRota(db, rotaId, data).resumo;
++    db.run(`INSERT INTO fechamentos (viagem_id, dinheiro_centavos, vales_centavos, esperado_centavos, contado_centavos, diferenca_centavos, observacao, fechado_em)
++      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [v.id, r.dinheiro_centavos, r.vales_centavos, r.dinheiro_a_entregar_centavos, contado,
++      contado - r.dinheiro_a_entregar_centavos, observacao, new Date().toISOString()]);
++    return diaDaRota(db, rotaId, data);
++  }
++
++  // a demonstração: o almoço da Rota 1 (no meio do dia), o combustível das Rotas 6 e 7 (já voltaram) e o caixa da 7
++  // fechado faltando R$ 20,00; a 6 espera o financeiro fechar
++  function semear(db, data) {
++    lancarVale(db, 1, { data, tipo: "almoco", valor: 2500, foto: FOTO_EXEMPLO, observacao: "Restaurante da praça" });
++    [6, 7].forEach((rota, k) => lancarVale(db, rota, { data, tipo: "combustivel", valor: 18000 + k * 2000, foto: FOTO_EXEMPLO, observacao: "Posto da saída" }));
++    const esperado7 = diaDaRota(db, 7, data).resumo.dinheiro_a_entregar_centavos;
++    fecharCaixa(db, 7, { data, contado: esperado7 - 2000, observacao: "Motorista diz que deu troco a mais na Av. Ipê" });
++  }
++
++  Dominio.TIPOS_VALE = TIPOS_VALE;
++  Dominio.estender({
++    semear,
++    rotas: [
++      ["POST", /^\/api\/rotas\/(\d+)\/vales$/, (db, m, q, c) => lancarVale(db, Number(m[1]), c), 201],
++      ["POST", /^\/api\/rotas\/(\d+)\/fechamento$/, (db, m, q, c) => fecharCaixa(db, Number(m[1]), c)],
++    ],
++  });
++  if (typeof module !== "undefined" && module.exports) module.exports = Dominio;
++})(typeof self !== "undefined" ? self : this);

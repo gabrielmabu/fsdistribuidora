@@ -3,7 +3,10 @@
 const path = require("node:path");
 const express = require("express");
 const { DatabaseSync } = require("node:sqlite");
-const Dominio = require("./public/shared/cobranca.js"); // o domínio com o módulo de cobrança acrescentado
+// o domínio e os módulos que se registram nele (Dominio.estender), na mesma ordem do public/index.html
+const Dominio = require("./public/shared/dominio.js");
+require("./public/shared/caixa.js");
+require("./public/shared/cobranca.js");
 
 function abrirBanco(arquivo) {
   const bruto = new DatabaseSync(arquivo || ":memory:");

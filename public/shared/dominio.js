@@ -8,21 +8,12 @@
     { id: "iaia", nome: "Iaiá 20L" },
   ];
   const FORMAS = ["dinheiro", "pix"];
-  // o vale do motorista: gasto da rota pago com o dinheiro recebido, abatido do que ele entrega no caixa
-  const TIPOS_VALE = [
-    { id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
-    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" },
-  ];
-  const VALE_MAX_CENTAVOS = 500000; // R$ 5.000,00: acima disso é engano de digitação ou despesa da empresa
-  const FOTO_MAX_CARACTERES = 700000; // ~500 KB: a tela já reduz a foto pra bem menos que isso
   // a escala do dono: ~700 águas por caminhão. Um garrafão cheio pesa ~21 kg: 700 são ~15 t (um caminhão truck);
   // 1.500 são ~31 t, mais do que qualquer caminhão de entrega carrega — acima disso é engano de digitação.
   const MAX_CAMINHAO = 1500;
   // um pedido é a porta de UM cliente: 300 garrafões já é um condomínio grande ou um evento
   const MAX_PEDIDO = 300;
   const MAX_COMODATO = 999; // garrafões que já estavam com o cliente antes do sistema
-  // o caixa de uma rota: ~700 águas a R$ 14,00 são ~R$ 10 mil; R$ 100 mil contados é engano de digitação
-  const CAIXA_MAX_CENTAVOS = 10000000;
 
   const ESQUEMA = `
   CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
@@ -55,8 +46,6 @@
     id INTEGER PRIMARY KEY, pedido_id INTEGER NOT NULL REFERENCES pedidos(id), valor_centavos INTEGER NOT NULL,
     forma TEXT NOT NULL, quem TEXT NOT NULL, observacao TEXT NOT NULL DEFAULT '', data TEXT NOT NULL, criado_em TEXT NOT NULL);
   `;
-  // um comprovante de exemplo (um cupom desenhado, 30×40) pros dados de demonstração
-  const FOTO_EXEMPLO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAAAAADMeBXOAAAAMklEQVR42mM4ceIXTnDiBAPtpaOwAHrZTUWXDy6njYb5aJiTI62BADhcjilNQPfAeAwAicgeYS6OX9kAAAAASUVORK5CYII=";
 
   // ── dados ──────────────────────────────────────────────────────────────────────────
   function preparar(db) { db.exec(ESQUEMA); }
@@ -98,16 +87,13 @@
     lancarPedido(db, 1, { data, cliente_id: 2, crystal: 4, iaia: 2, vazios_crystal: 2, vazios_iaia: 0, pagamento: { tipo: "parcial", forma: "dinheiro", valor: 3000 } });
     lancarPedido(db, 1, { data, cliente_id: 3, crystal: 0, iaia: 2, vazios_crystal: 0, vazios_iaia: 2, pagamento: { tipo: "fiado" } });
     pedidosDoCentro(db, data);
-    lancarVale(db, 1, { data, tipo: "almoco", valor: 2500, foto: FOTO_EXEMPLO, observacao: "Restaurante da praça" });
-    // Rotas 6 e 7 já voltaram e foram conferidas: a 6 espera o financeiro fechar o caixa; a 7 já fechou, faltando R$ 20,00
+    // Rotas 6 e 7 já voltaram e foram conferidas (os vales e o caixa fechado da 7 vêm de public/shared/caixa.js)
     diaQueVoltou(db, 6, data, { placa: "JKL-6F78", crystal: 360, iaia: 340 }, 0);
     diaQueVoltou(db, 7, data, { placa: "ZXC-9G01", crystal: 420, iaia: 280 }, 1);
-    const esperado7 = diaDaRota(db, 7, data).resumo.dinheiro_a_entregar_centavos;
-    fecharCaixa(db, 7, { data, contado: esperado7 - 2000, observacao: "Motorista diz que deu troco a mais na Av. Ipê" });
     EXTENSOES.forEach((x) => { if (x.semear) x.semear(db, data); });
   }
 
-  // um dia inteiro de rota, sem sorteio: 20 clientes novos com o pedido, a volta conferida batendo e um vale
+  // um dia inteiro de rota, sem sorteio: 20 clientes novos com o pedido e a volta conferida batendo
   const NOMES_DIA = ["Mercado", "Bar", "Escola", "Loja", "Clínica", "Oficina", "Padaria", "Igreja", "Academia", "Salão"];
   function diaQueVoltou(db, rotaId, data, carga, k) {
     carregar(db, rotaId, Object.assign({ data }, carga));
@@ -123,7 +109,6 @@
     const s = somaVendas(db, viagemDoDia(db, rotaId, data, false).id);
     conferirVolta(db, rotaId, { data, cheias_crystal: carga.crystal - s.crystal, cheias_iaia: carga.iaia - s.iaia,
       vazios_crystal: s.vazios_crystal, vazios_iaia: s.vazios_iaia });
-    lancarVale(db, rotaId, { data, tipo: "combustivel", valor: 18000 + k * 2000, foto: FOTO_EXEMPLO, observacao: "Posto da saída" });
   }
 
   // mais 41 clientes na Rota 1, cada um com o pedido de hoje — sem sorteio: tudo sai do número do cliente (i),
@@ -243,56 +228,11 @@
     return { pedido: pedidoPorId(db, id), cliente: contaDoCliente(db, cliente.id) };
   }
 
-  function lancarVale(db, rotaId, c) {
-    rotaOuRecusa(db, rotaId);
-    const data = dataValida(c.data);
-    const tipo = TIPOS_VALE.find((t) => t.id === c.tipo);
-    if (!tipo) throw new Recusa("Escolha o tipo do vale: combustível, diária, almoço ou reparo mecânico.");
-    const valor = Number(c.valor);
-    if (!Number.isInteger(valor) || valor <= 0) throw new Recusa("Informe o valor do vale em reais, maior que zero.");
-    if (valor > VALE_MAX_CENTAVOS) throw new Recusa("O vale passou de R$ 5.000,00: confira o valor digitado.");
-    const foto = typeof c.foto === "string" ? c.foto : "";
-    if (!foto) throw new Recusa("Anexe a foto do comprovante: sem ela o vale não pode ser descontado.");
-    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(foto)) throw new Recusa("A foto do comprovante não é uma imagem que o app consiga guardar: tire a foto de novo.");
-    if (foto.length > FOTO_MAX_CARACTERES) throw new Recusa("A foto do comprovante ficou grande demais (mais de 500 KB): tire de novo, mais de perto.");
-    const observacao = String(c.observacao || "").trim();
-    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
-    // o vale é dinheiro, não carga: depois da conferência da volta ele ainda entra; quem fecha o caixa é o financeiro
-    const v = viagemDoDia(db, Number(rotaId), data, true);
-    caixaAberto(db, v, "vale");
-    db.run("INSERT INTO vales (viagem_id, tipo, valor_centavos, foto, observacao, criado_em) VALUES (?, ?, ?, ?, ?, ?)",
-      [v.id, tipo.id, valor, foto, observacao, new Date().toISOString()]);
-    const id = db.get("SELECT MAX(id) AS id FROM vales").id;
-    return { vale: db.get("SELECT * FROM vales WHERE id = ?", [id]), dia: diaDaRota(db, rotaId, data) };
-  }
-
   // rota com o caixa fechado não aceita mais lançamento: o que o financeiro conferiu não muda depois
   function caixaAberto(db, v, oQue) {
     if (fechamentoDa(db, v.id)) throw new Recusa(`O caixa dessa rota já foi fechado pelo financeiro: não dá mais pra lançar ${oQue} nela hoje.`, 409);
   }
   function fechamentoDa(db, viagemId) { return db.get("SELECT * FROM fechamentos WHERE viagem_id = ?", [viagemId]) || null; }
-
-  // o fechamento do caixa: dinheiro recebido − vales = o que o motorista entrega; o financeiro conta e vê a diferença.
-  // Só depois da volta conferida: antes disso ainda pode entrar pedido, e o caixa fechado mudaria por baixo.
-  function fecharCaixa(db, rotaId, c) {
-    rotaOuRecusa(db, rotaId);
-    const data = dataValida(c.data);
-    const v = viagemDoDia(db, Number(rotaId), data, false);
-    if (!v || !v.carga_conferida) throw new Recusa("Essa rota não saiu hoje: não há caixa pra fechar.", 409);
-    if (!v.conferida_em) throw new Recusa("A volta dessa rota ainda não foi conferida: o conferente confere o caminhão antes de o financeiro fechar o caixa.", 409);
-    if (fechamentoDa(db, v.id)) throw new Recusa("O caixa dessa rota já foi fechado.", 409);
-    if (c.contado === undefined || c.contado === null || c.contado === "") throw new Recusa("Informe quanto dinheiro foi contado, em reais.");
-    const contado = Number(c.contado);
-    if (!Number.isInteger(contado) || contado < 0) throw new Recusa("O dinheiro contado precisa ser um valor em reais, de zero pra cima.");
-    if (contado > CAIXA_MAX_CENTAVOS) throw new Recusa("O dinheiro contado passou de R$ 100.000,00: confira o valor digitado.");
-    const observacao = String(c.observacao || "").trim();
-    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
-    const r = diaDaRota(db, rotaId, data).resumo;
-    db.run(`INSERT INTO fechamentos (viagem_id, dinheiro_centavos, vales_centavos, esperado_centavos, contado_centavos, diferenca_centavos, observacao, fechado_em)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [v.id, r.dinheiro_centavos, r.vales_centavos, r.dinheiro_a_entregar_centavos, contado,
-      contado - r.dinheiro_a_entregar_centavos, observacao, new Date().toISOString()]);
-    return diaDaRota(db, rotaId, data);
-  }
 
   function pedidoPorId(db, id) {
     return db.get(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id WHERE p.id = ?`, [id]);
@@ -414,7 +354,7 @@
   }
 
   // ── a API ──────────────────────────────────────────────────────────────────────────
-  // um módulo de fora (public/shared/cobranca.js…) acrescenta as rotas dele e o que semeia: o mesmo nos dois lados
+  // um módulo de fora (public/shared/caixa.js, cobranca.js…) acrescenta as rotas dele e o que semeia: o mesmo nos dois lados
   const EXTENSOES = [];
   const ROTAS_API = [
     ["GET", /^\/api\/produtos$/, (db) => ({ marcas: MARCAS, produtos: db.all("SELECT * FROM produtos ORDER BY id") })],
@@ -422,9 +362,7 @@
     ["GET", /^\/api\/rotas\/(\d+)\/dia$/, (db, m, q) => diaDaRota(db, m[1], q.data)],
     ["POST", /^\/api\/rotas\/(\d+)\/carga$/, (db, m, q, c) => ({ viagem: carregar(db, Number(m[1]), c) })],
     ["POST", /^\/api\/rotas\/(\d+)\/pedidos$/, (db, m, q, c) => lancarPedido(db, Number(m[1]), c), 201],
-    ["POST", /^\/api\/rotas\/(\d+)\/vales$/, (db, m, q, c) => lancarVale(db, Number(m[1]), c), 201],
     ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, (db, m, q, c) => conferirVolta(db, Number(m[1]), c)],
-    ["POST", /^\/api\/rotas\/(\d+)\/fechamento$/, (db, m, q, c) => fecharCaixa(db, Number(m[1]), c)],
     ["GET", /^\/api\/clientes\/(\d+)$/, (db, m) => contaDoCliente(db, m[1])],
     ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
   ];
@@ -449,9 +387,9 @@
     EXTENSOES.push(x);
     (x.rotas || []).forEach((r) => { ROTAS_API.push(r); Dominio.rotasDaApi.push(r[0] + " " + r[1].source); });
   }
-  const Dominio = { MARCAS, TIPOS_VALE, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, estender,
+  const Dominio = { MARCAS, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, estender,
     rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source),
     // as peças que os módulos usam: as mesmas regras, sem copiar
-    interno: { Recusa, dataValida, rotaOuRecusa, lancarPedido, pedidoPorId, contaDoCliente } };
+    interno: { Recusa, dataValida, rotaOuRecusa, viagemDoDia, lancarPedido, pedidoPorId, contaDoCliente, diaDaRota, caixaAberto, fechamentoDa } };
   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
 })(typeof self !== "undefined" ? self : this);

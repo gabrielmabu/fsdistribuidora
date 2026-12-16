@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-16 15:41 — Dev + Designer: Vales e fechamento de caixa em módulo próprio (caixa.js) e o botão da foto no estilo do app
+
+Commit `6eb89fa (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- dominio.js com 457 linhas misturava regras do dia, caixa e demonstração (passo 2 da proposta do arquiteto)
+- Designer: o item de ícones falha nas 7 telas do juiz cego (7 dos 35); o campo de foto usava o botão cinza nativo
+
+**Implementado**
+
+- public/shared/caixa.js com vales e fechamento pelo Dominio.estender, carregado no servidor, na demonstração e no e2e; dominio.js 457 → 395 linhas, a demonstração idêntica byte a byte
+- botão do arquivo da foto no estilo do app (::file-selector-button)
+- proposta de design: ícones do ramo (juiz 35 → ≤ 28)
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/ — Motorista › Rota 1 › Lançar vale: o botão da foto do comprovante agora é a pílula azul do app
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 6 tamanhos de letra fora da escala · 20 espaços fora da grade
+
+**Saúde do código:** 1598 linhas · maior arquivo public/js/app.js (482) · 24 testes do servidor · 57 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +153 −73 em 9 arquivo(s) ([o que mudou](2026-12-16-1541-dev/mudancas.diff))
+
+<img src="2026-12-16-1541-dev/2-pedido.jpg" width="160" alt="Pedido do motorista"> <img src="2026-12-16-1541-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença">
+
 ## 2026-12-16 15:36 — Dev + Arquiteto: Quem cobrar: pendências de todas as rotas pro dono e o financeiro
 
 Commit `6bb9279 (a rodada sobe no commit seguinte)`

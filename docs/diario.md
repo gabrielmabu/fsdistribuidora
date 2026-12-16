@@ -2,6 +2,34 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-16 18:55 — Vales e fechamento de caixa em módulo próprio, e o botão da foto no estilo do app (Dev + Designer)
+
+- **Entrou (arquitetura, passo 2 da proposta `docs/decisoes/2026-12-16-1840-dominio-em-modulos.md`):** os vales do
+  motorista e o fechamento de caixa saíram de `public/shared/dominio.js` para `public/shared/caixa.js`, que se
+  registra pelo `Dominio.estender` (rotas `POST /api/rotas/:id/vales` e `/fechamento`, e a parte dele da
+  demonstração: o almoço da Rota 1, o combustível das Rotas 6 e 7 e o caixa da 7 fechado faltando R$ 20,00). O
+  domínio passa a emprestar `viagemDoDia`, `diaDaRota`, `caixaAberto` e `fechamentoDa` pelo `Dominio.interno`. O
+  módulo carrega no servidor (`server.js` faz `require` do domínio, do caixa e da cobrança, nessa ordem), na
+  demonstração (`public/index.html`, um `<script>` a mais) e no e2e. **`dominio.js`: 457 → 395 linhas** (a meta do
+  item era abaixo de 400; a da proposta, 300, fica pro passo 3, a demonstração).
+- **Comportamento igual:** nenhum teste mudou; o caso congelado deu "nada mexeu" sem recongelar; e as respostas da
+  API da demonstração (rotas, dia das 7 rotas, pendências e 20 clientes) saíram **idênticas byte a byte** às de antes
+  (comparadas com uma cópia do commit anterior, tirando só os horários de criação).
+- **O que o dono vê:** o botão da foto do comprovante (Lançar vale) deixou de ser o cinza quadrado do sistema e virou
+  a pílula azul-clara do app (`::file-selector-button`). Guia web: browser-ui-theming (estilizar o botão do arquivo,
+  não trocar o campo). O texto do botão segue o idioma do celular ("Escolher arquivo" num celular em português; o
+  print da medida sai em inglês porque o navegador dela é em inglês).
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/ — Motorista › Rota 1 › Lançar vale: o botão da
+  foto do comprovante.
+- **Apoio (designer):** não havia proposta de design anterior pra julgar (placar: 2 rodadas, 1 proposta). Régua de
+  plataforma lida (form-factor-adaptation, accessibility). Proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`:
+  o item de ícones falha nas 7 telas do juiz cego; passo 1 (no topo da Prioridade alta, `(design)`) é um sprite de
+  ícones feito no projeto, `currentColor` no azul da logo — **juiz 35 → no máximo 28**. Ícone só feito na rodada ou
+  de biblioteca aberta com a licença no diário.
+- **Prova:** `node loop/cli.js verificar` → VERDE npm test (24) · VERDE npm run e2e (57 conferências, "tudo certo") ·
+  VERDE repetir ("IGUAL — pedido-com-vazios · nada mexeu") · tudo verde. Portão: PASSA (nada piorou). Rodada em
+  `docs/evolucao/2026-12-16-1541-dev`. Commit desta entrada.
+
 ## 2026-12-16 18:40 — Quem cobrar: pendências de todas as rotas pro dono e o financeiro (Dev + Arquiteto)
 
 - **Entrou:** o pedido do dono ("dono (faz a cobrança de pagamentos pendentes ou parciais)" e "pagamentos não

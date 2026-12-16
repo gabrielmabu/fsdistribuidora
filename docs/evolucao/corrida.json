@@ -245,9 +245,33 @@
    "apoio": "designer",
    "item": "(arquitetura) vales e caixa para public/shared/caixa.js",
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-16T18:38:26.714Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade com o loop verificar antes de tirar vales e caixa do dominio.js",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-16T18:39:51.774Z",
+   "tipo": "passo",
+   "texto": "Passo 2: vales e fechamento de caixa movidos para public/shared/caixa.js; conferindo testes, e2e e o caso congelado",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-16T18:40:42.757Z",
+   "tipo": "passo",
+   "texto": "Apoio designer: julgar propostas no placar, ler a régua de plataforma e os prints, escrever uma proposta",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-16T18:41:18.711Z",
+   "tipo": "passo",
+   "texto": "Passo 3: fechar a rodada — verificar, registrar, portão, diário, commit",
+   "rodada": 6
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:38:03.381Z"
+ "atualizado": "2026-12-16T18:41:18.711Z"
 }

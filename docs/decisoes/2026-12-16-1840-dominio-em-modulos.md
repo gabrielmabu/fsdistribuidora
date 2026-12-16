@@ -26,7 +26,7 @@ Data: 2026-12-16 18:40 · Rodada: pendências (Dev + Arquiteto)
 
 1. **(feito nesta rodada)** `Dominio.estender` + `public/shared/cobranca.js` (pendências, recebimento, pix): a cobrança
    já nasceu fora do `dominio.js`.
-2. **(arquitetura)** `public/shared/caixa.js`: vales e fechamento de caixa saem do `dominio.js` pelo mesmo caminho.
+2. **(feito, 2026-12-16)** `public/shared/caixa.js`: vales e fechamento de caixa saíram do `dominio.js` pelo mesmo caminho (457 → 395 linhas).
 3. `public/shared/demonstracao.js`: o `semear` e os nomes de exemplo saem do `dominio.js` (só a demonstração usa).
 4. Despesas (próxima entrega do dono) já nascem em `public/shared/despesas.js`.
 
