@@ -19,7 +19,8 @@
         "conferente": "deve preencher quantas águas cheias saiu naquela placa de manhã e validar quantas águas cheias tem no carro ou avariada (baixa ou verde) e quantos vazios, confrontando com o lançamento das vendas"
       },
       "pendencias": "pagamentos não confirmados ou pagos parcialmente caem em acompanhamento para o dono e financeiro",
-      "despesas": "precisamos ter também despesas fixas, variáveis, e pagamento ou despesas futuras"
+      "despesas": "precisamos ter também despesas fixas, variáveis, e pagamento ou despesas futuras",
+      "volume": "Sai em média 700 águas em cada um dos 7 caminhões"
     }
   },
   "projeto": {
