@@ -1,5 +1,5 @@
 {
-  "topo": "(arquitetura) Vales e fechamento de caixa saem do `public/shared/dominio.js` para `public/shared/caixa.js`, pelo `Dominio.estender` (passo 2",
-  "rodadas": 7,
+  "topo": "(design) Um conjunto de ícones da F.S. Distribuidora em `public/icones.svg` (SVG feito no projeto, traço 2px, `currentColor`, azul da logo):",
+  "rodadas": 8,
   "vezes": 1
 }
