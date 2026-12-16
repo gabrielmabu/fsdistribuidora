@@ -89,6 +89,43 @@ async function conferirIcones(pagina, base, rotulo) {
   conferir(`${rotulo}: cada rota do conferente mostra o caminhão e o ícone da etapa`, rotas);
 }
 
+// a ilustração do ramo (public/ramo.svg): o caminhão com os garrafões nas boas-vindas, na lista vazia e no caixa
+// fechado — carregada de verdade pelo caminhão relativo, decorativa (alt vazio e aria-hidden), sem imagem embutida
+async function conferirRamo(pagina, base, rotulo) {
+  const ver = (sel) => pagina.evaluate(async (s) => {
+    const img = document.querySelector(s);
+    if (!img) return { existe: false };
+    await img.decode().catch(() => {});
+    const txt = await (await fetch(img.src)).text();
+    return { existe: true, carregou: img.naturalWidth > 0, relativo: !/^(\/|https?:)/.test(img.getAttribute("src")), alt: img.getAttribute("alt"),
+      oculto: img.getAttribute("aria-hidden") === "true", limpo: !/<image|data:/i.test(txt), largura: img.getBoundingClientRect().width };
+  }, sel);
+  const ok = (r) => r.existe && r.carregou && r.relativo && r.alt === "" && r.oculto && r.limpo && r.largura > 100;
+  await pagina.goto(base + "/#/");
+  await pagina.waitForSelector(".capa .ramo");
+  const inicio = await ver(".capa .ramo");
+  conferir(`${rotulo}: a tela inicial mostra a ilustração do ramo`, ok(inicio) && (await pagina.evaluate(() => document.querySelector(".capa img").alt)) === "F.S. Distribuidora");
+  await pagina.goto(base + "/#/motorista/3");
+  await pagina.waitForSelector("#t-pedidos");
+  conferir(`${rotulo}: lista de pedidos vazia mostra a ilustração e a frase`, ok(await ver(".vazio-ramo .ramo")) && (await pagina.textContent(".vazio-ramo")).includes("Nenhum pedido lançado ainda hoje"));
+  await pagina.goto(base + "/#/financeiro/7");
+  await pagina.waitForSelector("#t-fechado");
+  conferir(`${rotulo}: caixa fechado mostra a ilustração do ramo`, ok(await ver("#t-fechado ~ .ramo, .cartao .ramo")));
+  // as listas com valor: o ícone da situação na frente, o valor alinhado à direita (todas as linhas na mesma borda)
+  await pagina.goto(base + "/#/motorista/1");
+  await pagina.waitForSelector(".pedidos li .valor");
+  const lista = await pagina.evaluate(() => [...document.querySelectorAll(".pedidos:not(.mais-pedidos *) > li > a")].map((a) => {
+    const v = a.querySelector(".valor").getBoundingClientRect(), n = a.querySelector(".nome").getBoundingClientRect(), caixa = a.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(a).paddingRight);
+    return { direita: Math.round(v.right), borda: Math.round(caixa.right - pad), aDireitaDoNome: v.left >= n.right - 1, mesmaLinha: Math.abs(v.top - n.top) < 12,
+      icone: (a.querySelector(".ic-bola use") || { getAttribute: () => "" }).getAttribute("href"), texto: a.querySelector(".valor").textContent };
+  }));
+  const sit = ["#ic-certo", "#ic-relogio", "#ic-alerta", "#ic-pix"];
+  conferir(`${rotulo}: lista de pedidos com o valor alinhado à direita e o ícone da situação na frente`, lista.length >= 5
+    && lista.every((l) => Math.abs(l.direita - l.borda) <= 1 && l.direita === lista[0].direita && l.aDireitaDoNome && l.mesmaLinha && /R\$/.test(l.texto)
+      && sit.some((s) => l.icone.endsWith(s))) && new Set(lista.map((l) => l.icone)).size >= 2);
+}
+
 // Teste (motorista com pressa, a 327px): o dedo cai em cima do ícone, não no texto. Tocar no ícone do Pix escolhe o
 // pix, no do Almoço escolhe o almoço; e o leitor de tela ouve o botão só pelo texto ("Lançar pedido"), sem ícone no nome
 async function toqueNoIcone(pagina, base) {
@@ -222,6 +259,7 @@ async function tarefaPedido(pagina, base, rotulo) {
       && (await pagina.textContent(".papeis")).includes("Financeiro") && (await pagina.textContent(".papeis")).includes("Dono"));
     await conferirMarca(pagina, base, "servidor");
     await conferirIcones(pagina, base, "servidor");
+    await conferirRamo(pagina, base, "servidor");
     await toqueNoIcone(pagina, base);
     await tarefaPedido(pagina, base, "servidor");
 
@@ -323,10 +361,11 @@ async function tarefaPedido(pagina, base, rotulo) {
   const srv2 = await ouvir(estatico);
   const pagina404 = require("node:fs").readFileSync(path.join(pasta, "404.html"), "utf8");
   conferir("demonstração: a página de endereço perdido diz F.S. Distribuidora", pagina404.includes("Abrindo a F.S. Distribuidora") && !pagina404.includes("Vai e Volta"));
-  conferir("demonstração leva a logo, o ícone e o conjunto de ícones em SVG", ["logo.svg", "icone.svg", "icones.svg"].every((f) => require("node:fs").existsSync(path.join(pasta, f))));
+  conferir("demonstração leva a logo, o ícone e o conjunto de ícones em SVG", ["logo.svg", "icone.svg", "icones.svg", "ramo.svg"].every((f) => require("node:fs").existsSync(path.join(pasta, f))));
   try {
     await conferirMarca(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
     await conferirIcones(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
+    await conferirRamo(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
     await tarefaPedido(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
     const valeDemo = await lancarVale(pagina, `http://localhost:${srv2.address().port}/app`);
     conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("2.397,00") && valeDemo.miniatura);

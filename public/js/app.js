@@ -14,6 +14,10 @@
   const bola = (id) => `<span class="ic-bola">${ic(id)}</span>`;
   const ETAPA_IC = { sem_carga: "relogio", na_rua: "caminhao", conferida: "prancheta", fechada: "certo" };
   const SIT_IC = { pago: "certo", parcial: "relogio", pendente: "alerta", a_confirmar: "pix" };
+  // a ilustração do ramo (public/ramo.svg, feita no projeto): o caminhão com os garrafões, decorativa, nos respiros
+  const ramo = (classe) => `<img class="ramo${classe ? " " + classe : ""}" src="ramo.svg" alt="" aria-hidden="true" width="320" height="140">`;
+  // lista vazia: a ilustração pequena e a frase do que falta
+  const vazio = (texto) => `<div class="vazio-ramo">${ramo("pequeno")}<p class="vazio">${texto}</p></div>`;
   const seloEtapa = (e, extra) => `<span class="selo selo-${e}">${ic(ETAPA_IC[e])}${ETAPA[e]}${extra || ""}</span>`;
   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
@@ -65,6 +69,7 @@
     conteudo.innerHTML = `
       <section class="capa" aria-label="F.S. Distribuidora">
         <img src="logo.svg" alt="F.S. Distribuidora" width="360" height="266">
+        ${ramo("boas-vindas")}
         <p id="o-que-e">O sistema da F.S. Distribuidora pra quem toca as 7 rotas de água Crystal e Iaiá 20L: motorista, conferente de carga, financeiro e dono acompanham vendas, garrafões em comodato, vales e o caixa de cada rota.</p>
       </section>
       <h1>Quem está usando?</h1>
@@ -118,8 +123,8 @@
       <section aria-labelledby="t-vales">
         <h2 id="t-vales">${ic("recibo")}Vales do dia</h2>
         <p class="apoio">Gasto da rota pago com o dinheiro recebido. Sai do dinheiro a entregar, com a foto do comprovante.</p>
-        ${d.vales.length ? `<ul class="lista vales">${d.vales.map(linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
-        ${d.fechamento ? `<p class="cartao" id="caixa-fechado">O financeiro já fechou o caixa desta rota: não entra mais vale hoje.</p>` : formVale()}
+        ${d.vales.length ? `<ul class="lista vales">${d.vales.map(linhaVale).join("")}</ul>` : vazio("Nenhum vale lançado hoje.")}
+        ${d.fechamento ? `<div class="cartao respiro" id="caixa-fechado">${ramo("pequeno")}<p>O financeiro já fechou o caixa desta rota: não entra mais vale hoje. Bom descanso!</p></div>` : formVale()}
       </section>`;
     if (!conferida) ligarPedido(d);
     if (!d.fechamento) ligarVale(d);
@@ -129,20 +134,22 @@
   // um dia de rota tem dezenas de pedidos: os mais recentes à vista, o resto a um toque
   const A_VISTA = 8;
   function listaPedidos(pedidos) {
-    if (!pedidos.length) return `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`;
+    if (!pedidos.length) return vazio("Nenhum pedido lançado ainda hoje. O primeiro entra no formulário acima.");
     const resto = pedidos.slice(A_VISTA);
-    return `<ul class="lista pedidos com-ic">${pedidos.slice(0, A_VISTA).map(linhaPedido).join("")}</ul>
+    return `<ul class="lista pedidos com-ic com-valor">${pedidos.slice(0, A_VISTA).map(linhaPedido).join("")}</ul>
       ${resto.length ? `<details class="mais-pedidos"><summary>Ver os outros ${resto.length} pedidos</summary>
-        <ul class="lista pedidos com-ic">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
+        <ul class="lista pedidos com-ic com-valor">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
   }
 
   function linhaPedido(p) {
     const ent = [p.crystal && `${p.crystal} Crystal`, p.iaia && `${p.iaia} Iaiá`].filter(Boolean).join(" + ") || "Sem água";
     const vaz = [p.vazios_crystal && `${p.vazios_crystal} Crystal`, p.vazios_iaia && `${p.vazios_iaia} Iaiá`].filter(Boolean).join(" + ") || "nenhum";
+    // o ícone da situação na frente, o valor à direita e a situação em palavras embaixo (sem faixa colorida)
     return `<li><a href="#/cliente/${p.cliente_id}">
-      ${bola("cliente")}<strong>${esc(p.cliente)}</strong>
+      ${bola(SIT_IC[p.situacao] || "relogio")}<strong class="nome">${esc(p.cliente)}</strong>
+      <span class="valor">${reais(p.total_centavos)}</span>
       <span>Entregou ${ent} · vazios: ${vaz}</span>
-      <span>${reais(p.total_centavos)} <span class="selo selo-${p.situacao}">${ic(SIT_IC[p.situacao] || "relogio")}${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
+      <span><span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
     </a></li>`;
   }
 
@@ -461,7 +468,7 @@
   }
 
   // os ajudantes que as telas do financeiro (js/financeiro.js) usam
-  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, api: (...a) => api(...a) };
+  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, ETAPA_IC, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, ramo, vazio, api: (...a) => api(...a) };
 
   // ── roteador ────────────────────────────────────────────────────────────────────
   async function rotear() {

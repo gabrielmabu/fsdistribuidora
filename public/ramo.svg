@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140" aria-hidden="true" focusable="false">
+  <!-- A ilustração do ramo da F.S. Distribuidora: o caminhão da rota com os garrafões de 20L na carroceria.
+       Desenhada no projeto (sem biblioteca de terceiros nem imagem embutida), nas cores e no contorno escuro da logo
+       (#0a56bd, #3aa6f5, #7fd8fc, #0b2545) e com o traço redondo dos ícones. Decorativa: entra com alt="" e
+       aria-hidden nos pontos de respiro (boas-vindas, lista vazia, caixa fechado), sempre ao lado de um texto. -->
+  <defs>
+    <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7fd8fc"/><stop offset="1" stop-color="#1688e8"/>
+    </linearGradient>
+    <linearGradient id="iaia" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9ecff"/><stop offset="1" stop-color="#3aa6f5"/>
+    </linearGradient>
+    <!-- um garrafão de 20L de perfil, com o pé em y=0: tampa, gargalo, ombro, corpo e os dois anéis -->
+    <g id="garrafao" stroke="#0b2545" stroke-width="2" stroke-linejoin="round">
+      <rect x="10" y="-44" width="8" height="5" rx="1.5" fill="#0a56bd"/>
+      <path d="M11 -39h6v3h-6z" fill="#e3e9f0"/>
+      <path d="M11 -36C4 -34 1 -30 1 -25V-4Q1 0 5 0H23Q27 0 27 -4V-25C27 -30 24 -34 17 -36Z"/>
+      <path d="M2 -20H26M2 -10H26" fill="none" stroke-width="1.5" opacity=".55"/>
+      <path d="M7 -26Q6 -16 8 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <!-- o chão e a sombra -->
+  <ellipse cx="160" cy="127" rx="150" ry="6" fill="#d6e6fb"/>
+  <!-- o vento e a gotinha da logo, atrás do caminhão -->
+  <g fill="none" stroke="#3aa6f5" stroke-width="3" stroke-linecap="round">
+    <path d="M4 64H16M2 78H12M6 92H16"/>
+  </g>
+  <path d="M14 22C17 28 22 33 22 39A8 8 0 0 1 6 39C6 33 11 28 14 22Z" fill="#1a7fe0" stroke="#0b2545" stroke-width="2"/>
+  <!-- a fileira de trás (Iaiá, mais clara) e a da frente (Crystal) -->
+  <g fill="url(#iaia)">
+    <use href="#garrafao" x="38" y="84"/><use href="#garrafao" x="68" y="84"/><use href="#garrafao" x="98" y="84"/>
+    <use href="#garrafao" x="128" y="84"/><use href="#garrafao" x="158" y="84"/>
+  </g>
+  <g fill="url(#crystal)">
+    <use href="#garrafao" x="24" y="98"/><use href="#garrafao" x="54" y="98"/><use href="#garrafao" x="84" y="98"/>
+    <use href="#garrafao" x="114" y="98"/><use href="#garrafao" x="144" y="98"/><use href="#garrafao" x="174" y="98"/>
+  </g>
+  <!-- a grade da carroceria segurando os garrafões -->
+  <g stroke="#0b2545" stroke-width="2" stroke-linejoin="round">
+    <rect x="20" y="78" width="188" height="6" rx="2" fill="#0a56bd"/>
+    <path d="M22 84V98M114 84V98M206 84V98" fill="none" stroke-width="3" stroke-linecap="round"/>
+    <rect x="18" y="98" width="192" height="8" rx="2" fill="#0a56bd"/>
+  </g>
+  <!-- a cabine, com o vidro, a porta e a gota da F.S. na porta -->
+  <g stroke="#0b2545" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M210 106V56Q210 48 218 48H254Q263 48 269 56L285 77Q296 79 296 89V106Z" fill="#0a56bd"/>
+    <path d="M224 56H252Q257 56 260 61L270 76H224Z" fill="#d6e6fb" stroke-width="2"/>
+    <path d="M218 80V96" fill="none" stroke="#7fd8fc" stroke-width="2" stroke-linecap="round"/>
+    <path d="M246 78C248.5 82 252 85 252 89A6 6 0 0 1 240 89C240 85 243.5 82 246 78Z" fill="#fff" stroke-width="1.5"/>
+    <rect x="286" y="86" width="10" height="7" rx="2" fill="#fff4d6" stroke-width="1.5"/>
+    <rect x="280" y="100" width="20" height="8" rx="3" fill="#e3e9f0" stroke-width="2"/>
+  </g>
+  <!-- o chassi e as rodas -->
+  <rect x="16" y="104" width="282" height="7" rx="3" fill="#0b2545"/>
+  <g stroke="#0b2545" stroke-width="2.5">
+    <circle cx="64" cy="112" r="15" fill="#0b2545"/><circle cx="64" cy="112" r="6.5" fill="#e3e9f0"/>
+    <circle cx="244" cy="112" r="15" fill="#0b2545"/><circle cx="244" cy="112" r="6.5" fill="#e3e9f0"/>
+  </g>
+</svg>

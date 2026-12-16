@@ -158,3 +158,27 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .confronto caption .ic { margin-right: .3em; }
 .lista .ic-bola, .papel .ic-bola { color: var(--primaria); align-self: start; }
 .confronto th { min-width: 6.5rem; } .confronto td .selo { white-space: normal; border-radius: 8px; }
+/* a ilustração do ramo (public/ramo.svg): decorativa, no tamanho dela (nunca esticada), nos respiros */
+.ramo { display: block; width: 100%; max-width: 20rem; height: auto; margin-inline: auto; }
+.capa .ramo { width: 100%; margin-top: .25rem; }
+.capa img:first-child { width: min(9rem, 45%); }
+.ramo.pequeno { max-width: 10rem; margin-bottom: .25rem; }
+.vazio-ramo { display: grid; justify-items: center; gap: .25rem; padding: 1rem; margin-bottom: 1rem; text-align: center;
+  border: 1px dashed #c1c7ce; border-radius: 12px; background: var(--cartao); }
+.vazio-ramo .vazio { margin: 0; }
+.respiro { text-align: center; }
+.respiro p { margin: .25rem 0 0; }
+/* listas com valor: o ícone da situação na frente, o nome e o valor na mesma linha, o valor alinhado à direita
+   em algarismos de largura igual; a situação vai em palavras, sem faixa colorida (a cor de destaque é só o azul) */
+.lista.com-valor > li > a, .lista.com-valor > li > div { grid-template-columns: 44px 1fr auto; }
+.lista.com-valor > li > * > :not(.ic-bola) { grid-column: 2 / -1; }
+.lista.com-valor > li > * > .nome { grid-column: 2; grid-row: 1; align-self: center; }
+.lista.com-valor > li > * > .valor { grid-column: 3; grid-row: 1; justify-self: end; text-align: right; max-width: 8.5rem;
+  color: var(--texto); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.lista.com-valor .valor small { display: block; font-size: .8rem; font-weight: 400; color: var(--texto-2); }
+.lista.com-valor .valor strong { white-space: nowrap; }
+.lista.com-valor .selo { padding: 0; background: none; color: var(--texto-2) !important; font-weight: 600; }
+.lista.com-valor .selo + .selo { margin-left: .5rem; }
+.lista.com-valor .selo-diferenca { color: var(--erro) !important; }
+.pendencia .cliente.nome { margin: -.5rem 0 -.25rem; }
+.lista.com-valor > li > div > .receber, .lista.com-valor > li > div > .confirmar-pix { grid-column: 1 / -1; }

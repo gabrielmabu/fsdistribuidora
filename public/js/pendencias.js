@@ -30,8 +30,8 @@
       </form>
       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
       <h2 id="t-pend">${p.pendencias.length} pendência${p.pendencias.length === 1 ? "" : "s"}</h2>
-      ${p.pendencias.length ? `<ul class="lista pendencias" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
-        : `<p class="vazio">Nenhuma pendência${filtro.rota || filtro.tipo ? " neste filtro" : ""}: ninguém pra cobrar.</p>`}
+      ${p.pendencias.length ? `<ul class="lista pendencias com-ic com-valor" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
+        : fs.vazio(`Nenhuma pendência${filtro.rota || filtro.tipo ? " neste filtro" : ""}: ninguém pra cobrar.`)}
       <p><a class="botao" href="${papel === "dono" ? "#/" : "#/financeiro"}">${papel === "dono" ? "Voltar ao início" : "Caixa das rotas"}</a></p>`;
     fs.$("#filtro-pend").addEventListener("change", (e) => { filtro[e.target.name] = e.target.value; tela(fs, papel).catch(() => {}); });
     fs.conteudo.querySelectorAll(".confirmar-pix").forEach((b) => b.addEventListener("click", () => confirmar(fs, papel, b)));
@@ -40,13 +40,15 @@
 
   function linha(fs, x) {
     const pix = x.situacao === "a_confirmar";
-    const valor = pix ? `Pix de <strong>${fs.reais(x.recebido_centavos)}</strong> a confirmar`
-      : `Deve <strong>${fs.reais(x.saldo_centavos)}</strong> de ${fs.reais(x.total_centavos)}`;
+    // o valor à direita: o que importa em cima, o resto embaixo em letra menor
+    const valor = pix ? `Pix de <strong>${fs.reais(x.recebido_centavos)}</strong><small> a confirmar</small>`
+      : `Deve <strong>${fs.reais(x.saldo_centavos)}</strong><small> de ${fs.reais(x.total_centavos)}</small>`;
     const id = x.pedido_id;
     return `<li class="pendencia" id="pend-${id}"><div>
-      <a class="cliente" href="#/cliente/${x.cliente_id}">${fs.ic("cliente")}<strong>${fs.esc(x.cliente)}</strong></a>
+      ${fs.bola(fs.SIT_IC[x.situacao])}<a class="cliente nome" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
+      <span class="valor">${valor}</span>
       <span>${fs.ic("caminhao")}${fs.esc(x.rota)} · desde ${fs.dataBR(x.data)} (${haQuanto(x.dias)})</span>
-      <span class="valor"><span class="selo selo-${x.situacao}">${fs.ic(fs.SIT_IC[x.situacao])}${fs.SITUACAO[x.situacao]}</span> ${valor}</span>
+      <span><span class="selo selo-${x.situacao}">${fs.SITUACAO[x.situacao]}</span></span>
       ${pix ? `<button type="button" class="botao confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar pix</button>`
         : `<details class="receber"><summary>${fs.ic("dinheiro")}Registrar recebimento</summary>
         <form class="form-receber" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}" novalidate>

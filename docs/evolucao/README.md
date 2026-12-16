@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-16 18:59 — Dev + Designer: Ilustração do ramo: o caminhão com os garrafões nos respiros, e o valor à direita nas listas
+
+Commit `da00a8e (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- As telas de respiro (boas-vindas, lista vazia, caixa fechado) só tinham texto e a logo; nas listas o valor ficava no meio da linha, com faixa colorida
+- Designer: juiz da rodada 1541 com 50 não atende em 11 telas (11 ícones, 11 ilustração, 11 acabamento); a pior tela é Quem cobrar (7): nenhuma pendência na primeira tela a 327px — proposta Quem cobrar compacto, 7 → ≤ 3
+
+**Implementado**
+
+- public/ramo.svg: caminhão com 11 garrafões feito na rodada, nas cores da logo, decorativo, nas boas-vindas, nas listas vazias (pedidos, vales, pendências) e no caixa fechado
+- Pedidos, caixa das rotas e quem cobrar com o ícone da situação na frente e o valor alinhado à direita, sem faixa colorida
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/ — a tela inicial (o caminhão com os garrafões), Motorista > Rota 3 (lista vazia com a ilustração), Financeiro > Rota 7 (caixa fechado) e Motorista > Rota 1 (pedidos com o valor à direita)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 7 tamanhos de letra fora da escala · 21 espaços fora da grade
+
+**Saúde do código:** 1650 linhas · maior arquivo public/js/app.js (496) · 27 testes do servidor · 64 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +413 −20 em 9 arquivo(s) ([o que mudou](2026-12-16-1859-dev/mudancas.diff))
+
+<img src="2026-12-16-1859-dev/1-inicio.jpg" width="160" alt="Início"> <img src="2026-12-16-1859-dev/2-pedido.jpg" width="160" alt="Pedido do motorista"> <img src="2026-12-16-1859-dev/8-caixa-rotas.jpg" width="160" alt="Caixa das rotas"> <img src="2026-12-16-1859-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença"> <img src="2026-12-16-1859-dev/11-pendencias.jpg" width="160" alt="Quem cobrar">
+
 ## 2026-12-16 15:51 — Dev + Teste: Ícones da F.S. Distribuidora: o conjunto em SVG nas 11 telas
 
 Commit `3a15d82 (a rodada sobe no commit seguinte)`

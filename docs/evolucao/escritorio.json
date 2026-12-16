@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T18:51:30.157Z",
+  "atualizado": "2026-12-16T22:00:38.140Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 8,
+      "rodadas": 9,
       "pastas": [
+        "2026-12-16-1859-dev",
         "2026-12-16-1551-dev",
         "2026-12-16-1541-dev",
         "2026-12-16-1536-dev",
@@ -31,9 +32,9 @@
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Ícones da F.S. Distribuidora: o conjunto em SVG nas 11 telas",
-        "data": "2026-12-16T18:51:16.899Z",
-        "pasta": "2026-12-16-1551-dev",
+        "titulo": "Ilustração do ramo: o caminhão com os garrafões nos respiros, e o valor à direita nas listas",
+        "data": "2026-12-16T21:59:33.819Z",
+        "pasta": "2026-12-16-1859-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -126,20 +127,21 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 2,
+      "rodadas": 3,
       "pastas": [
+        "2026-12-16-1859-dev",
         "2026-12-16-1541-dev",
         "2026-12-16-1516-dev"
       ],
       "ultima": {
-        "titulo": "Vales e fechamento de caixa em módulo próprio (caixa.js) e o botão da foto no estilo do app",
-        "data": "2026-12-16T18:41:29.162Z",
-        "pasta": "2026-12-16-1541-dev",
+        "titulo": "Ilustração do ramo: o caminhão com os garrafões nos respiros, e o valor à direita nas listas",
+        "data": "2026-12-16T21:59:33.819Z",
+        "pasta": "2026-12-16-1859-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 2,
-        "propostas": 1,
+        "rodadas": 3,
+        "propostas": 2,
         "nada_a_propor": 1,
         "acertou": 0,
         "em_parte": 0,

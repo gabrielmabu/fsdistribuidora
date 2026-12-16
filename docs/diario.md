@@ -2,6 +2,45 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-16 19:00 — Ilustração do ramo: o caminhão com os garrafões nos respiros, e o valor à direita nas listas (Dev + Designer)
+
+- **Entrou (passos 2 e 3 da proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`):** `public/ramo.svg`,
+  uma ilustração **desenhada nesta rodada** (sem biblioteca de terceiros nem imagem embutida, nenhuma licença a citar):
+  o caminhão da rota com 11 garrafões de 20L na carroceria (a fileira da frente no azul da Crystal, a de trás mais
+  clara), a grade, a cabine com a gota da F.S. na porta e a gotinha da logo atrás — nas cores e no contorno escuro da
+  logo (#0a56bd, #3aa6f5, #7fd8fc, #0b2545). Decorativa (`alt=""` e `aria-hidden="true"`), caminho relativo
+  (funciona em `/fsdistribuidora/app/`), sempre ao lado de um texto que já diz tudo.
+- **Onde aparece:** nas boas-vindas (a logo menor e o caminhão embaixo, antes da frase do que é o app); nas listas
+  vazias (pedidos do dia, vales do dia, quem cobrar sem pendência) com a frase do que falta; e no caixa fechado (no
+  financeiro e no aviso do motorista).
+- **Listas com o valor à direita:** os pedidos do dia, o caixa das rotas e quem cobrar agora têm o **ícone da
+  situação na frente** (pago, em parte, fiado, pix; ou a etapa da rota), o nome e o **valor alinhado à direita** na
+  mesma linha (algarismos de largura igual), e a situação em palavras embaixo — **sem a faixa colorida** de fundo (a
+  cor de destaque volta a ser só o azul; a diferença de caixa fica em vermelho no texto). O extrato do cliente não
+  tem valor em dinheiro: ficou como estava.
+- **Guia web:** icons e accessibility (Modern Web Guidance) — imagem decorativa com `alt=""`, SVG decorativo com
+  `aria-hidden="true"`; card — a ilustração na proporção dela, sem esticar.
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/ — a tela inicial (o caminhão com os garrafões),
+  Motorista > Rota 3 (lista vazia com a ilustração), Financeiro > Rota 7 (caixa fechado) e Motorista > Rota 1 (os
+  pedidos com o valor à direita).
+- **Apoio (designer):** referências da pasta conferidas uma a uma: ref-1 (DBP Drive, pedido), ref-2 (mInventory,
+  contagem) e ref-3 (Ledger Book, extrato) são telas do produto funcionando — ficam em `design.visuais`; o print pela
+  rede veio sem 403. ref-4, ref-5 e ref-6 vêm das galerias (Bing e Dribbble) e são vitrine de mockup/propaganda: não
+  estão em `design.visuais`, então não há o que tirar (virou atrito). Placar: a proposta de ícones segue aberta — os
+  passos 1 e 2 estão feitos, mas o juiz ainda não mediu depois deles (base 50 em 11 telas, meta ≤ 28); o juiz desta
+  pasta, que o orquestrador roda, decide. Régua de plataforma lida (`form-factor-adaptation,accessibility`).
+  **Proposta nova:** `docs/decisoes/2026-12-16-1905-design-quem-cobrar-compacto.md` — "Quem cobrar" é a pior tela
+  (7 não atende) e não mostra nenhuma pendência na primeira tela a 327px; o passo 1 (resumo numa faixa, filtros em
+  pílula, pendência em linha com fio e ação pequena) foi pro topo da Prioridade alta; número: 7 → no máximo 3.
+- **Testes novos:** e2e "a tela inicial mostra a ilustração do ramo", "lista de pedidos vazia mostra a ilustração e a
+  frase", "caixa fechado mostra a ilustração do ramo" e "lista de pedidos com o valor alinhado à direita e o ícone da
+  situação na frente" (no servidor e na demonstração; a imagem carrega pelo caminho relativo, `alt` vazio,
+  `aria-hidden`, o arquivo sem `<image`/`data:`, e todos os valores na mesma borda direita); a demonstração leva o
+  `ramo.svg`; na API "a ilustração do ramo (public/ramo.svg) é SVG feito no projeto, sem imagem nem dado embutido".
+- **Prova:** `node loop/cli.js verificar` → VERDE npm test (27, fail 0) · VERDE npm run e2e ("tudo certo") · VERDE
+  repetir ("IGUAL — pedido-com-vazios · nada mexeu") · tudo verde. Portão: PASSA (nada piorou; testes 25 → 27,
+  conferências 60 → 64). Rodada em `docs/evolucao/2026-12-16-1859-dev`. Commit desta entrada.
+
 ## 2026-12-16 19:05 — Ícones da F.S. Distribuidora: o conjunto em SVG nas 11 telas (Dev + Teste)
 
 - **Entrou (passo 1 da proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`):** `public/icones.svg`, um

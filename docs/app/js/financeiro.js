@@ -17,11 +17,13 @@
       <h1>Caixa das rotas de hoje</h1>
       <p class="apoio">${prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora."}</p>
       <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">${fs.ic("relogio")}Pendências a receber de todas as rotas</a></p>
-      <ul class="lista rotas com-ic">${rotas.map((r) => {
+      <ul class="lista rotas com-ic com-valor">${rotas.map((r) => {
         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
+        // o ícone da etapa na frente e o dinheiro a entregar à direita, alinhado com as outras rotas
         return `<li><a href="#/financeiro/${r.id}">
-          ${fs.bola("caminhao")}<strong>${fs.esc(r.nome)}</strong>
-          <span>${fs.esc(r.motorista)} · ${r.etapa === "sem_carga" ? "não saiu hoje" : `a entregar ${fs.reais(r.a_entregar_centavos)}`}</span>
+          ${fs.bola(fs.ETAPA_IC[r.etapa])}<strong class="nome">${fs.esc(r.nome)}</strong>
+          <span class="valor">${r.etapa === "sem_carga" ? "<small>não saiu hoje</small>" : `<small>a entregar </small>${fs.reais(r.a_entregar_centavos)}`}</span>
+          <span>${fs.esc(r.motorista)}</span>
           <span>${fs.seloEtapa(r.etapa)}${d ? ` <span class="selo ${d.classe}">${fs.ic(d.icone)}${d.texto}</span>` : ""}</span>
         </a></li>`;
       }).join("")}</ul>`;
@@ -50,7 +52,7 @@
       ${corpo}
       <section aria-labelledby="t-vales-f">
         <h2 id="t-vales-f">${fs.ic("recibo")}Vales do motorista</h2>
-        ${d.vales.length ? `<ul class="lista vales">${d.vales.map(fs.linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
+        ${d.vales.length ? `<ul class="lista vales">${d.vales.map(fs.linhaVale).join("")}</ul>` : fs.vazio("Nenhum vale lançado hoje.")}
       </section>
       <p><a class="botao" href="#/financeiro">Outras rotas</a></p>`;
     const form = fs.$("#form-fechar");
@@ -62,6 +64,7 @@
     const hora = new Date(f.fechado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     return `
     <section class="cartao ${f.diferenca_centavos === 0 ? "sucesso" : "aviso"}" aria-labelledby="t-fechado">
+      ${fs.ramo("pequeno")}
       <h2 id="t-fechado">${fs.ic(dif.icone)}Caixa fechado${f.diferenca_centavos === 0 ? ": bate" : ""}</h2>
       <table class="confronto">
         <tbody>

@@ -334,9 +334,45 @@
    "apoio": "designer",
    "item": "(design) Ilustração do ramo nos pontos de respiro",
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-16T21:55:07.161Z",
+   "tipo": "passo",
+   "texto": "Retomando a rodada 8: lendo papéis, proposta e o front pra desenhar a ilustração do ramo",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-16T21:55:40.943Z",
+   "tipo": "passo",
+   "texto": "Medindo a tela inicial a 327px antes de desenhar a ilustração",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-16T21:57:54.556Z",
+   "tipo": "passo",
+   "texto": "Pondo a ilustração do caminhão nas boas-vindas, listas vazias e caixa fechado, e o valor à direita nas listas",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-16T21:59:06.789Z",
+   "tipo": "passo",
+   "texto": "Testes escritos (ilustração no servidor e na demonstração, valor à direita, SVG sem imagem embutida); rodando o verificar",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-16T21:59:33.706Z",
+   "tipo": "passo",
+   "texto": "Registrando a rodada com o designer (prints, saúde, referências ref-*)",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-16T22:00:10.668Z",
+   "tipo": "passo",
+   "texto": "Designer: referências conferidas (ref-1 a 3 são telas; 4 a 6 galerias); rodando o portão",
+   "rodada": 8
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:58:48.203Z"
+ "atualizado": "2026-12-16T22:00:10.668Z"
 }

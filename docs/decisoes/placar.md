@@ -24,8 +24,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 2 |
-| propostas | 1 |
+| rodadas | 3 |
+| propostas | 2 |
 | nada a propor | 1 |
 | acertou | 0 |
 | cumpriu em parte | 0 |
@@ -35,4 +35,5 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
-| [ícones do ramo](2026-12-16-1840-design-icones-do-ramo.md) | juiz cego: itens que não atendem | 35 | ≤ 28 | (aberta) |
+| [ícones do ramo](2026-12-16-1840-design-icones-do-ramo.md) | juiz cego: itens que não atendem | 35 | ≤ 28 | (aberta — passos 1 e 2 feitos; o juiz ainda não mediu depois deles: a base de 11 telas é 50, meta ≤ 28; mede o juiz da pasta 2026-12-16-1859-dev) |
+| [Quem cobrar compacto](2026-12-16-1905-design-quem-cobrar-compacto.md) | juiz cego: não atende na tela Quem cobrar | 7 | ≤ 3 | (aberta) |

@@ -161,6 +161,26 @@ test("logo e ícone são SVG de verdade, sem imagem nem dado embutido", () => {
   assert.match(fs.readFileSync(path.join(__dirname, "..", "public", "logo.svg"), "utf8"), />F\.S\. Distribuidora<\/text>/);
 });
 
+test("a ilustração do ramo (public/ramo.svg) é SVG feito no projeto, sem imagem nem dado embutido", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const svg = fs.readFileSync(path.join(__dirname, "..", "public", "ramo.svg"), "utf8");
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 320 140"/, "começa com <svg> e viewBox");
+  assert.match(svg.trim(), /<\/svg>$/, "fecha o <svg>");
+  assert.doesNotMatch(svg, /<image|data:|<script|href="(?!#)/i, "sem imagem, dado, script nem referência de fora (só #id de dentro)");
+  assert.match(svg, /^<svg[^>]*aria-hidden="true"/, "decorativa: o próprio SVG já vem aria-hidden");
+  // o caminhão com os garrafões: o desenho do garrafão de 20L repetido na carroceria, nas cores da logo
+  assert.ok((svg.match(/<use href="#garrafao"/g) || []).length >= 10, "a carroceria leva os garrafões");
+  for (const cor of ["#0a56bd", "#0b2545"]) assert.ok(svg.includes(cor), `usa a cor ${cor} da logo`);
+  const pilha = [];
+  for (const [, fecha, tag, auto] of svg.replace(/<!--[^]*?-->/g, "").matchAll(/<(\/?)([a-zA-Z]+)[^>]*?(\/?)>/g)) {
+    if (auto) continue;
+    if (fecha) assert.equal(pilha.pop(), tag, `</${tag}> fecha a tag certa`);
+    else pilha.push(tag);
+  }
+  assert.deepEqual(pilha, [], "toda tag aberta foi fechada");
+});
+
 test("o conjunto de ícones (public/icones.svg) é SVG feito no projeto, sem imagem nem dado embutido", () => {
   const fs = require("node:fs");
   const path = require("node:path");
