@@ -40,3 +40,8 @@ Data: 2026-12-16 18:40 · Rodada: caixa em módulo (Dev + Designer)
 - Ao fim do passo 2: **no máximo 21** (a ilustração do tema passa nas 7).
 
 Copiar o padrão (ícone de traço de um conjunto só, ao lado do rótulo), nunca a marca nem a arte das referências.
+
+**Veredito (2026-12-16, pelo arquiteto da rodada dos padrões comuns):** cumpriu em parte — o item de ícones caiu de
+11 telas pra 0 (o juiz de `docs/evolucao/2026-12-16-1859-dev`), mas o total foi de 50 → 43 nas 11 telas, não ≤ 28:
+a ilustração, que entrou só nos respiros, continua falhando em 8 telas. O resto vira a proposta
+`2026-12-16-1925-padroes-comuns-de-tela.md` (a ilustração no cabeçalho comum de toda tela).

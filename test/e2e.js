@@ -124,6 +124,16 @@ async function conferirRamo(pagina, base, rotulo) {
   conferir(`${rotulo}: lista de pedidos com o valor alinhado à direita e o ícone da situação na frente`, lista.length >= 5
     && lista.every((l) => Math.abs(l.direita - l.borda) <= 1 && l.direita === lista[0].direita && l.aDireitaDoNome && l.mesmaLinha && /R\$/.test(l.texto)
       && sit.some((s) => l.icone.endsWith(s))) && new Set(lista.map((l) => l.icone)).size >= 2);
+  // o cabeçalho comum: toda tela de trabalho tem o título e o caminhão do ramo pequeno ao lado, decorativo
+  const cab = [];
+  for (const [hash, sel] of [["#/conferente", ".rotas li"], ["#/motorista/1", "#t-pedidos"], ["#/cliente/1", ".extrato"], ["#/conferente/1", ".cab-tela"],
+    ["#/financeiro", ".rotas li"], ["#/financeiro/1", ".resumo"], ["#/pendencias", "#t-pend"]]) {
+    await pagina.goto(base + "/" + hash);
+    await pagina.waitForSelector(sel);
+    const r = await ver(".cab-tela .ramo");
+    cab.push(r.existe && r.carregou && r.alt === "" && r.oculto && r.largura >= 64 && (await pagina.locator(".cab-tela h1").count()) === 1);
+  }
+  conferir(`${rotulo}: cada tela de trabalho tem o cabeçalho com a ilustração do ramo`, cab.length === 7 && cab.every(Boolean));
 }
 
 // Teste (motorista com pressa, a 327px): o dedo cai em cima do ícone, não no texto. Tocar no ícone do Pix escolhe o
@@ -177,10 +187,19 @@ async function cobranca(pagina, base) {
     && reaisDe(await txt("#p-total")) > 0 && (await txt("#t-pend")).startsWith(`${n} pendências`));
   conferir("a pendência mais antiga vem primeiro, com desde quando", primeira.includes("Salão Bela Flor") && primeira.includes("Rota 4") && primeira.includes("(há 9 dias)") && primeira.includes("Deve R$ 40,00 de R$ 40,00"));
   conferir("cobrança sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
-  await pagina.selectOption("#f-tipo", "fiado");
+  // compacta (proposta Quem cobrar compacto + padrões comuns): a primeira pendência inteira sem rolar, com o botão de
+  // receber de 48px na mesma linha, e 5 pendências cabem numa tela de 740px (abaixo do topo fixo)
+  const tela = await pagina.evaluate(() => {
+    const li = [...document.querySelectorAll(".pendencias li")].slice(0, 5).map((l) => l.getBoundingClientRect());
+    const b = document.querySelector(".pendencias li .receber summary, .pendencias li .confirmar-pix").getBoundingClientRect();
+    return { h: innerHeight, topo: document.querySelector(".topo").getBoundingClientRect().height, li, b };
+  });
+  conferir("quem cobrar mostra a primeira pendência sem rolar e 5 pendências numa tela", tela.li.length === 5 && tela.li[0].bottom <= tela.h
+    && tela.li[4].bottom - tela.li[0].top <= tela.h - tela.topo && tela.b.height >= 48 && tela.b.bottom <= tela.li[0].bottom);
+  await pagina.locator("label[for=f-tipo-fiado]").click();
   await pagina.waitForFunction(() => document.querySelector("#t-pend") && !/^3\d/.test(document.querySelector("#t-pend").textContent));
   conferir("filtro por tipo mostra só o fiado", (await pagina.locator(".pendencias .selo").allTextContents()).every((t) => t.startsWith("Fiado")));
-  await pagina.selectOption("#f-tipo", "");
+  await pagina.locator("label[for=f-tipo-todos]").click();
   await pagina.selectOption("#f-rota", "2");
   await pagina.waitForFunction(() => document.querySelectorAll(".pendencias li").length === 2);
   const antes = reaisDe(await txt("#p-total"));
@@ -198,7 +217,7 @@ async function cobranca(pagina, base) {
   conferir("dono registra o recebimento pela tela e o saldo baixa", (await txt("#aviso")).includes("Recebido R$ 20,00 de Bar do Tião. Ainda deve R$ 38,00")
     && (await txt(".pendencias")).includes("Deve R$ 38,00 de R$ 108,00") && reaisDe(await txt("#p-total")) === antes - 2000);
   await pagina.selectOption("#f-rota", "");
-  await pagina.selectOption("#f-tipo", "pix");
+  await pagina.locator("label[for=f-tipo-pix]").click();
   await pagina.waitForFunction(() => document.querySelector(".confirmar-pix") && !document.querySelector(".form-receber"));
   const pix = await pagina.locator(".pendencias li").count(), pixTotal = reaisDe(await txt("#p-pix"));
   const quem = await pagina.locator(".confirmar-pix").first().getAttribute("data-cliente");
@@ -211,7 +230,7 @@ async function cobranca(pagina, base) {
   await pagina.getByRole("link", { name: "Pendências a receber de todas as rotas" }).click();
   await pagina.waitForSelector("#t-pend");
   conferir("financeiro também abre as pendências de todas as rotas", (await txt("h1")) === "Quem cobrar" && (await txt("#topo-sub")).includes("financeiro"));
-  await pagina.selectOption("#f-tipo", "");
+  await pagina.locator("label[for=f-tipo-todos]").click();
 }
 
 const ouvir = (app) => new Promise((ok) => { const s = app.listen(0, () => ok(s)); });

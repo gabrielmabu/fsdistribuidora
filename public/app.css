@@ -38,12 +38,11 @@ a { color: var(--primaria); }
   background: var(--cartao); border: 1px solid #c1c7ce; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
 .lista span { color: var(--texto-2); font-size: .95rem; }
 
-.selo { display: inline-block; padding: 0 .5rem; border-radius: 999px; font-size: .85rem; font-weight: 600;
-  background: #e1e2e8; color: var(--texto); }
-.lista .selo { color: var(--texto); }
-.selo-pago, .selo-conferida { background: var(--sucesso); color: var(--sucesso-texto) !important; }
-.selo-parcial, .selo-a_confirmar, .selo-na_rua { background: var(--aviso); color: var(--aviso-texto) !important; }
-.selo-pendente, .selo-diferenca { background: #ffdad6; color: #410002 !important; }
+/* a etiqueta de situação (padrão comum): o ícone e a palavra, sem faixa colorida — a cor de destaque é só o azul;
+   só a diferença de dinheiro ou de garrafão sai na cor de erro, porque pede ação */
+.selo { display: inline; padding: 0; font-size: .875rem; font-weight: 600; background: none; color: var(--texto-2); }
+.lista .selo { color: var(--texto-2); }
+.selo-diferenca, .lista .selo-diferenca { color: var(--erro); }
 
 .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .5rem; margin: 0 0 1rem; }
 .resumo > div { background: var(--cartao); border-radius: 12px; padding: .5rem .75rem; border: 1px solid #c1c7ce; }
@@ -122,17 +121,10 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .mais-pedidos[open] summary { margin-bottom: .5rem; }
 .contador input { width: 4.5rem; font-variant-numeric: tabular-nums; }
 /* financeiro: a rota com o caixa fechado */
-.selo-fechada { background: var(--primaria-cont); color: var(--na-primaria-cont) !important; }
-.rotas .selo + .selo { margin-left: .25rem; }
 #previa-dif { font-weight: 600; color: var(--texto); }
 /* cobrança: os filtros lado a lado quando cabem; cada pendência com o valor e a ação a um toque */
-.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 .75rem; }
-.filtros select { width: 100%; min-width: 0; }
-.lista .pendencia > div { background: var(--cartao); border: 1px solid #c1c7ce; overflow-wrap: anywhere; }
 .pendencia .cliente { display: inline-flex; align-items: center; min-height: 48px; margin: -.5rem 0 -.25rem; }
 .pendencia .valor { color: var(--texto); }
-.pendencia .botao { margin-top: .5rem; justify-self: start; }
-.receber { margin-top: .5rem; }
 .receber summary { display: flex; align-items: center; min-height: 48px; padding: 0 1.25rem; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; width: fit-content; }
 .receber[open] summary { margin-bottom: .75rem; }
@@ -157,7 +149,7 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .opcoes label .ic { margin-right: .1em; }
 .confronto caption .ic { margin-right: .3em; }
 .lista .ic-bola, .papel .ic-bola { color: var(--primaria); align-self: start; }
-.confronto th { min-width: 6.5rem; } .confronto td .selo { white-space: normal; border-radius: 8px; }
+.confronto th { min-width: 6.5rem; } .confronto td .selo { display: block; white-space: nowrap; font-size: .8125rem; }
 /* a ilustração do ramo (public/ramo.svg): decorativa, no tamanho dela (nunca esticada), nos respiros */
 .ramo { display: block; width: 100%; max-width: 20rem; height: auto; margin-inline: auto; }
 .capa .ramo { width: 100%; margin-top: .25rem; }
@@ -177,8 +169,58 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
   color: var(--texto); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
 .lista.com-valor .valor small { display: block; font-size: .8rem; font-weight: 400; color: var(--texto-2); }
 .lista.com-valor .valor strong { white-space: nowrap; }
-.lista.com-valor .selo { padding: 0; background: none; color: var(--texto-2) !important; font-weight: 600; }
-.lista.com-valor .selo + .selo { margin-left: .5rem; }
-.lista.com-valor .selo-diferenca { color: var(--erro) !important; }
-.pendencia .cliente.nome { margin: -.5rem 0 -.25rem; }
-.lista.com-valor > li > div > .receber, .lista.com-valor > li > div > .confirmar-pix { grid-column: 1 / -1; }
+.lista.com-valor .selo + .selo, .rotas .selo + .selo { margin-left: .5rem; }
+
+/* ── padrões comuns de tela (proposta 2026-12-16-1925-padroes-comuns-de-tela) ─────────────────────────────── */
+/* o cabeçalho: título e apoio à esquerda, o caminhão do ramo pequeno à direita (decorativo) */
+.cab-tela { display: flex; align-items: center; gap: .75rem; margin: .25rem 0 1rem; }
+.cab-tela > div { flex: 1; min-width: 0; }
+.cab-tela h1 { margin: 0; }
+.cab-tela .apoio { margin: .15rem 0 0; }
+.ramo.mini { flex: none; width: 5.5rem; max-width: 5.5rem; margin: 0; }
+/* a lista em linhas: um cartão só, as linhas divididas por um fio; o nome quebra entre palavras, nunca no meio */
+.lista.com-valor { gap: 0; background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; }
+.lista.com-valor > li + li { border-top: 1px solid #e1e2e8; }
+.lista.com-valor > li > a, .lista.com-valor > li > div, .lista .pendencia > div { border: 0; border-radius: 0; background: none;
+  padding: .5rem .75rem; grid-template-columns: 36px 1fr auto; column-gap: .625rem; row-gap: 0; overflow-wrap: break-word; }
+.lista.com-valor .ic-bola { width: 36px; height: 36px; grid-row: 1 / span 2; }
+.lista.com-valor .ic-bola .ic { width: 20px; height: 20px; }
+.lista.com-valor > li > * > span:not(.valor):not(.ic-bola) { font-size: .875rem; line-height: 1.35; }
+.mais-pedidos .lista.com-valor { margin-top: .25rem; }
+.so-leitor { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* a faixa do resumo: o número que importa grande, os contadores numa linha só */
+.faixa { display: grid; gap: 0; padding: .5rem .75rem; margin: 0 0 .75rem; border-radius: 12px; background: var(--primaria-cont); color: var(--na-primaria-cont); }
+.faixa-total { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; }
+.faixa-total span { font-size: .875rem; }
+.faixa-total strong { font-size: 1.6rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.faixa p { margin: 0; font-size: .875rem; }
+.faixa .ic { color: inherit; }
+/* filtros: o tipo em pílulas numa fileira (radio de verdade, rótulo de 48px), a rota num select ao lado do rótulo */
+.filtros { display: grid; gap: .5rem; margin-bottom: .5rem; grid-template-columns: none; }
+.pilulas { display: flex; gap: .375rem; border: 0; padding: 0; margin: 0; overflow-x: auto; }
+.pilulas input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; min-height: 0; }
+.pilulas label { display: inline-flex; align-items: center; flex: none; min-height: 48px; padding: 0 .75rem; font-size: .9375rem; border-radius: 999px;
+  border: 1px solid var(--borda); color: var(--texto); font-weight: 600; cursor: pointer; }
+.pilulas input:checked + label { background: var(--primaria); border-color: var(--primaria); color: var(--na-primaria); }
+.pilulas input:focus-visible + label { outline: 3px solid #0b57d0; outline-offset: 2px; }
+.filtro-rota { display: flex; align-items: center; gap: .75rem; }
+.filtro-rota label { font-weight: 600; }
+.filtro-rota select { flex: 1; min-width: 0; }
+.t-lista { font-size: 1rem; margin: .75rem 0 .5rem; }
+/* a pendência: o nome e o valor na 1ª linha; o resto do valor e a situação, a rota e há quanto tempo embaixo do nome;
+   a ação, pequena (48px de altura), à direita das duas linhas de baixo */
+.lista.com-valor > li.pendencia > div { grid-template-columns: 1fr auto; column-gap: .5rem; }
+.lista.com-valor > li.pendencia > div > * { grid-column: 1; }
+.lista.com-valor > li.pendencia > div > .nome { grid-row: 1; align-self: start; margin: -.5rem 0; }
+.sem-quebra { white-space: nowrap; }
+.t-lista .ajuda { font-weight: 400; }
+.lista.com-valor > li.pendencia > div > .valor { grid-column: 2; grid-row: 1; white-space: nowrap; font-weight: 400; }
+.lista.com-valor > li.pendencia > div > .de { grid-row: 2; color: var(--texto-2); font-size: .875rem; }
+.lista.com-valor > li.pendencia > div > .detalhe { grid-row: 3; }
+.lista.com-valor > li.pendencia > div > .receber, .lista.com-valor > li.pendencia > div > .confirmar-pix { grid-column: 2; grid-row: 2 / span 2;
+  justify-self: end; align-self: end; margin: 0; }
+.lista.com-valor > li.pendencia > div > .receber[open] { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; }
+.botao.pequeno, .receber summary { min-height: 48px; padding: 0 .875rem; width: auto; }
+.receber[open] summary { margin: .25rem 0 .5rem auto; }
+.faixa p .ic { margin-right: .3em; }
+.botao.pequeno { border-color: var(--primaria); }

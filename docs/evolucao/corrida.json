@@ -387,9 +387,45 @@
    "apoio": "arquiteto",
    "item": "(design) Quem cobrar compacto — com o vigia: juiz parado",
    "rodada": 9
+  },
+  {
+   "hora": "2026-12-16T22:08:10.147Z",
+   "tipo": "passo",
+   "texto": "Lendo papéis, backlog e os números do juiz das três medidas",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-16T22:08:44.823Z",
+   "tipo": "passo",
+   "texto": "Arquiteto: contando os itens do juiz que se repetem em várias telas pra escolher o componente comum",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-16T22:11:03.274Z",
+   "tipo": "passo",
+   "texto": "Dev: escrevendo os padrões comuns (cabeçalho com a ilustração, lista em linhas com fio, etiqueta neutra) e o Quem cobrar compacto",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-16T22:14:56.800Z",
+   "tipo": "passo",
+   "texto": "Teste: rodando o e2e e a API com a lista em linhas, os filtros em pílulas e o cabeçalho comum",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-16T22:16:54.952Z",
+   "tipo": "passo",
+   "texto": "Arquiteto: escrevendo a proposta dos padrões comuns de tela e o veredito dos ícones do ramo",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-16T22:17:10.554Z",
+   "tipo": "passo",
+   "texto": "Fechando: verificar, registrar e portão",
+   "rodada": 9
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T22:07:42.131Z"
+ "atualizado": "2026-12-16T22:17:10.554Z"
 }

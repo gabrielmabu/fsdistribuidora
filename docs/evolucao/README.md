@@ -3,6 +3,33 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-16 19:18 — Dev + Arquiteto: Padrões comuns de tela e Quem cobrar compacto
+
+Commit `6517bbe (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Quem cobrar: o resumo em cinco cartões e dois selects empilhados empurravam a primeira pendência pra fora da primeira tela, e cada pendência era um cartão de ~230px com botão de largura cheia
+- Arquiteto: o juiz cego por tela caiu devagar (5,0 → 4,5 → 3,9) porque as rodadas atacaram uma tela por vez; os itens que mais derrubam se repetem em várias telas (ilustração em 8, nível das referências em 4, cor de destaque em 3, uma ação por item em 2) — proposta docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md: três padrões comuns usados em todas as telas, juiz 43 → no máximo 30 nas mesmas 11 telas
+
+**Implementado**
+
+- Cabeçalho comum (fs.cabecalho): o título e a linha de quem/quando com o caminhão do ramo pequeno ao lado, em todas as telas de trabalho (rotas, dia do motorista, cliente novo, conta do cliente, conferência, caixa das rotas, caixa da rota, Quem cobrar)
+- Etiqueta de situação neutra: o ícone e a palavra em cinza, sem faixa amarela, verde ou cinza; só a diferença de caixa ou de garrafão em vermelho
+- Lista em linhas: as listas com valor (pedidos, caixa das rotas, Quem cobrar) num cartão só, com fio entre as linhas e o nome quebrando entre palavras, nunca no meio
+- Quem cobrar compacto: o total numa faixa (A receber grande, os contadores e o pix numa linha cada), o tipo em pílulas numa fileira (radio de verdade, 48px), a rota num select ao lado do rótulo; cada pendência com o nome e o valor em cima, a situação com ícone, a rota e há quantos dias embaixo, e Receber ou Confirmar num botão pequeno de 48px na linha
+- e2e: quem cobrar mostra a primeira pendência sem rolar e 5 numa tela; cada tela de trabalho tem o cabeçalho com a ilustração
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/#/pendencias — o total numa faixa, os filtros em pílulas e as pendências em linhas com o botão Receber ao lado; o caminhão pequeno no cabeçalho de toda tela (ex.: #/financeiro)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 8 tamanhos de letra fora da escala · 29 espaços fora da grade
+
+**Saúde do código:** 1698 linhas · maior arquivo public/js/app.js (496) · 27 testes do servidor · 66 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +313 −125 em 14 arquivo(s) ([o que mudou](2026-12-16-1918-dev/mudancas.diff))
+
+<img src="2026-12-16-1918-dev/2-pedido.jpg" width="160" alt="Pedido do motorista"> <img src="2026-12-16-1918-dev/3-conta-cliente.jpg" width="160" alt="Conta de garrafões do cliente"> <img src="2026-12-16-1918-dev/4-rotas-conferente.jpg" width="160" alt="Rotas do conferente"> <img src="2026-12-16-1918-dev/5-carga.jpg" width="160" alt="Carga da manhã"> <img src="2026-12-16-1918-dev/6-volta.jpg" width="160" alt="Conferência da volta"> <img src="2026-12-16-1918-dev/7-confronto.jpg" width="160" alt="Confronto da volta com as vendas"> <img src="2026-12-16-1918-dev/8-caixa-rotas.jpg" width="160" alt="Caixa das rotas"> <img src="2026-12-16-1918-dev/9-fechamento.jpg" width="160" alt="Fechamento de caixa"> <img src="2026-12-16-1918-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença"> <img src="2026-12-16-1918-dev/11-pendencias.jpg" width="160" alt="Quem cobrar">
+
 ## 2026-12-16 18:59 — Dev + Designer: Ilustração do ramo: o caminhão com os garrafões nos respiros, e o valor à direita nas listas
 
 Commit `da00a8e (a rodada sobe no commit seguinte)`

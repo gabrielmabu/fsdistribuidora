@@ -3,6 +3,56 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-16 19:18 — Padrões comuns de tela e Quem cobrar compacto (Dev + Arquiteto, chamado pelo vigia)
+
+- **Por que o arquiteto:** o vigia acusou "o juiz não melhora há 3 medidas (35 → 50 → 43)". Por tela foi 5,0 → 4,5 →
+  3,9 (as medidas têm 7, 11 e 11 telas — atrito anotado), mas a queda é lenta porque as rodadas atacaram uma tela por
+  vez. Em `design.juiz.por_tela` os itens que mais derrubam se repetem: ilustração em 8 telas, "nível das referências"
+  em 4 (nome quebrado no meio da palavra, cartões altos), "uma cor de destaque" em 3 (selos amarelo/verde/vermelho),
+  "uma ação por item" em 2. O de ícones, que entrou como conjunto em todas as telas, foi de 11 → 0 numa rodada.
+- **Proposta do arquiteto:** `docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md` — três padrões comuns usados
+  em todas as telas de uma vez; **juiz 43 → no máximo 30 nas mesmas 11 telas** (3,9 → 2,7 por tela). Veredito da
+  proposta de ícones do ramo: **cumpriu em parte** (ícones 11 → 0; total 50 → 43, não ≤ 28); placar atualizado.
+  `legacy-scan` (public/js, public/shared, app.css): 0 achados.
+- **Entrou (passo 1 da proposta + o item da fila "(design) Quem cobrar compacto"):**
+  - **cabeçalho comum** `fs.cabecalho(título, apoio)`: o título e a linha de quem/quando com o caminhão do ramo
+    pequeno (88px, decorativo) ao lado, em todas as telas de trabalho — rotas do motorista e do conferente, dia do
+    motorista, cliente novo, conta do cliente, conferência, caixa das rotas, caixa da rota e Quem cobrar;
+  - **etiqueta de situação neutra**: o ícone e a palavra em cinza, sem faixa colorida; só a diferença (falta/sobra
+    de dinheiro ou de garrafão) em vermelho — a cor de destaque fica sendo só o azul;
+  - **lista em linhas** nas listas com valor (pedidos, caixa das rotas, Quem cobrar): um cartão só com fio entre as
+    linhas, ícone de 36px, e o nome quebrando entre palavras (`overflow-wrap: break-word`), nunca "Merca/do";
+  - **Quem cobrar compacto**: o total numa faixa ("A receber" + o número grande na mesma linha; os contadores e o pix
+    a confirmar embaixo), o tipo em pílulas numa fileira (radio de verdade com rótulo de 48px; o foco volta à pílula
+    tocada), a rota num select ao lado do rótulo; cada pendência com o nome e "Deve R$ …" em cima, "de R$ …" e a
+    situação com ícone, a rota e "(há N dias)" embaixo, e **Receber** (abre o formulário só quando tocado) ou
+    **Confirmar** num botão de 48px à direita, com o nome do cliente no texto pro leitor de tela.
+- **Teste:** e2e "quem cobrar mostra a primeira pendência sem rolar e 5 pendências numa tela" e "cada tela de
+  trabalho tem o cabeçalho com a ilustração do ramo" (as duas falham no código de antes). Os três passos do e2e que
+  escolhiam o tipo no select agora tocam a pílula (`label[for=f-tipo-…]`) — mesma conferência, nenhuma afrouxada.
+  Medida honesta: a 327×740, com o botão de 48px em cada linha, cabem **3** pendências na primeira tela (a 1ª inteira
+  sem rolar) e 5 numa tela de rolagem; o item pedia "5 na primeira tela" — o juiz da próxima rodada de designer diz
+  se basta.
+- **Guia web:** `card` (controles independentes como botões nativos, layout pelo espaço do componente),
+  `content-first-noise-reduction` (o formulário secundário atrás de `details`).
+- **Próximo da fila:** a troca de água avariada no cliente (pedido do dono) segue no topo; o passo 2 da proposta
+  (lista em linhas e faixa de resumo nas Rotas do conferente e no extrato) entrou logo abaixo, com `(arquitetura)`.
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/#/pendencias — o total numa faixa, os filtros em
+  pílulas e as pendências em linhas com o botão Receber ao lado; o caminhão pequeno no cabeçalho de toda tela
+  (ex.: #/financeiro). Pasta: `docs/evolucao/2026-12-16-1918-dev`.
+- **Portão:** PASSA — nada piorou em relação a 2026-12-16-1859-dev (conferências no navegador 64 → 66, toque,
+  contraste, texto cortado e rolagem lateral 0).
+- **Prova** (`node loop/cli.js verificar`, commit desta entrada):
+
+```
+  ok — nenhum erro de JavaScript na página
+  tudo certo
+VERDE — node loop/cli.js repetir
+  IGUAL — pedido-com-vazios
+  nada mexeu
+tudo verde
+```
+
 ## 2026-12-16 22:10 — Juiz cego da rodada 8 (ilustração do ramo)
 
 - **Juiz cego** (orquestrador, como manda `loop/papeis/juiz.md`): dois juízes novos, 12 itens divididos, tira-teima com

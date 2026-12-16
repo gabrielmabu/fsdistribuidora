@@ -18,6 +18,9 @@
   const ramo = (classe) => `<img class="ramo${classe ? " " + classe : ""}" src="ramo.svg" alt="" aria-hidden="true" width="320" height="140">`;
   // lista vazia: a ilustração pequena e a frase do que falta
   const vazio = (texto) => `<div class="vazio-ramo">${ramo("pequeno")}<p class="vazio">${texto}</p></div>`;
+  // o cabeçalho comum de toda tela: o título e a linha de quem/quando à esquerda, o caminhão do ramo pequeno à direita
+  // (o título já vem escapado por quem chama)
+  const cabecalho = (titulo, apoio) => `<header class="cab-tela"><div><h1>${titulo}</h1>${apoio ? `<p class="apoio">${apoio}</p>` : ""}</div>${ramo("mini")}</header>`;
   const seloEtapa = (e, extra) => `<span class="selo selo-${e}">${ic(ETAPA_IC[e])}${ETAPA[e]}${extra || ""}</span>`;
   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
@@ -87,7 +90,7 @@
     sub(papel === "motorista" ? "motorista" : "conferente de carga");
     const { rotas } = await api("GET", "api/rotas");
     conteudo.innerHTML = `
-      <h1>${papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje"}</h1>
+      ${cabecalho(papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje")}
       <ul class="lista rotas com-ic">${rotas.map((r) => `
         <li><a href="#/${papel}/${r.id}">
           ${bola("caminhao")}<strong>${esc(r.nome)}</strong>
@@ -103,8 +106,7 @@
     const r = d.resumo;
     const conferida = d.viagem && d.viagem.conferida_em;
     conteudo.innerHTML = `
-      <h1>${esc(d.rota.nome)}</h1>
-      <p class="apoio">${esc(d.rota.motorista)} · placa ${esc(d.viagem ? d.viagem.placa : d.rota.placa)} · ${dataBR(d.data)}</p>
+      ${cabecalho(esc(d.rota.nome), `${esc(d.rota.motorista)} · placa ${esc(d.viagem ? d.viagem.placa : d.rota.placa)} · ${dataBR(d.data)}`)}
       ${!d.viagem || !d.viagem.carga_conferida ? `<p class="cartao aviso">A carga da manhã ainda não foi lançada pelo conferente. Você já pode lançar pedidos.</p>` : ""}
       <section class="resumo" aria-label="Resumo do dia">
         <div><span>${ic("garrafao")}No caminhão</span><strong>${r ? `${r.na_carga_crystal} Crystal · ${r.na_carga_iaia} Iaiá` : "—"}</strong></div>
@@ -316,7 +318,7 @@
   function clienteNovo(rotaId) {
     sub("cliente novo");
     conteudo.innerHTML = `
-      <h1>Cliente novo</h1>
+      ${cabecalho("Cliente novo")}
       <form id="form-cliente" class="cartao" novalidate>
         <div class="campo"><label for="nome">Nome do cliente <span aria-hidden="true">*</span></label>
           <input id="nome" name="nome" required maxlength="80" autocomplete="off"></div>
@@ -347,8 +349,7 @@
     const c = await api("GET", `api/clientes/${id}`);
     sub("conta do cliente");
     conteudo.innerHTML = `
-      <h1>${esc(c.nome)}</h1>
-      <p class="apoio">${esc(c.rota)}${c.endereco ? " · " + esc(c.endereco) : ""}</p>
+      ${cabecalho(esc(c.nome), esc(c.rota) + (c.endereco ? " · " + esc(c.endereco) : ""))}
       <section class="resumo" aria-label="Garrafões em comodato">
         <div><span>${ic("garrafao")}Crystal com o cliente</span><strong id="saldo-crystal">${c.comodato.crystal}</strong></div>
         <div><span>${ic("garrafao")}Iaiá com o cliente</span><strong id="saldo-iaia">${c.comodato.iaia}</strong></div>
@@ -374,8 +375,7 @@
     else if (!v.conferida_em) corpo = formVolta(d);
     else corpo = telaConfronto(d);
     conteudo.innerHTML = `
-      <h1>${esc(d.rota.nome)}</h1>
-      <p class="apoio">${esc(d.rota.motorista)} · ${dataBR(d.data)}</p>
+      ${cabecalho(esc(d.rota.nome), `${esc(d.rota.motorista)} · ${dataBR(d.data)}`)}
       <div id="aviso" role="status">${aviso || ""}</div>
       ${corpo}
       <p><a class="botao" href="#/conferente">Outras rotas</a></p>`;
@@ -468,7 +468,7 @@
   }
 
   // os ajudantes que as telas do financeiro (js/financeiro.js) usam
-  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, ETAPA_IC, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, ramo, vazio, api: (...a) => api(...a) };
+  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, ETAPA_IC, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, ramo, vazio, cabecalho, api: (...a) => api(...a) };
 
   // ── roteador ────────────────────────────────────────────────────────────────────
   async function rotear() {

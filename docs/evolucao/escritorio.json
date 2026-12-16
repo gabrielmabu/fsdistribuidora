@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T22:07:01.573Z",
+  "atualizado": "2026-12-16T22:18:18.665Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 9,
+      "rodadas": 10,
       "pastas": [
+        "2026-12-16-1918-dev",
         "2026-12-16-1859-dev",
         "2026-12-16-1551-dev",
         "2026-12-16-1541-dev",
@@ -32,9 +33,9 @@
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Ilustração do ramo: o caminhão com os garrafões nos respiros, e o valor à direita nas listas",
-        "data": "2026-12-16T21:59:33.819Z",
-        "pasta": "2026-12-16-1859-dev",
+        "titulo": "Padrões comuns de tela e Quem cobrar compacto",
+        "data": "2026-12-16T22:18:06.423Z",
+        "pasta": "2026-12-16-1918-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -75,19 +76,20 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 1,
+      "rodadas": 2,
       "pastas": [
+        "2026-12-16-1918-dev",
         "2026-12-16-1536-dev"
       ],
       "ultima": {
-        "titulo": "Quem cobrar: pendências de todas as rotas pro dono e o financeiro",
-        "data": "2026-12-16T18:36:35.247Z",
-        "pasta": "2026-12-16-1536-dev",
+        "titulo": "Padrões comuns de tela e Quem cobrar compacto",
+        "data": "2026-12-16T22:18:06.423Z",
+        "pasta": "2026-12-16-1918-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 1,
-        "propostas": 1,
+        "rodadas": 2,
+        "propostas": 2,
         "nada_a_propor": 0,
         "acertou": 0,
         "em_parte": 0,
@@ -150,10 +152,10 @@
         "propostas": 2,
         "nada_a_propor": 1,
         "acertou": 0,
-        "em_parte": 0,
+        "em_parte": 1,
         "nao_mexeu": 0,
         "piorou": 0,
-        "entregas_gastas": 0
+        "entregas_gastas": 2
       }
     }
   ]

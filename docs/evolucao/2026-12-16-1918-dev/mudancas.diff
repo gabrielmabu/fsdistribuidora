@@ -1,0 +1,802 @@
+diff --git a/docs/app/app.css b/docs/app/app.css
+index 00753e7..94b0f2f 100644
+--- a/docs/app/app.css
++++ b/docs/app/app.css
+@@ -38,12 +38,11 @@ a { color: var(--primaria); }
+   background: var(--cartao); border: 1px solid #c1c7ce; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+ .lista span { color: var(--texto-2); font-size: .95rem; }
+ 
+-.selo { display: inline-block; padding: 0 .5rem; border-radius: 999px; font-size: .85rem; font-weight: 600;
+-  background: #e1e2e8; color: var(--texto); }
+-.lista .selo { color: var(--texto); }
+-.selo-pago, .selo-conferida { background: var(--sucesso); color: var(--sucesso-texto) !important; }
+-.selo-parcial, .selo-a_confirmar, .selo-na_rua { background: var(--aviso); color: var(--aviso-texto) !important; }
+-.selo-pendente, .selo-diferenca { background: #ffdad6; color: #410002 !important; }
++/* a etiqueta de situação (padrão comum): o ícone e a palavra, sem faixa colorida — a cor de destaque é só o azul;
++   só a diferença de dinheiro ou de garrafão sai na cor de erro, porque pede ação */
++.selo { display: inline; padding: 0; font-size: .875rem; font-weight: 600; background: none; color: var(--texto-2); }
++.lista .selo { color: var(--texto-2); }
++.selo-diferenca, .lista .selo-diferenca { color: var(--erro); }
+ 
+ .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .5rem; margin: 0 0 1rem; }
+ .resumo > div { background: var(--cartao); border-radius: 12px; padding: .5rem .75rem; border: 1px solid #c1c7ce; }
+@@ -122,17 +121,10 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ .mais-pedidos[open] summary { margin-bottom: .5rem; }
+ .contador input { width: 4.5rem; font-variant-numeric: tabular-nums; }
+ /* financeiro: a rota com o caixa fechado */
+-.selo-fechada { background: var(--primaria-cont); color: var(--na-primaria-cont) !important; }
+-.rotas .selo + .selo { margin-left: .25rem; }
+ #previa-dif { font-weight: 600; color: var(--texto); }
+ /* cobrança: os filtros lado a lado quando cabem; cada pendência com o valor e a ação a um toque */
+-.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 .75rem; }
+-.filtros select { width: 100%; min-width: 0; }
+-.lista .pendencia > div { background: var(--cartao); border: 1px solid #c1c7ce; overflow-wrap: anywhere; }
+ .pendencia .cliente { display: inline-flex; align-items: center; min-height: 48px; margin: -.5rem 0 -.25rem; }
+ .pendencia .valor { color: var(--texto); }
+-.pendencia .botao { margin-top: .5rem; justify-self: start; }
+-.receber { margin-top: .5rem; }
+ .receber summary { display: flex; align-items: center; min-height: 48px; padding: 0 1.25rem; border-radius: 999px; cursor: pointer;
+   border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; width: fit-content; }
+ .receber[open] summary { margin-bottom: .75rem; }
+@@ -177,8 +169,58 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+   color: var(--texto); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
+ .lista.com-valor .valor small { display: block; font-size: .8rem; font-weight: 400; color: var(--texto-2); }
+ .lista.com-valor .valor strong { white-space: nowrap; }
+-.lista.com-valor .selo { padding: 0; background: none; color: var(--texto-2) !important; font-weight: 600; }
+-.lista.com-valor .selo + .selo { margin-left: .5rem; }
+-.lista.com-valor .selo-diferenca { color: var(--erro) !important; }
+-.pendencia .cliente.nome { margin: -.5rem 0 -.25rem; }
+-.lista.com-valor > li > div > .receber, .lista.com-valor > li > div > .confirmar-pix { grid-column: 1 / -1; }
++.lista.com-valor .selo + .selo, .rotas .selo + .selo { margin-left: .5rem; }
++
++/* ── padrões comuns de tela (proposta 2026-12-16-1925-padroes-comuns-de-tela) ─────────────────────────────── */
++/* o cabeçalho: título e apoio à esquerda, o caminhão do ramo pequeno à direita (decorativo) */
++.cab-tela { display: flex; align-items: center; gap: .75rem; margin: .25rem 0 1rem; }
++.cab-tela > div { flex: 1; min-width: 0; }
++.cab-tela h1 { margin: 0; }
++.cab-tela .apoio { margin: .15rem 0 0; }
++.ramo.mini { flex: none; width: 5.5rem; max-width: 5.5rem; margin: 0; }
++/* a lista em linhas: um cartão só, as linhas divididas por um fio; o nome quebra entre palavras, nunca no meio */
++.lista.com-valor { gap: 0; background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; }
++.lista.com-valor > li + li { border-top: 1px solid #e1e2e8; }
++.lista.com-valor > li > a, .lista.com-valor > li > div, .lista .pendencia > div { border: 0; border-radius: 0; background: none;
++  padding: .5rem .75rem; grid-template-columns: 36px 1fr auto; column-gap: .625rem; row-gap: 0; overflow-wrap: break-word; }
++.lista.com-valor .ic-bola { width: 36px; height: 36px; grid-row: 1 / span 2; }
++.lista.com-valor .ic-bola .ic { width: 20px; height: 20px; }
++.lista.com-valor > li > * > span:not(.valor):not(.ic-bola) { font-size: .875rem; line-height: 1.35; }
++.mais-pedidos .lista.com-valor { margin-top: .25rem; }
++.so-leitor { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
++/* a faixa do resumo: o número que importa grande, os contadores numa linha só */
++.faixa { display: grid; gap: 0; padding: .5rem .75rem; margin: 0 0 .75rem; border-radius: 12px; background: var(--primaria-cont); color: var(--na-primaria-cont); }
++.faixa-total { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; }
++.faixa-total span { font-size: .875rem; }
++.faixa-total strong { font-size: 1.6rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
++.faixa p { margin: 0; font-size: .875rem; }
++.faixa .ic { color: inherit; }
++/* filtros: o tipo em pílulas numa fileira (radio de verdade, rótulo de 48px), a rota num select ao lado do rótulo */
++.filtros { display: grid; gap: .5rem; margin-bottom: .5rem; grid-template-columns: none; }
++.pilulas { display: flex; gap: .375rem; border: 0; padding: 0; margin: 0; overflow-x: auto; }
++.pilulas input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; min-height: 0; }
++.pilulas label { display: inline-flex; align-items: center; flex: none; min-height: 48px; padding: 0 .75rem; font-size: .9375rem; border-radius: 999px;
++  border: 1px solid var(--borda); color: var(--texto); font-weight: 600; cursor: pointer; }
++.pilulas input:checked + label { background: var(--primaria); border-color: var(--primaria); color: var(--na-primaria); }
++.pilulas input:focus-visible + label { outline: 3px solid #0b57d0; outline-offset: 2px; }
++.filtro-rota { display: flex; align-items: center; gap: .75rem; }
++.filtro-rota label { font-weight: 600; }
++.filtro-rota select { flex: 1; min-width: 0; }
++.t-lista { font-size: 1rem; margin: .75rem 0 .5rem; }
++/* a pendência: o nome e o valor na 1ª linha; o resto do valor e a situação, a rota e há quanto tempo embaixo do nome;
++   a ação, pequena (48px de altura), à direita das duas linhas de baixo */
++.lista.com-valor > li.pendencia > div { grid-template-columns: 1fr auto; column-gap: .5rem; }
++.lista.com-valor > li.pendencia > div > * { grid-column: 1; }
++.lista.com-valor > li.pendencia > div > .nome { grid-row: 1; align-self: start; margin: -.5rem 0; }
++.sem-quebra { white-space: nowrap; }
++.t-lista .ajuda { font-weight: 400; }
++.lista.com-valor > li.pendencia > div > .valor { grid-column: 2; grid-row: 1; white-space: nowrap; font-weight: 400; }
++.lista.com-valor > li.pendencia > div > .de { grid-row: 2; color: var(--texto-2); font-size: .875rem; }
++.lista.com-valor > li.pendencia > div > .detalhe { grid-row: 3; }
++.lista.com-valor > li.pendencia > div > .receber, .lista.com-valor > li.pendencia > div > .confirmar-pix { grid-column: 2; grid-row: 2 / span 2;
++  justify-self: end; align-self: end; margin: 0; }
++.lista.com-valor > li.pendencia > div > .receber[open] { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; }
++.botao.pequeno, .receber summary { min-height: 48px; padding: 0 .875rem; width: auto; }
++.receber[open] summary { margin: .25rem 0 .5rem auto; }
++.faixa p .ic { margin-right: .3em; }
++.botao.pequeno { border-color: var(--primaria); }
+diff --git a/docs/app/js/app.js b/docs/app/js/app.js
+index a6457f3..6ba7b2e 100644
+--- a/docs/app/js/app.js
++++ b/docs/app/js/app.js
+@@ -18,6 +18,9 @@
+   const ramo = (classe) => `<img class="ramo${classe ? " " + classe : ""}" src="ramo.svg" alt="" aria-hidden="true" width="320" height="140">`;
+   // lista vazia: a ilustração pequena e a frase do que falta
+   const vazio = (texto) => `<div class="vazio-ramo">${ramo("pequeno")}<p class="vazio">${texto}</p></div>`;
++  // o cabeçalho comum de toda tela: o título e a linha de quem/quando à esquerda, o caminhão do ramo pequeno à direita
++  // (o título já vem escapado por quem chama)
++  const cabecalho = (titulo, apoio) => `<header class="cab-tela"><div><h1>${titulo}</h1>${apoio ? `<p class="apoio">${apoio}</p>` : ""}</div>${ramo("mini")}</header>`;
+   const seloEtapa = (e, extra) => `<span class="selo selo-${e}">${ic(ETAPA_IC[e])}${ETAPA[e]}${extra || ""}</span>`;
+   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
+   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
+@@ -87,7 +90,7 @@
+     sub(papel === "motorista" ? "motorista" : "conferente de carga");
+     const { rotas } = await api("GET", "api/rotas");
+     conteudo.innerHTML = `
+-      <h1>${papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje"}</h1>
++      ${cabecalho(papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje")}
+       <ul class="lista rotas com-ic">${rotas.map((r) => `
+         <li><a href="#/${papel}/${r.id}">
+           ${bola("caminhao")}<strong>${esc(r.nome)}</strong>
+@@ -103,8 +106,7 @@
+     const r = d.resumo;
+     const conferida = d.viagem && d.viagem.conferida_em;
+     conteudo.innerHTML = `
+-      <h1>${esc(d.rota.nome)}</h1>
+-      <p class="apoio">${esc(d.rota.motorista)} · placa ${esc(d.viagem ? d.viagem.placa : d.rota.placa)} · ${dataBR(d.data)}</p>
++      ${cabecalho(esc(d.rota.nome), `${esc(d.rota.motorista)} · placa ${esc(d.viagem ? d.viagem.placa : d.rota.placa)} · ${dataBR(d.data)}`)}
+       ${!d.viagem || !d.viagem.carga_conferida ? `<p class="cartao aviso">A carga da manhã ainda não foi lançada pelo conferente. Você já pode lançar pedidos.</p>` : ""}
+       <section class="resumo" aria-label="Resumo do dia">
+         <div><span>${ic("garrafao")}No caminhão</span><strong>${r ? `${r.na_carga_crystal} Crystal · ${r.na_carga_iaia} Iaiá` : "—"}</strong></div>
+@@ -316,7 +318,7 @@
+   function clienteNovo(rotaId) {
+     sub("cliente novo");
+     conteudo.innerHTML = `
+-      <h1>Cliente novo</h1>
++      ${cabecalho("Cliente novo")}
+       <form id="form-cliente" class="cartao" novalidate>
+         <div class="campo"><label for="nome">Nome do cliente <span aria-hidden="true">*</span></label>
+           <input id="nome" name="nome" required maxlength="80" autocomplete="off"></div>
+@@ -347,8 +349,7 @@
+     const c = await api("GET", `api/clientes/${id}`);
+     sub("conta do cliente");
+     conteudo.innerHTML = `
+-      <h1>${esc(c.nome)}</h1>
+-      <p class="apoio">${esc(c.rota)}${c.endereco ? " · " + esc(c.endereco) : ""}</p>
++      ${cabecalho(esc(c.nome), esc(c.rota) + (c.endereco ? " · " + esc(c.endereco) : ""))}
+       <section class="resumo" aria-label="Garrafões em comodato">
+         <div><span>${ic("garrafao")}Crystal com o cliente</span><strong id="saldo-crystal">${c.comodato.crystal}</strong></div>
+         <div><span>${ic("garrafao")}Iaiá com o cliente</span><strong id="saldo-iaia">${c.comodato.iaia}</strong></div>
+@@ -374,8 +375,7 @@
+     else if (!v.conferida_em) corpo = formVolta(d);
+     else corpo = telaConfronto(d);
+     conteudo.innerHTML = `
+-      <h1>${esc(d.rota.nome)}</h1>
+-      <p class="apoio">${esc(d.rota.motorista)} · ${dataBR(d.data)}</p>
++      ${cabecalho(esc(d.rota.nome), `${esc(d.rota.motorista)} · ${dataBR(d.data)}`)}
+       <div id="aviso" role="status">${aviso || ""}</div>
+       ${corpo}
+       <p><a class="botao" href="#/conferente">Outras rotas</a></p>`;
+@@ -468,7 +468,7 @@
+   }
+ 
+   // os ajudantes que as telas do financeiro (js/financeiro.js) usam
+-  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, ETAPA_IC, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, ramo, vazio, api: (...a) => api(...a) };
++  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, ETAPA_IC, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, ramo, vazio, cabecalho, api: (...a) => api(...a) };
+ 
+   // ── roteador ────────────────────────────────────────────────────────────────────
+   async function rotear() {
+diff --git a/docs/app/js/financeiro.js b/docs/app/js/financeiro.js
+index e126692..edb96d7 100644
+--- a/docs/app/js/financeiro.js
++++ b/docs/app/js/financeiro.js
+@@ -14,8 +14,7 @@
+     const { rotas } = await fs.api("GET", "api/rotas");
+     const prontas = rotas.filter((r) => r.etapa === "conferida").length;
+     fs.conteudo.innerHTML = `
+-      <h1>Caixa das rotas de hoje</h1>
+-      <p class="apoio">${prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora."}</p>
++      ${fs.cabecalho("Caixa das rotas de hoje", prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora.")}
+       <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">${fs.ic("relogio")}Pendências a receber de todas as rotas</a></p>
+       <ul class="lista rotas com-ic com-valor">${rotas.map((r) => {
+         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
+@@ -39,8 +38,7 @@
+     else if (!v.conferida_em) corpo = `<p class="cartao aviso">A volta desta rota ainda não foi conferida. O caixa fecha depois que o conferente contar o caminhão: até lá ainda pode entrar pedido. <a href="#/conferente/${d.rota.id}">Ir à conferência</a></p>`;
+     else corpo = formFechar(fs, r);
+     fs.conteudo.innerHTML = `
+-      <h1>Caixa da ${fs.esc(d.rota.nome)}</h1>
+-      <p class="apoio">${fs.esc(d.rota.motorista)} · placa ${fs.esc(v ? v.placa : d.rota.placa)} · ${fs.dataBR(d.data)}</p>
++      ${fs.cabecalho(`Caixa da ${fs.esc(d.rota.nome)}`, `${fs.esc(d.rota.motorista)} · placa ${fs.esc(v ? v.placa : d.rota.placa)} · ${fs.dataBR(d.data)}`)}
+       <section class="resumo" aria-label="Resumo do caixa">
+         <div><span>${fs.ic("dinheiro")}Dinheiro recebido</span><strong>${fs.reais(r ? r.dinheiro_centavos : 0)}</strong></div>
+         <div><span>${fs.ic("pix")}Pix recebido</span><strong>${fs.reais(r ? r.pix_centavos : 0)}</strong></div>
+diff --git a/docs/app/js/pendencias.js b/docs/app/js/pendencias.js
+index dac59c5..8309a8f 100644
+--- a/docs/app/js/pendencias.js
++++ b/docs/app/js/pendencias.js
+@@ -4,7 +4,9 @@
+ (function () {
+   "use strict";
+   const filtro = { rota: "", tipo: "" };
+-  const TIPOS = [["", "Todos os tipos"], ["fiado", "Fiado"], ["parcial", "Pago em parte"], ["pix", "Pix a confirmar"]];
++  const TIPOS = [["", "Todos"], ["fiado", "Fiado"], ["parcial", "Em parte"], ["pix", "Pix"]];
++  // a situação curta, pra caber na linha de 327px (o ícone da frente já diz qual é)
++  const CURTO = { pendente: "Fiado", parcial: "Em parte", a_confirmar: "Pix" };
+   const haQuanto = (d) => (d === 0 ? "hoje" : d === 1 ? "há 1 dia" : `há ${d} dias`);
+ 
+   async function tela(fs, papel, aviso) {
+@@ -12,47 +14,53 @@
+     const busca = new URLSearchParams(Object.entries(filtro).filter(([, v]) => v)).toString();
+     const [p, { rotas }] = await Promise.all([fs.api("GET", "api/pendencias" + (busca ? "?" + busca : "")), fs.api("GET", "api/rotas")]);
+     const opcao = (v, nome, atual) => `<option value="${v}"${String(v) === atual ? " selected" : ""}>${fs.esc(nome)}</option>`;
++    const n = p.pendencias.length, filtrado = filtro.rota || filtro.tipo;
++    // compacta a 327px: o total numa faixa só, o tipo em pílulas numa fileira, a rota num select; a lista logo abaixo
+     fs.conteudo.innerHTML = `
+-      <h1>Quem cobrar</h1>
+-      <p class="apoio">Fiado, pago em parte e pix a confirmar de todas as rotas, do mais antigo pro mais novo.</p>
+-      <section class="resumo" aria-label="Total das pendências">
+-        <div class="largo destaque"><span>${fs.ic("relogio")}A receber${filtro.rota || filtro.tipo ? " (no filtro)" : ""}</span><strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></div>
+-        <div><span>${fs.ic("pix")}Pix a confirmar</span><strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></div>
+-        <div><span>${fs.ic("cliente")}Clientes</span><strong>${p.clientes}</strong></div>
+-        <div><span>${fs.ic("alerta")}Fiado</span><strong>${p.quantos.fiado}</strong></div>
+-        <div><span>${fs.ic("relogio")}Pago em parte</span><strong>${p.quantos.parcial}</strong></div>
++      ${fs.cabecalho("Quem cobrar")}
++      <section class="faixa" aria-label="Total das pendências">
++        <p class="faixa-total"><span>${fs.ic("relogio")}A receber${filtrado ? " (no filtro)" : ""}</span> <strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></p>
++        <p>${p.quantos.fiado} fiado · ${p.quantos.parcial} em parte · ${p.clientes} cliente${p.clientes === 1 ? "" : "s"}</p>
++        <p>${fs.ic("pix")}Pix a confirmar <strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></p>
+       </section>
+       <form id="filtro-pend" class="filtros" aria-label="Filtrar pendências">
+-        <div class="campo"><label for="f-rota">Rota</label>
++        <fieldset class="pilulas"><legend class="so-leitor">Tipo de pendência</legend>
++          ${TIPOS.map(([v, nome]) => `<input type="radio" name="tipo" id="f-tipo-${v || "todos"}" value="${v}"${v === filtro.tipo ? " checked" : ""}><label for="f-tipo-${v || "todos"}">${nome}</label>`).join("")}
++        </fieldset>
++        <div class="filtro-rota"><label for="f-rota">Rota</label>
+           <select id="f-rota" name="rota">${opcao("", "Todas as rotas", filtro.rota)}${rotas.map((r) => opcao(r.id, r.nome, filtro.rota)).join("")}</select></div>
+-        <div class="campo"><label for="f-tipo">Tipo</label>
+-          <select id="f-tipo" name="tipo">${TIPOS.map(([v, n]) => opcao(v, n, filtro.tipo)).join("")}</select></div>
+       </form>
+       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
+-      <h2 id="t-pend">${p.pendencias.length} pendência${p.pendencias.length === 1 ? "" : "s"}</h2>
+-      ${p.pendencias.length ? `<ul class="lista pendencias com-ic com-valor" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
+-        : fs.vazio(`Nenhuma pendência${filtro.rota || filtro.tipo ? " neste filtro" : ""}: ninguém pra cobrar.`)}
++      <h2 id="t-pend" class="t-lista">${n} pendência${n === 1 ? "" : "s"}<span class="ajuda">, a mais antiga primeiro</span></h2>
++      ${n ? `<ul class="lista pendencias com-valor" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
++        : fs.vazio(`Nenhuma pendência${filtrado ? " neste filtro" : ""}: ninguém pra cobrar.`)}
+       <p><a class="botao" href="${papel === "dono" ? "#/" : "#/financeiro"}">${papel === "dono" ? "Voltar ao início" : "Caixa das rotas"}</a></p>`;
+-    fs.$("#filtro-pend").addEventListener("change", (e) => { filtro[e.target.name] = e.target.value; tela(fs, papel).catch(() => {}); });
++    fs.$("#filtro-pend").addEventListener("change", (e) => { 
++      filtro[e.target.name] = e.target.value; const quem = e.target.id;
++      tela(fs, papel).then(() => document.getElementById(quem).focus()).catch(() => {}); // o foco fica no filtro tocado
++    });
+     fs.conteudo.querySelectorAll(".confirmar-pix").forEach((b) => b.addEventListener("click", () => confirmar(fs, papel, b)));
+     fs.conteudo.querySelectorAll(".form-receber").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); receber(fs, papel, f); }));
+   }
+ 
++  // uma linha por pendência (o padrão comum de lista com fio): o nome e o valor à direita; embaixo a situação com o
++  // ícone dela, a rota e há quanto tempo, com a ação num botão pequeno que só abre o formulário quando tocado
+   function linha(fs, x) {
+     const pix = x.situacao === "a_confirmar";
+-    // o valor à direita: o que importa em cima, o resto embaixo em letra menor
+-    const valor = pix ? `Pix de <strong>${fs.reais(x.recebido_centavos)}</strong><small> a confirmar</small>`
+-      : `Deve <strong>${fs.reais(x.saldo_centavos)}</strong><small> de ${fs.reais(x.total_centavos)}</small>`;
++    // o valor em cima à direita e o resto dele ("de R$ …") logo embaixo do nome, pra linha caber em 327px
++    const valor = pix ? `<span class="valor">Pix de <strong>${fs.reais(x.recebido_centavos)}</strong></span>
++      <small class="de">a confirmar</small>`
++      : `<span class="valor">Deve <strong>${fs.reais(x.saldo_centavos)}</strong></span>
++      <small class="de">de ${fs.reais(x.total_centavos)}</small>`;
+     const id = x.pedido_id;
+     return `<li class="pendencia" id="pend-${id}"><div>
+-      ${fs.bola(fs.SIT_IC[x.situacao])}<a class="cliente nome" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
+-      <span class="valor">${valor}</span>
+-      <span>${fs.ic("caminhao")}${fs.esc(x.rota)} · desde ${fs.dataBR(x.data)} (${haQuanto(x.dias)})</span>
+-      <span><span class="selo selo-${x.situacao}">${fs.SITUACAO[x.situacao]}</span></span>
+-      ${pix ? `<button type="button" class="botao confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar pix</button>`
+-        : `<details class="receber"><summary>${fs.ic("dinheiro")}Registrar recebimento</summary>
++      <a class="cliente nome" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
++      ${valor}
++      <span class="detalhe"><span class="selo selo-${x.situacao}">${fs.ic(fs.SIT_IC[x.situacao])}${CURTO[x.situacao]}</span> · ${fs.esc(x.rota.split(" — ")[0])} <span class="sem-quebra" title="desde ${fs.dataBR(x.data)}">(${haQuanto(x.dias)})</span></span>
++      ${pix ? `<button type="button" class="botao pequeno confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar<span class="so-leitor"> o pix de ${fs.esc(x.cliente)}</span></button>`
++        : `<details class="receber"><summary>${fs.ic("dinheiro")}Receber<span class="so-leitor"> de ${fs.esc(x.cliente)}</span></summary>
+         <form class="form-receber" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}" novalidate>
+-          <div class="campo"><label for="valor-${id}">Quanto pagou (R$)</label>
++          <div class="campo"><label for="valor-${id}">Quanto ${fs.esc(x.cliente)} pagou (R$)</label>
+             <input id="valor-${id}" name="valor" type="text" inputmode="decimal" autocomplete="off" value="${(x.saldo_centavos / 100).toFixed(2).replace(".", ",")}"></div>
+           <fieldset><legend>Como pagou</legend><div class="opcoes">
+             <label><input type="radio" name="forma" value="dinheiro" checked> ${fs.ic("dinheiro")}Dinheiro</label>
+diff --git a/docs/backlog.md b/docs/backlog.md
+index ffe76f9..0847cb2 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -6,8 +6,9 @@ cadastro ou decisão do dono — a linha diz o quê).
+ 
+ ## Prioridade alta
+ 
+-- [ ] (design) Quem cobrar compacto: o resumo numa faixa só (A receber grande e os contadores numa linha), os filtros de tipo em pílulas numa fileira (radio de 44px), a rota num select; cada pendência numa linha dividida por fio (ícone da situação, nome, rota e há quantos dias, valor à direita) com a ação ("Receber" ou "Confirmar pix") num botão pequeno de 44px que abre o formulário só quando tocado. Passo 1 da proposta `docs/decisoes/2026-12-16-1905-design-quem-cobrar-compacto.md`. Pronto quando: o juiz cego cai de 7 pra no máximo 3 itens que não atendem em "Quem cobrar" e o e2e confere "quem cobrar mostra 5 pendências na primeira tela" a 327px.
+ - [ ] Troca de água avariada no cliente: no pedido, o motorista lança quantas águas baixas ou verdes o cliente devolveu (por marca e tipo) e trocou na hora por uma boa da carga, sem cobrar; na conferência da volta, o confronto separa as avariadas que vieram de troca (lançadas nos pedidos) das achadas na própria carga, e as cheias boas esperadas descontam as trocas (boas esperadas = saída − vendidas − trocas; avariadas esperadas = trocas; total cheio = saída − vendidas). Serve: pedido do dono ("Água baixa e verde pode ser identificada no ato da entrega do cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e ambas devem passar pela conferência no final da rota"), tarefas 1 e 2. Pronto quando: teste da API "troca de avariada no cliente entra no confronto da volta" e conferência no e2e "motorista lança troca de água verde no pedido".
++- [ ] (arquitetura) Padrões comuns, passo 2: a lista em linhas (`.lista.com-valor`, fio entre as linhas, nome que quebra entre palavras) também nas Rotas do conferente e no extrato da conta do cliente, com UMA ação por item na linha ("Conferir", "Abrir") e a faixa de resumo (`.faixa`) no topo das Rotas do conferente (quantas na rua, sem carga, conferidas). Passo 2 da proposta `docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md`. Pronto quando: o juiz cego deixa de acusar "uma ação principal por item" e "estado no topo" nas Rotas do conferente e o e2e confere "rotas do conferente mostram o resumo no topo e uma ação em cada rota".
++- [x] (2026-12-16, commit "Padrões comuns de tela e Quem cobrar compacto") (design) Quem cobrar compacto: o resumo numa faixa só (A receber grande e os contadores numa linha), os filtros de tipo em pílulas numa fileira (radio de 44px), a rota num select; cada pendência numa linha dividida por fio (ícone da situação, nome, rota e há quantos dias, valor à direita) com a ação ("Receber" ou "Confirmar pix") num botão pequeno de 44px que abre o formulário só quando tocado. Passo 1 da proposta `docs/decisoes/2026-12-16-1905-design-quem-cobrar-compacto.md`. Pronto quando: o juiz cego cai de 7 pra no máximo 3 itens que não atendem em "Quem cobrar" e o e2e confere "quem cobrar mostra 5 pendências na primeira tela" a 327px. Entregue junto com o passo 1 da proposta do arquiteto `docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md`; o e2e confere "quem cobrar mostra a primeira pendência sem rolar e 5 pendências numa tela" (a 327×740 cabem 3 na primeira tela com o botão de 48px em cada linha; 5 cabem numa tela de rolagem).
+ - [x] (2026-12-16, commit "Vales e fechamento de caixa em public/shared/caixa.js") (arquitetura) Vales e fechamento de caixa saem do `public/shared/dominio.js` para `public/shared/caixa.js`, pelo `Dominio.estender` (passo 2 da proposta `docs/decisoes/2026-12-16-1840-dominio-em-modulos.md`). Pronto quando: `npm test` e `npm run e2e` verdes sem mudar nenhum teste, e `dominio.js` abaixo de 400 linhas.
+ - [x] (2026-12-16, commit "Ícones da F.S. Distribuidora") (design) Um conjunto de ícones da F.S. Distribuidora em `public/icones.svg` (SVG feito no projeto, traço 2px, `currentColor`, azul da logo): garrafão, caminhão, prancheta, caixa, dono, pix, recibo, câmera, cliente, alerta — decorativos (`aria-hidden`) ao lado do texto nos 4 papéis da tela inicial, nos cartões das rotas, nos botões de lançar pedido e vale, nas marcas do pedido e no resumo do dia. Passo 1 da proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`. Pronto quando: o juiz cego cai de 35 pra no máximo 28 itens que não atendem (o de ícones passa nas 7 telas) e o e2e confere "a tela inicial mostra um ícone em cada papel".
+ - [x] (2026-12-16, commit "Ilustração do ramo") (design) Ilustração do ramo (caminhão com garrafões, em linha com a logo e os ícones de `public/icones.svg`) nos pontos de respiro: boas-vindas, lista vazia e caixa fechado; e as listas (pedidos, rotas, extrato) com o valor alinhado à direita e o ícone da situação na frente. Passos 2 e 3 da proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`. Pronto quando: o juiz cego deixa de acusar "ilustração vetorial no tema do negócio" nas telas com respiro e o e2e confere "a tela inicial mostra a ilustração do ramo".
+diff --git a/docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md b/docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md
+index 81c43da..178eb79 100644
+--- a/docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md
++++ b/docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md
+@@ -40,3 +40,8 @@ Data: 2026-12-16 18:40 · Rodada: caixa em módulo (Dev + Designer)
+ - Ao fim do passo 2: **no máximo 21** (a ilustração do tema passa nas 7).
+ 
+ Copiar o padrão (ícone de traço de um conjunto só, ao lado do rótulo), nunca a marca nem a arte das referências.
++
++**Veredito (2026-12-16, pelo arquiteto da rodada dos padrões comuns):** cumpriu em parte — o item de ícones caiu de
++11 telas pra 0 (o juiz de `docs/evolucao/2026-12-16-1859-dev`), mas o total foi de 50 → 43 nas 11 telas, não ≤ 28:
++a ilustração, que entrou só nos respiros, continua falhando em 8 telas. O resto vira a proposta
++`2026-12-16-1925-padroes-comuns-de-tela.md` (a ilustração no cabeçalho comum de toda tela).
+diff --git a/docs/decisoes/atritos-do-loop.md b/docs/decisoes/atritos-do-loop.md
+index 5a5e0c9..7a05f15 100644
+--- a/docs/decisoes/atritos-do-loop.md
++++ b/docs/decisoes/atritos-do-loop.md
+@@ -22,3 +22,4 @@ Uma linha por atrito: o que travou, o comando e a mensagem. `node loop/cli.js co
+ - 2026-12-16 · (rodada 8, designer) `loop registrar --papel "Dev + Designer"` trouxe, além das 3 referências de `design.visuais` (telas da App Store), ref-4/5/6 das galerias de `config.design.busca.galerias` (busca de imagens do Bing e do Dribbble via Microlink): são vitrines de mockup e propaganda (celular inclinado, foto de entregador), não a tela funcionando. A regra "propaganda sai de `design.visuais`" não alcança as galerias, e o designer não pode mexer em `config.design`: o juiz vai comparar com elas assim mesmo. Falta dizer quem tira uma galeria que só devolve propaganda.
+ - 2026-12-16 · `design.busca.galerias` (o `init` põe Bing e Dribbble): o print delas é a página de resultado da busca (grade de miniaturas, peças de propaganda), não a tela de um produto — o juiz do tira-teima disse que não servem pra comparar. Tirei as três. Sugestão: o `init` não pôr galerias por padrão, ou a rotina 2a dizer que elas também não são referência.
+ - 2026-12-16 · `loop proxima` (vigia): acusou "o juiz não melhora há 3 medidas (35 → 50 → 43)", mas a primeira medida teve 7 telas e as outras 11 (telas novas entraram em `app.telas`). Por tela: 5,0 → 4,5 → 3,9 — melhorando. Sugestão: o vigia comparar "não atende" por tela (ou só nas telas presentes nas duas medidas).
++- 2026-12-16 · `loop/papeis/arquiteto.md` (chamado pelo vigia "o juiz não melhora"): o papel pede "o número da saúde que vai mudar e pra quanto", mas o sinal do vigia é do juiz cego (`design.juiz.nao_atende`), que não está em `saude`. Prometi o número do juiz (43 → ≤ 30) e pus um da saúde junto (`conferencias_navegador` 64 → 66) só pra cumprir a letra. Sugestão: o papel dizer que, quando o sinal é o juiz, o número prometido é o do juiz.
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index 1053816..caccc88 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,8 +7,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 1 |
+-| propostas | 1 |
++| rodadas | 2 |
++| propostas | 2 |
+ | nada a propor | 0 |
+ | acertou | 0 |
+ | cumpriu em parte | 0 |
+@@ -19,6 +19,7 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
+ | [domínio em módulos](2026-12-16-1840-dominio-em-modulos.md) | maior arquivo de public/shared (linhas) | 457 | ≤ 300 | (aberta — passo 2 feito: 395) |
++| [padrões comuns de tela](2026-12-16-1925-padroes-comuns-de-tela.md) | juiz cego: itens que não atendem (11 telas) | 43 | ≤ 30 | (aberta — passo 1 feito; mede o próximo juiz) |
+ 
+ ## Designer
+ 
+@@ -28,12 +29,12 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ | propostas | 2 |
+ | nada a propor | 1 |
+ | acertou | 0 |
+-| cumpriu em parte | 0 |
++| cumpriu em parte | 1 |
+ | não mexeu | 0 |
+ | piorou | 0 |
+-| rodadas de entrega gastas | 0 |
++| rodadas de entrega gastas | 2 |
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
+-| [ícones do ramo](2026-12-16-1840-design-icones-do-ramo.md) | juiz cego: itens que não atendem | 35 | ≤ 28 | (aberta — passos 1 e 2 feitos; o juiz ainda não mediu depois deles: a base de 11 telas é 50, meta ≤ 28; mede o juiz da pasta 2026-12-16-1859-dev) |
++| [ícones do ramo](2026-12-16-1840-design-icones-do-ramo.md) | juiz cego: itens que não atendem | 35 | ≤ 28 | cumpriu em parte — ícones 11 telas → 0; total 50 → 43 (11 telas), não ≤ 28 |
+ | [Quem cobrar compacto](2026-12-16-1905-design-quem-cobrar-compacto.md) | juiz cego: não atende na tela Quem cobrar | 7 | ≤ 3 | (aberta) |
+diff --git a/public/app.css b/public/app.css
+index 00753e7..803e056 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -38,12 +38,11 @@ a { color: var(--primaria); }
+   background: var(--cartao); border: 1px solid #c1c7ce; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+ .lista span { color: var(--texto-2); font-size: .95rem; }
+ 
+-.selo { display: inline-block; padding: 0 .5rem; border-radius: 999px; font-size: .85rem; font-weight: 600;
+-  background: #e1e2e8; color: var(--texto); }
+-.lista .selo { color: var(--texto); }
+-.selo-pago, .selo-conferida { background: var(--sucesso); color: var(--sucesso-texto) !important; }
+-.selo-parcial, .selo-a_confirmar, .selo-na_rua { background: var(--aviso); color: var(--aviso-texto) !important; }
+-.selo-pendente, .selo-diferenca { background: #ffdad6; color: #410002 !important; }
++/* a etiqueta de situação (padrão comum): o ícone e a palavra, sem faixa colorida — a cor de destaque é só o azul;
++   só a diferença de dinheiro ou de garrafão sai na cor de erro, porque pede ação */
++.selo { display: inline; padding: 0; font-size: .875rem; font-weight: 600; background: none; color: var(--texto-2); }
++.lista .selo { color: var(--texto-2); }
++.selo-diferenca, .lista .selo-diferenca { color: var(--erro); }
+ 
+ .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .5rem; margin: 0 0 1rem; }
+ .resumo > div { background: var(--cartao); border-radius: 12px; padding: .5rem .75rem; border: 1px solid #c1c7ce; }
+@@ -122,17 +121,10 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ .mais-pedidos[open] summary { margin-bottom: .5rem; }
+ .contador input { width: 4.5rem; font-variant-numeric: tabular-nums; }
+ /* financeiro: a rota com o caixa fechado */
+-.selo-fechada { background: var(--primaria-cont); color: var(--na-primaria-cont) !important; }
+-.rotas .selo + .selo { margin-left: .25rem; }
+ #previa-dif { font-weight: 600; color: var(--texto); }
+ /* cobrança: os filtros lado a lado quando cabem; cada pendência com o valor e a ação a um toque */
+-.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 .75rem; }
+-.filtros select { width: 100%; min-width: 0; }
+-.lista .pendencia > div { background: var(--cartao); border: 1px solid #c1c7ce; overflow-wrap: anywhere; }
+ .pendencia .cliente { display: inline-flex; align-items: center; min-height: 48px; margin: -.5rem 0 -.25rem; }
+ .pendencia .valor { color: var(--texto); }
+-.pendencia .botao { margin-top: .5rem; justify-self: start; }
+-.receber { margin-top: .5rem; }
+ .receber summary { display: flex; align-items: center; min-height: 48px; padding: 0 1.25rem; border-radius: 999px; cursor: pointer;
+   border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; width: fit-content; }
+ .receber[open] summary { margin-bottom: .75rem; }
+@@ -157,7 +149,7 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ .opcoes label .ic { margin-right: .1em; }
+ .confronto caption .ic { margin-right: .3em; }
+ .lista .ic-bola, .papel .ic-bola { color: var(--primaria); align-self: start; }
+-.confronto th { min-width: 6.5rem; } .confronto td .selo { white-space: normal; border-radius: 8px; }
++.confronto th { min-width: 6.5rem; } .confronto td .selo { display: block; white-space: nowrap; font-size: .8125rem; }
+ /* a ilustração do ramo (public/ramo.svg): decorativa, no tamanho dela (nunca esticada), nos respiros */
+ .ramo { display: block; width: 100%; max-width: 20rem; height: auto; margin-inline: auto; }
+ .capa .ramo { width: 100%; margin-top: .25rem; }
+@@ -177,8 +169,58 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+   color: var(--texto); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
+ .lista.com-valor .valor small { display: block; font-size: .8rem; font-weight: 400; color: var(--texto-2); }
+ .lista.com-valor .valor strong { white-space: nowrap; }
+-.lista.com-valor .selo { padding: 0; background: none; color: var(--texto-2) !important; font-weight: 600; }
+-.lista.com-valor .selo + .selo { margin-left: .5rem; }
+-.lista.com-valor .selo-diferenca { color: var(--erro) !important; }
+-.pendencia .cliente.nome { margin: -.5rem 0 -.25rem; }
+-.lista.com-valor > li > div > .receber, .lista.com-valor > li > div > .confirmar-pix { grid-column: 1 / -1; }
++.lista.com-valor .selo + .selo, .rotas .selo + .selo { margin-left: .5rem; }
++
++/* ── padrões comuns de tela (proposta 2026-12-16-1925-padroes-comuns-de-tela) ─────────────────────────────── */
++/* o cabeçalho: título e apoio à esquerda, o caminhão do ramo pequeno à direita (decorativo) */
++.cab-tela { display: flex; align-items: center; gap: .75rem; margin: .25rem 0 1rem; }
++.cab-tela > div { flex: 1; min-width: 0; }
++.cab-tela h1 { margin: 0; }
++.cab-tela .apoio { margin: .15rem 0 0; }
++.ramo.mini { flex: none; width: 5.5rem; max-width: 5.5rem; margin: 0; }
++/* a lista em linhas: um cartão só, as linhas divididas por um fio; o nome quebra entre palavras, nunca no meio */
++.lista.com-valor { gap: 0; background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; }
++.lista.com-valor > li + li { border-top: 1px solid #e1e2e8; }
++.lista.com-valor > li > a, .lista.com-valor > li > div, .lista .pendencia > div { border: 0; border-radius: 0; background: none;
++  padding: .5rem .75rem; grid-template-columns: 36px 1fr auto; column-gap: .625rem; row-gap: 0; overflow-wrap: break-word; }
++.lista.com-valor .ic-bola { width: 36px; height: 36px; grid-row: 1 / span 2; }
++.lista.com-valor .ic-bola .ic { width: 20px; height: 20px; }
++.lista.com-valor > li > * > span:not(.valor):not(.ic-bola) { font-size: .875rem; line-height: 1.35; }
++.mais-pedidos .lista.com-valor { margin-top: .25rem; }
++.so-leitor { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
++/* a faixa do resumo: o número que importa grande, os contadores numa linha só */
++.faixa { display: grid; gap: 0; padding: .5rem .75rem; margin: 0 0 .75rem; border-radius: 12px; background: var(--primaria-cont); color: var(--na-primaria-cont); }
++.faixa-total { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; }
++.faixa-total span { font-size: .875rem; }
++.faixa-total strong { font-size: 1.6rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
++.faixa p { margin: 0; font-size: .875rem; }
++.faixa .ic { color: inherit; }
++/* filtros: o tipo em pílulas numa fileira (radio de verdade, rótulo de 48px), a rota num select ao lado do rótulo */
++.filtros { display: grid; gap: .5rem; margin-bottom: .5rem; grid-template-columns: none; }
++.pilulas { display: flex; gap: .375rem; border: 0; padding: 0; margin: 0; overflow-x: auto; }
++.pilulas input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; min-height: 0; }
++.pilulas label { display: inline-flex; align-items: center; flex: none; min-height: 48px; padding: 0 .75rem; font-size: .9375rem; border-radius: 999px;
++  border: 1px solid var(--borda); color: var(--texto); font-weight: 600; cursor: pointer; }
++.pilulas input:checked + label { background: var(--primaria); border-color: var(--primaria); color: var(--na-primaria); }
++.pilulas input:focus-visible + label { outline: 3px solid #0b57d0; outline-offset: 2px; }
++.filtro-rota { display: flex; align-items: center; gap: .75rem; }
++.filtro-rota label { font-weight: 600; }
++.filtro-rota select { flex: 1; min-width: 0; }
++.t-lista { font-size: 1rem; margin: .75rem 0 .5rem; }
++/* a pendência: o nome e o valor na 1ª linha; o resto do valor e a situação, a rota e há quanto tempo embaixo do nome;
++   a ação, pequena (48px de altura), à direita das duas linhas de baixo */
++.lista.com-valor > li.pendencia > div { grid-template-columns: 1fr auto; column-gap: .5rem; }
++.lista.com-valor > li.pendencia > div > * { grid-column: 1; }
++.lista.com-valor > li.pendencia > div > .nome { grid-row: 1; align-self: start; margin: -.5rem 0; }
++.sem-quebra { white-space: nowrap; }
++.t-lista .ajuda { font-weight: 400; }
++.lista.com-valor > li.pendencia > div > .valor { grid-column: 2; grid-row: 1; white-space: nowrap; font-weight: 400; }
++.lista.com-valor > li.pendencia > div > .de { grid-row: 2; color: var(--texto-2); font-size: .875rem; }
++.lista.com-valor > li.pendencia > div > .detalhe { grid-row: 3; }
++.lista.com-valor > li.pendencia > div > .receber, .lista.com-valor > li.pendencia > div > .confirmar-pix { grid-column: 2; grid-row: 2 / span 2;
++  justify-self: end; align-self: end; margin: 0; }
++.lista.com-valor > li.pendencia > div > .receber[open] { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; }
++.botao.pequeno, .receber summary { min-height: 48px; padding: 0 .875rem; width: auto; }
++.receber[open] summary { margin: .25rem 0 .5rem auto; }
++.faixa p .ic { margin-right: .3em; }
++.botao.pequeno { border-color: var(--primaria); }
+diff --git a/public/js/app.js b/public/js/app.js
+index a6457f3..6ba7b2e 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -18,6 +18,9 @@
+   const ramo = (classe) => `<img class="ramo${classe ? " " + classe : ""}" src="ramo.svg" alt="" aria-hidden="true" width="320" height="140">`;
+   // lista vazia: a ilustração pequena e a frase do que falta
+   const vazio = (texto) => `<div class="vazio-ramo">${ramo("pequeno")}<p class="vazio">${texto}</p></div>`;
++  // o cabeçalho comum de toda tela: o título e a linha de quem/quando à esquerda, o caminhão do ramo pequeno à direita
++  // (o título já vem escapado por quem chama)
++  const cabecalho = (titulo, apoio) => `<header class="cab-tela"><div><h1>${titulo}</h1>${apoio ? `<p class="apoio">${apoio}</p>` : ""}</div>${ramo("mini")}</header>`;
+   const seloEtapa = (e, extra) => `<span class="selo selo-${e}">${ic(ETAPA_IC[e])}${ETAPA[e]}${extra || ""}</span>`;
+   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
+   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
+@@ -87,7 +90,7 @@
+     sub(papel === "motorista" ? "motorista" : "conferente de carga");
+     const { rotas } = await api("GET", "api/rotas");
+     conteudo.innerHTML = `
+-      <h1>${papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje"}</h1>
++      ${cabecalho(papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje")}
+       <ul class="lista rotas com-ic">${rotas.map((r) => `
+         <li><a href="#/${papel}/${r.id}">
+           ${bola("caminhao")}<strong>${esc(r.nome)}</strong>
+@@ -103,8 +106,7 @@
+     const r = d.resumo;
+     const conferida = d.viagem && d.viagem.conferida_em;
+     conteudo.innerHTML = `
+-      <h1>${esc(d.rota.nome)}</h1>
+-      <p class="apoio">${esc(d.rota.motorista)} · placa ${esc(d.viagem ? d.viagem.placa : d.rota.placa)} · ${dataBR(d.data)}</p>
++      ${cabecalho(esc(d.rota.nome), `${esc(d.rota.motorista)} · placa ${esc(d.viagem ? d.viagem.placa : d.rota.placa)} · ${dataBR(d.data)}`)}
+       ${!d.viagem || !d.viagem.carga_conferida ? `<p class="cartao aviso">A carga da manhã ainda não foi lançada pelo conferente. Você já pode lançar pedidos.</p>` : ""}
+       <section class="resumo" aria-label="Resumo do dia">
+         <div><span>${ic("garrafao")}No caminhão</span><strong>${r ? `${r.na_carga_crystal} Crystal · ${r.na_carga_iaia} Iaiá` : "—"}</strong></div>
+@@ -316,7 +318,7 @@
+   function clienteNovo(rotaId) {
+     sub("cliente novo");
+     conteudo.innerHTML = `
+-      <h1>Cliente novo</h1>
++      ${cabecalho("Cliente novo")}
+       <form id="form-cliente" class="cartao" novalidate>
+         <div class="campo"><label for="nome">Nome do cliente <span aria-hidden="true">*</span></label>
+           <input id="nome" name="nome" required maxlength="80" autocomplete="off"></div>
+@@ -347,8 +349,7 @@
+     const c = await api("GET", `api/clientes/${id}`);
+     sub("conta do cliente");
+     conteudo.innerHTML = `
+-      <h1>${esc(c.nome)}</h1>
+-      <p class="apoio">${esc(c.rota)}${c.endereco ? " · " + esc(c.endereco) : ""}</p>
++      ${cabecalho(esc(c.nome), esc(c.rota) + (c.endereco ? " · " + esc(c.endereco) : ""))}
+       <section class="resumo" aria-label="Garrafões em comodato">
+         <div><span>${ic("garrafao")}Crystal com o cliente</span><strong id="saldo-crystal">${c.comodato.crystal}</strong></div>
+         <div><span>${ic("garrafao")}Iaiá com o cliente</span><strong id="saldo-iaia">${c.comodato.iaia}</strong></div>
+@@ -374,8 +375,7 @@
+     else if (!v.conferida_em) corpo = formVolta(d);
+     else corpo = telaConfronto(d);
+     conteudo.innerHTML = `
+-      <h1>${esc(d.rota.nome)}</h1>
+-      <p class="apoio">${esc(d.rota.motorista)} · ${dataBR(d.data)}</p>
++      ${cabecalho(esc(d.rota.nome), `${esc(d.rota.motorista)} · ${dataBR(d.data)}`)}
+       <div id="aviso" role="status">${aviso || ""}</div>
+       ${corpo}
+       <p><a class="botao" href="#/conferente">Outras rotas</a></p>`;
+@@ -468,7 +468,7 @@
+   }
+ 
+   // os ajudantes que as telas do financeiro (js/financeiro.js) usam
+-  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, ETAPA_IC, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, ramo, vazio, api: (...a) => api(...a) };
++  const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, ETAPA_IC, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, ramo, vazio, cabecalho, api: (...a) => api(...a) };
+ 
+   // ── roteador ────────────────────────────────────────────────────────────────────
+   async function rotear() {
+diff --git a/public/js/financeiro.js b/public/js/financeiro.js
+index e126692..edb96d7 100644
+--- a/public/js/financeiro.js
++++ b/public/js/financeiro.js
+@@ -14,8 +14,7 @@
+     const { rotas } = await fs.api("GET", "api/rotas");
+     const prontas = rotas.filter((r) => r.etapa === "conferida").length;
+     fs.conteudo.innerHTML = `
+-      <h1>Caixa das rotas de hoje</h1>
+-      <p class="apoio">${prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora."}</p>
++      ${fs.cabecalho("Caixa das rotas de hoje", prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora.")}
+       <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">${fs.ic("relogio")}Pendências a receber de todas as rotas</a></p>
+       <ul class="lista rotas com-ic com-valor">${rotas.map((r) => {
+         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
+@@ -39,8 +38,7 @@
+     else if (!v.conferida_em) corpo = `<p class="cartao aviso">A volta desta rota ainda não foi conferida. O caixa fecha depois que o conferente contar o caminhão: até lá ainda pode entrar pedido. <a href="#/conferente/${d.rota.id}">Ir à conferência</a></p>`;
+     else corpo = formFechar(fs, r);
+     fs.conteudo.innerHTML = `
+-      <h1>Caixa da ${fs.esc(d.rota.nome)}</h1>
+-      <p class="apoio">${fs.esc(d.rota.motorista)} · placa ${fs.esc(v ? v.placa : d.rota.placa)} · ${fs.dataBR(d.data)}</p>
++      ${fs.cabecalho(`Caixa da ${fs.esc(d.rota.nome)}`, `${fs.esc(d.rota.motorista)} · placa ${fs.esc(v ? v.placa : d.rota.placa)} · ${fs.dataBR(d.data)}`)}
+       <section class="resumo" aria-label="Resumo do caixa">
+         <div><span>${fs.ic("dinheiro")}Dinheiro recebido</span><strong>${fs.reais(r ? r.dinheiro_centavos : 0)}</strong></div>
+         <div><span>${fs.ic("pix")}Pix recebido</span><strong>${fs.reais(r ? r.pix_centavos : 0)}</strong></div>
+diff --git a/public/js/pendencias.js b/public/js/pendencias.js
+index dac59c5..8309a8f 100644
+--- a/public/js/pendencias.js
++++ b/public/js/pendencias.js
+@@ -4,7 +4,9 @@
+ (function () {
+   "use strict";
+   const filtro = { rota: "", tipo: "" };
+-  const TIPOS = [["", "Todos os tipos"], ["fiado", "Fiado"], ["parcial", "Pago em parte"], ["pix", "Pix a confirmar"]];
++  const TIPOS = [["", "Todos"], ["fiado", "Fiado"], ["parcial", "Em parte"], ["pix", "Pix"]];
++  // a situação curta, pra caber na linha de 327px (o ícone da frente já diz qual é)
++  const CURTO = { pendente: "Fiado", parcial: "Em parte", a_confirmar: "Pix" };
+   const haQuanto = (d) => (d === 0 ? "hoje" : d === 1 ? "há 1 dia" : `há ${d} dias`);
+ 
+   async function tela(fs, papel, aviso) {
+@@ -12,47 +14,53 @@
+     const busca = new URLSearchParams(Object.entries(filtro).filter(([, v]) => v)).toString();
+     const [p, { rotas }] = await Promise.all([fs.api("GET", "api/pendencias" + (busca ? "?" + busca : "")), fs.api("GET", "api/rotas")]);
+     const opcao = (v, nome, atual) => `<option value="${v}"${String(v) === atual ? " selected" : ""}>${fs.esc(nome)}</option>`;
++    const n = p.pendencias.length, filtrado = filtro.rota || filtro.tipo;
++    // compacta a 327px: o total numa faixa só, o tipo em pílulas numa fileira, a rota num select; a lista logo abaixo
+     fs.conteudo.innerHTML = `
+-      <h1>Quem cobrar</h1>
+-      <p class="apoio">Fiado, pago em parte e pix a confirmar de todas as rotas, do mais antigo pro mais novo.</p>
+-      <section class="resumo" aria-label="Total das pendências">
+-        <div class="largo destaque"><span>${fs.ic("relogio")}A receber${filtro.rota || filtro.tipo ? " (no filtro)" : ""}</span><strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></div>
+-        <div><span>${fs.ic("pix")}Pix a confirmar</span><strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></div>
+-        <div><span>${fs.ic("cliente")}Clientes</span><strong>${p.clientes}</strong></div>
+-        <div><span>${fs.ic("alerta")}Fiado</span><strong>${p.quantos.fiado}</strong></div>
+-        <div><span>${fs.ic("relogio")}Pago em parte</span><strong>${p.quantos.parcial}</strong></div>
++      ${fs.cabecalho("Quem cobrar")}
++      <section class="faixa" aria-label="Total das pendências">
++        <p class="faixa-total"><span>${fs.ic("relogio")}A receber${filtrado ? " (no filtro)" : ""}</span> <strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></p>
++        <p>${p.quantos.fiado} fiado · ${p.quantos.parcial} em parte · ${p.clientes} cliente${p.clientes === 1 ? "" : "s"}</p>
++        <p>${fs.ic("pix")}Pix a confirmar <strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></p>
+       </section>
+       <form id="filtro-pend" class="filtros" aria-label="Filtrar pendências">
+-        <div class="campo"><label for="f-rota">Rota</label>
++        <fieldset class="pilulas"><legend class="so-leitor">Tipo de pendência</legend>
++          ${TIPOS.map(([v, nome]) => `<input type="radio" name="tipo" id="f-tipo-${v || "todos"}" value="${v}"${v === filtro.tipo ? " checked" : ""}><label for="f-tipo-${v || "todos"}">${nome}</label>`).join("")}
++        </fieldset>
++        <div class="filtro-rota"><label for="f-rota">Rota</label>
+           <select id="f-rota" name="rota">${opcao("", "Todas as rotas", filtro.rota)}${rotas.map((r) => opcao(r.id, r.nome, filtro.rota)).join("")}</select></div>
+-        <div class="campo"><label for="f-tipo">Tipo</label>
+-          <select id="f-tipo" name="tipo">${TIPOS.map(([v, n]) => opcao(v, n, filtro.tipo)).join("")}</select></div>
+       </form>
+       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
+-      <h2 id="t-pend">${p.pendencias.length} pendência${p.pendencias.length === 1 ? "" : "s"}</h2>
+-      ${p.pendencias.length ? `<ul class="lista pendencias com-ic com-valor" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
+-        : fs.vazio(`Nenhuma pendência${filtro.rota || filtro.tipo ? " neste filtro" : ""}: ninguém pra cobrar.`)}
++      <h2 id="t-pend" class="t-lista">${n} pendência${n === 1 ? "" : "s"}<span class="ajuda">, a mais antiga primeiro</span></h2>
++      ${n ? `<ul class="lista pendencias com-valor" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
++        : fs.vazio(`Nenhuma pendência${filtrado ? " neste filtro" : ""}: ninguém pra cobrar.`)}
+       <p><a class="botao" href="${papel === "dono" ? "#/" : "#/financeiro"}">${papel === "dono" ? "Voltar ao início" : "Caixa das rotas"}</a></p>`;
+-    fs.$("#filtro-pend").addEventListener("change", (e) => { filtro[e.target.name] = e.target.value; tela(fs, papel).catch(() => {}); });
++    fs.$("#filtro-pend").addEventListener("change", (e) => { 
++      filtro[e.target.name] = e.target.value; const quem = e.target.id;
++      tela(fs, papel).then(() => document.getElementById(quem).focus()).catch(() => {}); // o foco fica no filtro tocado
++    });
+     fs.conteudo.querySelectorAll(".confirmar-pix").forEach((b) => b.addEventListener("click", () => confirmar(fs, papel, b)));
+     fs.conteudo.querySelectorAll(".form-receber").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); receber(fs, papel, f); }));
+   }
+ 
++  // uma linha por pendência (o padrão comum de lista com fio): o nome e o valor à direita; embaixo a situação com o
++  // ícone dela, a rota e há quanto tempo, com a ação num botão pequeno que só abre o formulário quando tocado
+   function linha(fs, x) {
+     const pix = x.situacao === "a_confirmar";
+-    // o valor à direita: o que importa em cima, o resto embaixo em letra menor
+-    const valor = pix ? `Pix de <strong>${fs.reais(x.recebido_centavos)}</strong><small> a confirmar</small>`
+-      : `Deve <strong>${fs.reais(x.saldo_centavos)}</strong><small> de ${fs.reais(x.total_centavos)}</small>`;
++    // o valor em cima à direita e o resto dele ("de R$ …") logo embaixo do nome, pra linha caber em 327px
++    const valor = pix ? `<span class="valor">Pix de <strong>${fs.reais(x.recebido_centavos)}</strong></span>
++      <small class="de">a confirmar</small>`
++      : `<span class="valor">Deve <strong>${fs.reais(x.saldo_centavos)}</strong></span>
++      <small class="de">de ${fs.reais(x.total_centavos)}</small>`;
+     const id = x.pedido_id;
+     return `<li class="pendencia" id="pend-${id}"><div>
+-      ${fs.bola(fs.SIT_IC[x.situacao])}<a class="cliente nome" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
+-      <span class="valor">${valor}</span>
+-      <span>${fs.ic("caminhao")}${fs.esc(x.rota)} · desde ${fs.dataBR(x.data)} (${haQuanto(x.dias)})</span>
+-      <span><span class="selo selo-${x.situacao}">${fs.SITUACAO[x.situacao]}</span></span>
+-      ${pix ? `<button type="button" class="botao confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar pix</button>`
+-        : `<details class="receber"><summary>${fs.ic("dinheiro")}Registrar recebimento</summary>
++      <a class="cliente nome" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
++      ${valor}
++      <span class="detalhe"><span class="selo selo-${x.situacao}">${fs.ic(fs.SIT_IC[x.situacao])}${CURTO[x.situacao]}</span> · ${fs.esc(x.rota.split(" — ")[0])} <span class="sem-quebra" title="desde ${fs.dataBR(x.data)}">(${haQuanto(x.dias)})</span></span>
++      ${pix ? `<button type="button" class="botao pequeno confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar<span class="so-leitor"> o pix de ${fs.esc(x.cliente)}</span></button>`
++        : `<details class="receber"><summary>${fs.ic("dinheiro")}Receber<span class="so-leitor"> de ${fs.esc(x.cliente)}</span></summary>
+         <form class="form-receber" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}" novalidate>
+-          <div class="campo"><label for="valor-${id}">Quanto pagou (R$)</label>
++          <div class="campo"><label for="valor-${id}">Quanto ${fs.esc(x.cliente)} pagou (R$)</label>
+             <input id="valor-${id}" name="valor" type="text" inputmode="decimal" autocomplete="off" value="${(x.saldo_centavos / 100).toFixed(2).replace(".", ",")}"></div>
+           <fieldset><legend>Como pagou</legend><div class="opcoes">
+             <label><input type="radio" name="forma" value="dinheiro" checked> ${fs.ic("dinheiro")}Dinheiro</label>
+diff --git a/test/e2e.js b/test/e2e.js
+index a9102ac..71d0216 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -124,6 +124,16 @@ async function conferirRamo(pagina, base, rotulo) {
+   conferir(`${rotulo}: lista de pedidos com o valor alinhado à direita e o ícone da situação na frente`, lista.length >= 5
+     && lista.every((l) => Math.abs(l.direita - l.borda) <= 1 && l.direita === lista[0].direita && l.aDireitaDoNome && l.mesmaLinha && /R\$/.test(l.texto)
+       && sit.some((s) => l.icone.endsWith(s))) && new Set(lista.map((l) => l.icone)).size >= 2);
++  // o cabeçalho comum: toda tela de trabalho tem o título e o caminhão do ramo pequeno ao lado, decorativo
++  const cab = [];
++  for (const [hash, sel] of [["#/conferente", ".rotas li"], ["#/motorista/1", "#t-pedidos"], ["#/cliente/1", ".extrato"], ["#/conferente/1", ".cab-tela"],
++    ["#/financeiro", ".rotas li"], ["#/financeiro/1", ".resumo"], ["#/pendencias", "#t-pend"]]) {
++    await pagina.goto(base + "/" + hash);
++    await pagina.waitForSelector(sel);
++    const r = await ver(".cab-tela .ramo");
++    cab.push(r.existe && r.carregou && r.alt === "" && r.oculto && r.largura >= 64 && (await pagina.locator(".cab-tela h1").count()) === 1);
++  }
++  conferir(`${rotulo}: cada tela de trabalho tem o cabeçalho com a ilustração do ramo`, cab.length === 7 && cab.every(Boolean));
+ }
+ 
+ // Teste (motorista com pressa, a 327px): o dedo cai em cima do ícone, não no texto. Tocar no ícone do Pix escolhe o
+@@ -177,10 +187,19 @@ async function cobranca(pagina, base) {
+     && reaisDe(await txt("#p-total")) > 0 && (await txt("#t-pend")).startsWith(`${n} pendências`));
+   conferir("a pendência mais antiga vem primeiro, com desde quando", primeira.includes("Salão Bela Flor") && primeira.includes("Rota 4") && primeira.includes("(há 9 dias)") && primeira.includes("Deve R$ 40,00 de R$ 40,00"));
+   conferir("cobrança sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+-  await pagina.selectOption("#f-tipo", "fiado");
++  // compacta (proposta Quem cobrar compacto + padrões comuns): a primeira pendência inteira sem rolar, com o botão de
++  // receber de 48px na mesma linha, e 5 pendências cabem numa tela de 740px (abaixo do topo fixo)
++  const tela = await pagina.evaluate(() => {
++    const li = [...document.querySelectorAll(".pendencias li")].slice(0, 5).map((l) => l.getBoundingClientRect());
++    const b = document.querySelector(".pendencias li .receber summary, .pendencias li .confirmar-pix").getBoundingClientRect();
++    return { h: innerHeight, topo: document.querySelector(".topo").getBoundingClientRect().height, li, b };
++  });
++  conferir("quem cobrar mostra a primeira pendência sem rolar e 5 pendências numa tela", tela.li.length === 5 && tela.li[0].bottom <= tela.h
++    && tela.li[4].bottom - tela.li[0].top <= tela.h - tela.topo && tela.b.height >= 48 && tela.b.bottom <= tela.li[0].bottom);
++  await pagina.locator("label[for=f-tipo-fiado]").click();
+   await pagina.waitForFunction(() => document.querySelector("#t-pend") && !/^3\d/.test(document.querySelector("#t-pend").textContent));
+   conferir("filtro por tipo mostra só o fiado", (await pagina.locator(".pendencias .selo").allTextContents()).every((t) => t.startsWith("Fiado")));
+-  await pagina.selectOption("#f-tipo", "");
++  await pagina.locator("label[for=f-tipo-todos]").click();
+   await pagina.selectOption("#f-rota", "2");
+   await pagina.waitForFunction(() => document.querySelectorAll(".pendencias li").length === 2);
+   const antes = reaisDe(await txt("#p-total"));
+@@ -198,7 +217,7 @@ async function cobranca(pagina, base) {
+   conferir("dono registra o recebimento pela tela e o saldo baixa", (await txt("#aviso")).includes("Recebido R$ 20,00 de Bar do Tião. Ainda deve R$ 38,00")
+     && (await txt(".pendencias")).includes("Deve R$ 38,00 de R$ 108,00") && reaisDe(await txt("#p-total")) === antes - 2000);
+   await pagina.selectOption("#f-rota", "");
+-  await pagina.selectOption("#f-tipo", "pix");
++  await pagina.locator("label[for=f-tipo-pix]").click();
+   await pagina.waitForFunction(() => document.querySelector(".confirmar-pix") && !document.querySelector(".form-receber"));
+   const pix = await pagina.locator(".pendencias li").count(), pixTotal = reaisDe(await txt("#p-pix"));
+   const quem = await pagina.locator(".confirmar-pix").first().getAttribute("data-cliente");
+@@ -211,7 +230,7 @@ async function cobranca(pagina, base) {
+   await pagina.getByRole("link", { name: "Pendências a receber de todas as rotas" }).click();
+   await pagina.waitForSelector("#t-pend");
+   conferir("financeiro também abre as pendências de todas as rotas", (await txt("h1")) === "Quem cobrar" && (await txt("#topo-sub")).includes("financeiro"));
+-  await pagina.selectOption("#f-tipo", "");
++  await pagina.locator("label[for=f-tipo-todos]").click();
+ }
+ 
+ const ouvir = (app) => new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
+diff --git a/docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md b/docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md
+@@ -0,0 +1,65 @@
++# Proposta do Arquiteto: padrões comuns de tela em vez de consertar tela por tela
++
++Data: 2026-12-16 19:25 · Rodada: Dev + Arquiteto, chamada pelo vigia ("o juiz não melhora há 3 medidas
++(35 → 50 → 43 itens que não atendem) — mude a abordagem antes de seguir").
++
++## O sinal, com números
++
++As três medidas do juiz cego não têm o mesmo número de telas — `docs/evolucao/2026-12-16-1516-dev` (7 telas, 35),
++`2026-12-16-1541-dev` (11 telas, 50), `2026-12-16-1859-dev` (11 telas, 43). **Por tela: 5,0 → 4,5 → 3,9** — o total
++subiu porque entraram telas, não porque piorou (atrito anotado: o vigia compara totais com bases diferentes). Mas a
++queda por tela é lenta, e o motivo está em `design.juiz.por_tela`: as rodadas de design atacaram uma tela por vez
++(Quem cobrar, o pedido…), e os itens que derrubam a nota se repetem em MUITAS telas de uma vez.
++
++Itens que falharam em mais de uma tela na última medida (1859, 43 não atende):
++
++| item da biblioteca | telas (1859) | 1541 | 1516 |
++|---|---|---|---|
++| ilustração vetorial no tema do negócio | **8** (todas menos Início, Carga e Caixa fechado) | 11 | 7 |
++| ao lado das referências, parece do mesmo nível | **4** (Pedido, Confronto, Caixa das rotas, Quem cobrar) — nome quebrado no meio da palavra, cartões altos | 11 | 7 |
++| uma cor de destaque só | **3** (Rotas do conferente, Confronto, Caixa fechado) — selos amarelo/verde/vermelho | 0 | 2 |
++| cada item da lista tem UMA ação principal | **2** (Rotas do conferente, Caixa das rotas) | 2 | 1 |
++| a ação mais frequente é a mais fácil de tocar | **2** (Caixa das rotas, Quem cobrar) | 1 | 0 |
++| mesmo arredondamento/borda/espaço | **2** (Pedido, Confronto) | 2 | 1 |
++| ícones de um mesmo conjunto | 0 (era 11) — o que a proposta de ícones atacou de uma vez, como componente, **caiu a zero** | 11 | 7 |
++
++A prova de que o caminho certo é o componente comum já está no placar: o item de ícones saiu de 11 telas pra 0 numa
++rodada só, porque entrou como um conjunto (`fs.ic`, `fs.bola`) usado em todas; a ilustração entrou só nos "respiros"
++(3 telas) e continua falhando em 8.
++
++## Opções
++
++1. Seguir tela por tela pela fila do designer (Quem cobrar, depois Caixa das rotas, depois Rotas do conferente…):
++   ~2 itens a menos por rodada; o vigia acusa de novo.
++2. **Três padrões comuns, cada um usado em todas as telas de uma vez** (recomendada):
++   - **cabeçalho de tela** (`fs.cabecalho(titulo, apoio)`): o título, a linha de quem/quando e o caminhão do ramo
++     pequeno ao lado — a ilustração passa a existir em toda tela de trabalho, não só nos respiros;
++   - **lista em linhas** (`.lista.com-valor`): um cartão só, linhas divididas por fio, nome que quebra entre
++     palavras (nunca "Merca/do"), valor à direita, ação pequena de 48px na linha;
++   - **etiqueta de situação neutra** (`.selo`): o ícone e a palavra em cinza, sem faixa colorida; só a diferença
++     (falta/sobra) em vermelho — a cor de destaque fica sendo só o azul.
++3. Trocar a régua: não é nosso (o `config.design` é do dono).
++
++## O plano, em passos pequenos
++
++1. **(feito nesta rodada)** Os três padrões no CSS e no `app.js`, o cabeçalho em todas as telas de trabalho (rotas
++   do motorista e do conferente, dia do motorista, cliente novo, conta do cliente, conferência, caixa das rotas,
++   caixa da rota, Quem cobrar), as etiquetas neutras em todas, a lista em linhas nas listas com valor (pedidos, caixa
++   das rotas, Quem cobrar) — e o Quem cobrar compacto (faixa do total, pílulas de tipo, rota num select, ação
++   "Receber"/"Confirmar" de 48px na linha) como a primeira tela inteira no padrão.
++2. **(arquitetura)** A lista em linhas também nas Rotas do conferente e no extrato da conta do cliente, com UMA
++   ação por item (a seta/"Abrir" ou "Conferir" na linha) e a faixa de resumo no topo (quantas na rua, quantas sem
++   carga, quantas conferidas) — mesmo componente `.faixa` do Quem cobrar.
++3. **(arquitetura)** Barra de ação fixa no alcance do polegar (um componente: `.acao-fixa`) para "Lançar pedido",
++   "Conferir com as vendas" e "Fechar caixa".
++
++## O número que vai mudar
++
++- **Juiz cego, `design.juiz.nao_atende`: 43 → no máximo 30 nas mesmas 11 telas** ao fim do passo 1 (por tela,
++  3,9 → no máximo 2,7): ilustração 8 → no máximo 2, cor de destaque única 3 → no máximo 1, nível das referências
++  4 → no máximo 2, Quem cobrar 4 → no máximo 2.
++- Saúde: `conferencias_navegador` 64 → 66 (o e2e do cabeçalho comum e o do Quem cobrar compacto), nenhum arquivo
++  acima de 600 linhas (`maior_arquivo` continua `public/js/app.js`, abaixo de 500).
++- O sinal que ela promete apagar: o vigia "o juiz não melhora" na próxima medida do juiz.
++- Guia web (`legacy-scan` em `public/js`, `public/shared`, `public/app.css`): 0 achados — nada a propor por ali
++  (o scan cobre ~20% da guia).

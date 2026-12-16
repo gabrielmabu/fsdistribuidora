@@ -4,7 +4,9 @@
 (function () {
   "use strict";
   const filtro = { rota: "", tipo: "" };
-  const TIPOS = [["", "Todos os tipos"], ["fiado", "Fiado"], ["parcial", "Pago em parte"], ["pix", "Pix a confirmar"]];
+  const TIPOS = [["", "Todos"], ["fiado", "Fiado"], ["parcial", "Em parte"], ["pix", "Pix"]];
+  // a situação curta, pra caber na linha de 327px (o ícone da frente já diz qual é)
+  const CURTO = { pendente: "Fiado", parcial: "Em parte", a_confirmar: "Pix" };
   const haQuanto = (d) => (d === 0 ? "hoje" : d === 1 ? "há 1 dia" : `há ${d} dias`);
 
   async function tela(fs, papel, aviso) {
@@ -12,47 +14,53 @@
     const busca = new URLSearchParams(Object.entries(filtro).filter(([, v]) => v)).toString();
     const [p, { rotas }] = await Promise.all([fs.api("GET", "api/pendencias" + (busca ? "?" + busca : "")), fs.api("GET", "api/rotas")]);
     const opcao = (v, nome, atual) => `<option value="${v}"${String(v) === atual ? " selected" : ""}>${fs.esc(nome)}</option>`;
+    const n = p.pendencias.length, filtrado = filtro.rota || filtro.tipo;
+    // compacta a 327px: o total numa faixa só, o tipo em pílulas numa fileira, a rota num select; a lista logo abaixo
     fs.conteudo.innerHTML = `
-      <h1>Quem cobrar</h1>
-      <p class="apoio">Fiado, pago em parte e pix a confirmar de todas as rotas, do mais antigo pro mais novo.</p>
-      <section class="resumo" aria-label="Total das pendências">
-        <div class="largo destaque"><span>${fs.ic("relogio")}A receber${filtro.rota || filtro.tipo ? " (no filtro)" : ""}</span><strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></div>
-        <div><span>${fs.ic("pix")}Pix a confirmar</span><strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></div>
-        <div><span>${fs.ic("cliente")}Clientes</span><strong>${p.clientes}</strong></div>
-        <div><span>${fs.ic("alerta")}Fiado</span><strong>${p.quantos.fiado}</strong></div>
-        <div><span>${fs.ic("relogio")}Pago em parte</span><strong>${p.quantos.parcial}</strong></div>
+      ${fs.cabecalho("Quem cobrar")}
+      <section class="faixa" aria-label="Total das pendências">
+        <p class="faixa-total"><span>${fs.ic("relogio")}A receber${filtrado ? " (no filtro)" : ""}</span> <strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></p>
+        <p>${p.quantos.fiado} fiado · ${p.quantos.parcial} em parte · ${p.clientes} cliente${p.clientes === 1 ? "" : "s"}</p>
+        <p>${fs.ic("pix")}Pix a confirmar <strong id="p-pix">${fs.reais(p.a_confirmar_centavos)}</strong></p>
       </section>
       <form id="filtro-pend" class="filtros" aria-label="Filtrar pendências">
-        <div class="campo"><label for="f-rota">Rota</label>
+        <fieldset class="pilulas"><legend class="so-leitor">Tipo de pendência</legend>
+          ${TIPOS.map(([v, nome]) => `<input type="radio" name="tipo" id="f-tipo-${v || "todos"}" value="${v}"${v === filtro.tipo ? " checked" : ""}><label for="f-tipo-${v || "todos"}">${nome}</label>`).join("")}
+        </fieldset>
+        <div class="filtro-rota"><label for="f-rota">Rota</label>
           <select id="f-rota" name="rota">${opcao("", "Todas as rotas", filtro.rota)}${rotas.map((r) => opcao(r.id, r.nome, filtro.rota)).join("")}</select></div>
-        <div class="campo"><label for="f-tipo">Tipo</label>
-          <select id="f-tipo" name="tipo">${TIPOS.map(([v, n]) => opcao(v, n, filtro.tipo)).join("")}</select></div>
       </form>
       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
-      <h2 id="t-pend">${p.pendencias.length} pendência${p.pendencias.length === 1 ? "" : "s"}</h2>
-      ${p.pendencias.length ? `<ul class="lista pendencias com-ic com-valor" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
-        : fs.vazio(`Nenhuma pendência${filtro.rota || filtro.tipo ? " neste filtro" : ""}: ninguém pra cobrar.`)}
+      <h2 id="t-pend" class="t-lista">${n} pendência${n === 1 ? "" : "s"}<span class="ajuda">, a mais antiga primeiro</span></h2>
+      ${n ? `<ul class="lista pendencias com-valor" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
+        : fs.vazio(`Nenhuma pendência${filtrado ? " neste filtro" : ""}: ninguém pra cobrar.`)}
       <p><a class="botao" href="${papel === "dono" ? "#/" : "#/financeiro"}">${papel === "dono" ? "Voltar ao início" : "Caixa das rotas"}</a></p>`;
-    fs.$("#filtro-pend").addEventListener("change", (e) => { filtro[e.target.name] = e.target.value; tela(fs, papel).catch(() => {}); });
+    fs.$("#filtro-pend").addEventListener("change", (e) => { 
+      filtro[e.target.name] = e.target.value; const quem = e.target.id;
+      tela(fs, papel).then(() => document.getElementById(quem).focus()).catch(() => {}); // o foco fica no filtro tocado
+    });
     fs.conteudo.querySelectorAll(".confirmar-pix").forEach((b) => b.addEventListener("click", () => confirmar(fs, papel, b)));
     fs.conteudo.querySelectorAll(".form-receber").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); receber(fs, papel, f); }));
   }
 
+  // uma linha por pendência (o padrão comum de lista com fio): o nome e o valor à direita; embaixo a situação com o
+  // ícone dela, a rota e há quanto tempo, com a ação num botão pequeno que só abre o formulário quando tocado
   function linha(fs, x) {
     const pix = x.situacao === "a_confirmar";
-    // o valor à direita: o que importa em cima, o resto embaixo em letra menor
-    const valor = pix ? `Pix de <strong>${fs.reais(x.recebido_centavos)}</strong><small> a confirmar</small>`
-      : `Deve <strong>${fs.reais(x.saldo_centavos)}</strong><small> de ${fs.reais(x.total_centavos)}</small>`;
+    // o valor em cima à direita e o resto dele ("de R$ …") logo embaixo do nome, pra linha caber em 327px
+    const valor = pix ? `<span class="valor">Pix de <strong>${fs.reais(x.recebido_centavos)}</strong></span>
+      <small class="de">a confirmar</small>`
+      : `<span class="valor">Deve <strong>${fs.reais(x.saldo_centavos)}</strong></span>
+      <small class="de">de ${fs.reais(x.total_centavos)}</small>`;
     const id = x.pedido_id;
     return `<li class="pendencia" id="pend-${id}"><div>
-      ${fs.bola(fs.SIT_IC[x.situacao])}<a class="cliente nome" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
-      <span class="valor">${valor}</span>
-      <span>${fs.ic("caminhao")}${fs.esc(x.rota)} · desde ${fs.dataBR(x.data)} (${haQuanto(x.dias)})</span>
-      <span><span class="selo selo-${x.situacao}">${fs.SITUACAO[x.situacao]}</span></span>
-      ${pix ? `<button type="button" class="botao confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar pix</button>`
-        : `<details class="receber"><summary>${fs.ic("dinheiro")}Registrar recebimento</summary>
+      <a class="cliente nome" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
+      ${valor}
+      <span class="detalhe"><span class="selo selo-${x.situacao}">${fs.ic(fs.SIT_IC[x.situacao])}${CURTO[x.situacao]}</span> · ${fs.esc(x.rota.split(" — ")[0])} <span class="sem-quebra" title="desde ${fs.dataBR(x.data)}">(${haQuanto(x.dias)})</span></span>
+      ${pix ? `<button type="button" class="botao pequeno confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar<span class="so-leitor"> o pix de ${fs.esc(x.cliente)}</span></button>`
+        : `<details class="receber"><summary>${fs.ic("dinheiro")}Receber<span class="so-leitor"> de ${fs.esc(x.cliente)}</span></summary>
         <form class="form-receber" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}" novalidate>
-          <div class="campo"><label for="valor-${id}">Quanto pagou (R$)</label>
+          <div class="campo"><label for="valor-${id}">Quanto ${fs.esc(x.cliente)} pagou (R$)</label>
             <input id="valor-${id}" name="valor" type="text" inputmode="decimal" autocomplete="off" value="${(x.saldo_centavos / 100).toFixed(2).replace(".", ",")}"></div>
           <fieldset><legend>Como pagou</legend><div class="opcoes">
             <label><input type="radio" name="forma" value="dinheiro" checked> ${fs.ic("dinheiro")}Dinheiro</label>
