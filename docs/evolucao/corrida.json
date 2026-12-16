@@ -228,9 +228,26 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar, portão, diário e commit",
    "rodada": 5
+  },
+  {
+   "hora": "2026-12-16T18:37:58.525Z",
+   "tipo": "fim_rodada",
+   "texto": "quem cobrar: pendências de todas as rotas pro dono e o financeiro",
+   "commit": "2c94d87",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/#/pendencias",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-16T18:38:03.381Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "(arquitetura) vales e caixa para public/shared/caixa.js",
+   "rodada": 6
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:36:24.078Z"
+ "atualizado": "2026-12-16T18:38:03.381Z"
 }

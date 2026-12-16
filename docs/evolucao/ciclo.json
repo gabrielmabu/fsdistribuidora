@@ -1,5 +1,5 @@
 {
-  "topo": "Acompanhamento de pendências pro dono e o financeiro: fiado, pago em parte e pix a confirmar de todas as rotas, com o recebimento depois (to",
-  "rodadas": 6,
+  "topo": "(arquitetura) Vales e fechamento de caixa saem do `public/shared/dominio.js` para `public/shared/caixa.js`, pelo `Dominio.estender` (passo 2",
+  "rodadas": 7,
   "vezes": 1
 }
