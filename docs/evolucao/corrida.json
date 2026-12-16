@@ -476,9 +476,17 @@
    "tipo": "passo",
    "texto": "Passo 3: diário, backlog, site e commit",
    "rodada": 10
+  },
+  {
+   "hora": "2026-12-16T22:25:23.845Z",
+   "tipo": "fim_rodada",
+   "commit": "c1e619b",
+   "portao": "PASSA",
+   "tokens": 169461,
+   "rodada": 10
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T22:24:40.542Z"
+ "atualizado": "2026-12-16T22:25:23.845Z"
 }
