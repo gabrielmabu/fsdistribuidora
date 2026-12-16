@@ -103,9 +103,19 @@
    "tipo": "passo",
    "texto": "Passo 3: diário, backlog, placar do designer, site e commit",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-16T18:18:07.887Z",
+   "tipo": "fim_rodada",
+   "texto": "escala real de ~700 águas por caminhão, digitadas direto",
+   "commit": "4f9f4e8",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/#/conferente/3",
+   "tokens": 164067,
+   "rodada": 2
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:17:12.870Z"
+ "atualizado": "2026-12-16T18:18:07.887Z"
 }
