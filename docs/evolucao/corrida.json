@@ -269,9 +269,19 @@
    "tipo": "passo",
    "texto": "Passo 3: fechar a rodada — verificar, registrar, portão, diário, commit",
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-16T18:45:35.077Z",
+   "tipo": "fim_rodada",
+   "texto": "vales e caixa em módulo próprio; botão da foto no estilo do app",
+   "commit": "2a30ed8",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/#/motorista/1",
+   "tokens": 142259,
+   "rodada": 6
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:41:18.711Z"
+ "atualizado": "2026-12-16T18:45:35.077Z"
 }
