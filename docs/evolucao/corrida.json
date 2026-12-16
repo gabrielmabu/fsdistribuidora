@@ -370,9 +370,18 @@
    "tipo": "passo",
    "texto": "Designer: referências conferidas (ref-1 a 3 são telas; 4 a 6 galerias); rodando o portão",
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-16T22:07:30.698Z",
+   "tipo": "fim_rodada",
+   "texto": "ilustração do ramo; juiz cego 50 → 43",
+   "commit": "88a7164",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/",
+   "rodada": 8
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T22:00:10.668Z"
+ "atualizado": "2026-12-16T22:07:30.698Z"
 }

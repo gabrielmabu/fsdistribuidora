@@ -413,20 +413,7 @@
         "Conta de garrafões do cliente": "customer account ledger mobile app",
         "Confronto da volta com as vendas": "inventory reconciliation mobile screen"
       },
-      "galerias": [
-        {
-          "modelo": "https://www.bing.com/images/search?q={q}",
-          "consulta": "water delivery distributor app ui"
-        },
-        {
-          "modelo": "https://www.bing.com/images/search?q={q}",
-          "consulta": "water delivery distributor app mobile design"
-        },
-        {
-          "modelo": "https://dribbble.com/search/{q-}",
-          "consulta": "water delivery distributor app"
-        }
-      ]
+      "galerias": []
     },
     "telas": {
       "Início": "pagina-inicial",

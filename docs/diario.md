@@ -2,6 +2,18 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+
+## 2026-12-16 22:10 — Juiz cego da rodada 8 (ilustração do ramo)
+
+- **Juiz cego** (orquestrador, como manda `loop/papeis/juiz.md`): dois juízes novos, 12 itens divididos, tira-teima com
+  um terceiro: **43 não atendem** (a medição anterior, 2026-12-16-1541-dev, deu 50). `loop portao` de novo: **PASSA**.
+- **Referências conferidas** (`design.referencias_visuais`): ref-1 (DBP Drive, a tela da entrega), ref-2 (mInventory,
+  a contagem) e ref-3 (Ledger Book, o extrato do cliente) vieram e são telas de produto. ref-4, ref-5 e ref-6 eram as
+  galerias de `design.busca.galerias` (duas buscas de imagem do Bing e uma busca do Dribbble) — páginas de resultado
+  de busca e peças de propaganda, não telas: saíram (`design.busca.galerias` vazia), como o dono pediu.
+- **Proposta do designer** no topo da Prioridade alta: `docs/decisoes/2026-12-16-1905-design-quem-cobrar-compacto.md`
+  (tela "Quem cobrar": 7 → no máximo 3 não atende).
+
 ## 2026-12-16 19:00 — Ilustração do ramo: o caminhão com os garrafões nos respiros, e o valor à direita nas listas (Dev + Designer)
 
 - **Entrou (passos 2 e 3 da proposta `docs/decisoes/2026-12-16-1840-design-icones-do-ramo.md`):** `public/ramo.svg`,

@@ -618,7 +618,8 @@
         "telas_com_rolagem_lateral": 0,
         "fontes_fora_da_escala": 7,
         "espacos_fora_da_grade": 21,
-        "cores_fora_da_paleta": 0
+        "cores_fora_da_paleta": 0,
+        "padroes_nao_atende_juiz": 43
       },
       "padroes": {
         "Início": {
@@ -1248,7 +1249,879 @@
           "tela": "Galeria — dribbble.com",
           "origem": "busca \"water delivery distributor app\" → site (via Microlink): https://dribbble.com/search/water-delivery-distributor-app"
         }
-      ]
+      ],
+      "juiz": {
+        "cego": true,
+        "juizes": 3,
+        "quando": "2026-12-16T22:04:38.644Z",
+        "por_tela": {
+          "Início": {
+            "nao_atende": 3,
+            "nao_se_ve": 0,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "Diz em uma frase o que é e pra quem é, no topo",
+                "atende": false,
+                "prova": "juiz 1: false — A frase que diz o que é e pra quem é só aparece no meio da tela, abaixo do logo grande e do caminhão; no topo há só o nome e 'distribuidora de água'. / juiz 2: true — Sem rolar, abaixo do logo e do caminhão, a frase 'O sistema da F.S. Distribuidora pra quem toca as 7 rotas de água Crystal e Iaiá 20L: motorista, conferente de carga, financeiro e dono…' diz o que é e pra quem.",
+                "votos": [
+                  false,
+                  true
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "No topo a faixa azul só diz 'F.S. Distribuidora' e 'distribuidora de água' (o que é, mas não pra quem); a frase que diz pra quem é ('pra quem toca as 7 rotas... motorista, conferente, financeiro e dono') só aparece no meio da tela, depois de um segundo logo repetido e da ilustração do caminhão."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Uma ação principal clara pra começar, sem rolar",
+                "atende": false,
+                "prova": "Não há uma ação principal: há 'Quem está usando?' com vários cartões de papel, e o primeiro (Motorista) está cortado na borda de baixo. / Não há uma ação principal visível sem rolar: só o título 'Quem está usando?' e o cartão Motorista cortado no pé da imagem; nenhum botão destacado."
+              },
+              {
+                "texto": "Mostra o produto funcionando (exemplo, demonstração) antes de pedir cadastro",
+                "atende": false,
+                "prova": "juiz 1: false — Na parte visível não há exemplo nem demonstração do produto funcionando, só logo, ilustração, texto e a escolha de papel. / juiz 2: nao_se_ve — A imagem é cortada no primeiro cartão de papel; não se vê se abaixo há exemplo do produto funcionando, e o que vem depois do toque não aparece.",
+                "votos": [
+                  false,
+                  "nao_se_ve"
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "Na parte que a imagem mostra não há nenhum exemplo do produto funcionando (nem números, nem uma tela de pedido ou de caixa): só logo, ilustração do caminhão, um texto e o começo da escolha de papel 'Quem está usando?'; o que fica abaixo do corte não aparece."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": true,
+                "prova": "O azul da marca é a única cor de destaque: cabeçalho, botão principal e ícones; o resto é branco, cinza e preto. / Só o azul da marca aparece como destaque (faixa do topo, caminhão, ícone do Motorista); fundo e textos são neutros."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Faixa azul com o logo de gota e 'F.S. Distribuidora' no topo, igual às outras telas, e o logo repetido grande no corpo."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": true,
+                "prova": "Só se vê um cartão (Motorista), arredondado e com espaço interno uniforme; não há elementos destoantes na parte visível. / O único cartão visível (Motorista) tem cantos bem arredondados e ícone num círculo branco, no mesmo estilo dos cartões das outras telas."
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "'Quem está usando?' grande e negrito, 'Motorista' em negrito médio e a descrição em texto normal. / 'Quem está usando?' grande e em negrito, 'Motorista' em negrito médio, 'Lançar pedidos…' em texto regular: três níveis por tamanho e peso."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Além do texto há o logo, a ilustração do caminhão e o ícone de caminhão no cartão do Motorista, no mesmo traço azul. / Há o ícone de caminhão em traço no cartão Motorista, do mesmo conjunto de ícones das outras telas, além do logo."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": true,
+                "prova": "Ilustração vetorial de caminhão carregado de garrafões 20L, no azul da marca, nas boas-vindas. / Ilustração vetorial de caminhão azul carregado de garrafões de 20L com gota, no tema do negócio e na cor da marca, na boas-vindas."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": true,
+                "prova": "Ao lado da referência 1 (app de entregas com cartões e ícones), o acabamento é equivalente: logo, ilustração e tipografia cuidados. / Com logo, ilustração própria e cartões arredondados, tem acabamento comparável ao app de entregas da referência-1; não parece formulário genérico."
+              }
+            ]
+          },
+          "Pedido do motorista": {
+            "nao_atende": 6,
+            "nao_se_ve": 2,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "O cabeçalho diz de quem é e em que etapa está (cliente, veículo ou mesa, e o status), no topo, sem rolar",
+                "atende": false,
+                "prova": "O topo diz rota, motorista, placa e data, mas não o cliente do pedido nem a etapa/status dele. / O topo diz 'Rota 1 — Centro · Josué · placa QWE-1A23 · 16/12/2026' (a rota do dia), não de qual cliente é o pedido nem em que etapa ele está; o cliente é um select 'Escolha o cliente' bem abaixo."
+              },
+              {
+                "texto": "Cada item da lista se lê numa linha: descrição, quantidade e valor alinhados à direita; peça e serviço se distinguem",
+                "atende": false,
+                "prova": "Nos 'Pedidos de hoje' cada pedido ocupa 3 a 4 linhas (o nome quebra, 'Entregou… vazios…' quebra); no Novo pedido não há valor por item. / O pedido em edição não tem linhas de item com quantidade e valor à direita: são steppers de Crystal/Iaiá sem preço por item."
+              },
+              {
+                "texto": "O total aparece sempre, perto da lista, e muda na hora quando um item entra ou sai",
+                "atende": "nao_se_ve",
+                "prova": "Há 'Total do pedido: R$ 0,00' logo abaixo dos itens, mas se ele muda na hora ao mexer nos itens não aparece numa imagem parada. / 'Total do pedido: R$ 0,00' aparece logo abaixo dos steppers, perto dos itens, mas se ele muda na hora ao mexer nas quantidades não se vê numa imagem parada."
+              },
+              {
+                "texto": "Tirar um item pede confirmação ou oferece desfazer, e o botão de tirar é menor que o de seguir",
+                "atende": "nao_se_ve",
+                "prova": "O botão de menos é menor que 'Lançar pedido', mas se tirar pede confirmação ou oferece desfazer só se veria depois de um toque. / Tirar é o botão − do stepper (menor que 'Lançar pedido'), mas se pede confirmação ou oferece desfazer não se vê parado."
+              },
+              {
+                "texto": "A ação que avança a etapa (enviar, aprovar, concluir) é UMA só, destacada, e diz pra qual etapa vai",
+                "atende": false,
+                "prova": "Há dois botões cheios iguais ('Lançar pedido' e 'Lançar vale') e nenhum diz para qual etapa o pedido vai. / 'Lançar pedido' não diz pra qual etapa vai, e na mesma página há 'Lançar vale' com o mesmo tamanho e o mesmo azul cheio: são duas ações principais iguais."
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": true,
+                "prova": "O azul da marca é a única cor de destaque: cabeçalho, botão principal e ícones; o resto é branco, cinza e preto. / Só o azul é destaque: botões cheios, radios marcados, ícones; cartões e fundo neutros, e os ícones de status da lista são do mesmo azul."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Mesma faixa azul com o logo e 'F.S. Distribuidora' no topo das outras telas."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": false,
+                "prova": "juiz 1: false — O botão nativo 'Choose File' (pílula cinza-azulada, em inglês) e o select nativo destoam dos botões e cartões do resto da tela. / juiz 2: true — Cartões de resumo, de pedido e de formulário com o mesmo raio e borda cinza fina; botões em pílula; steppers em círculos iguais.",
+                "votos": [
+                  false,
+                  true
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "Cartões e botões seguem quase todos o mesmo padrão (cartões de borda cinza arredondados, botões em pílula), mas o campo de foto do comprovante é o controle nativo do navegador 'Choose File / No file chosen', em inglês e com outro desenho, e o cartão 'Dinheiro a entregar' usa borda e fundo azuis diferentes dos demais cartões de resumo."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "'Rota 1 — Centro' grande, nomes de clientes e seções em negrito, detalhes 'Entregou…' em texto normal cinza. / 'Rota 1 — Centro' grande em negrito, nomes de cliente e 'Novo pedido' em negrito médio, detalhes ('Entregou 2 Crystal…') em regular menor."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço do mesmo conjunto: garrafão, dinheiro, pix, relógio, casa, combustível, calendário, talheres, chave, câmera."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": false,
+                "prova": "A página inteira não tem nenhuma ilustração; só ícones e cartões. / Não há ilustração vetorial nesta tela; o único desenho é a miniatura cinza do comprovante."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": false,
+                "prova": "Ao lado da referência 1, parece mais um formulário genérico: select nativo 'Escolha o cliente', 'Choose File / No file chosen' em inglês e página muito longa. / Página muito comprida (pedido, 8 pedidos, vales e formulário de vale empilhados), com select nativo e campo de arquivo nativo 'Choose File / No file chosen' em inglês: fica abaixo da referência-1, que mostra o pedido compacto com ações em ícones e botão fixo 'Complete'."
+              }
+            ]
+          },
+          "Conta de garrafões do cliente": {
+            "nao_atende": 4,
+            "nao_se_ve": 2,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "O mais novo vem primeiro, e cada registro diz QUANDO em data que se lê (\"12/03/2026\", \"há 3 meses\")",
+                "atende": false,
+                "prova": "juiz 1: false — O mais novo vem primeiro (16/12/2026), mas o registro 'Saldo anterior ao sistema' não tem data nenhuma. / juiz 2: true — O registro de '16/12/2026 — pedido' vem antes de 'Saldo anterior ao sistema', com data legível.",
+                "votos": [
+                  false,
+                  true
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "O mais novo vem primeiro (16/12/2026 — pedido acima do saldo anterior), mas o registro 'Saldo anterior ao sistema' não traz data nenhuma, então nem todo registro diz quando."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Cada registro se lê de relance numa linha ou duas: o que foi feito e quanto custou, alinhados",
+                "atende": false,
+                "prova": "Cada registro tem três linhas de texto corrido e nenhum valor (R$) alinhado; o que foi feito e quanto custou não estão em colunas. / Cada registro diz o que foi feito (entregou 4 Crystal e 2 Iaiá, voltaram 2 vazios), mas não mostra quanto custou nem um valor alinhado."
+              },
+              {
+                "texto": "O resumo (quantas vezes, total gasto, a última visita) aparece no topo, antes da lista",
+                "atende": false,
+                "prova": "No topo há garrafões com o cliente e 'Devendo R$ 50,00', mas não quantas vezes comprou nem a última visita. / No topo há o saldo (8 Crystal, 2 Iaiá, Devendo R$ 50,00), mas não quantas entregas houve nem a data da última visita."
+              },
+              {
+                "texto": "Tocar num registro leva ao detalhe dele; a tela em si não tem botão de editar",
+                "atende": "nao_se_ve",
+                "prova": "Não há botão de editar na tela, mas se tocar no registro leva ao detalhe só se veria depois do toque. / Não há botão de editar na tela, mas se tocar num registro leva ao detalhe não se vê numa imagem parada."
+              },
+              {
+                "texto": "Sem registro nenhum, a tela diz isso em frase e o que fazer, em vez de uma lista vazia",
+                "atende": "nao_se_ve",
+                "prova": "A tela tem registros; como ela fica sem nenhum não aparece nesta imagem. / A tela mostrada tem registros; como ela fica sem nenhum não se vê."
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": true,
+                "prova": "O azul da marca é a única cor de destaque: cabeçalho, botão principal e ícones; o resto é branco, cinza e preto. / Só o azul é destaque (ícones, círculos dos registros, texto do 'Voltar à rota'); o resto é branco e cinza."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Faixa azul com logo e 'F.S. Distribuidora' igual às outras telas."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": true,
+                "prova": "Cartões de resumo e de registro com a mesma borda cinza e mesmo arredondamento; o botão 'Voltar à rota' em pílula como nas outras telas. / Cartões de resumo e de registro com o mesmo raio e borda cinza fina; botão em pílula."
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "Título grande em negrito, nomes em negrito médio e detalhes em texto normal cinza: três tamanhos/pesos distintos. / 'Mercadinho São José' grande, '16/12/2026 — pedido' em negrito médio, detalhes em regular menor."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço do mesmo conjunto: garrafão, relógio, casa, nos resumos e nos registros."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": false,
+                "prova": "A página inteira não tem nenhuma ilustração; só ícones e cartões. / Não há ilustração vetorial nesta tela."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": true,
+                "prova": "Ao lado da referência 3 (extrato de cliente), o acabamento é igual ou melhor: cartões com ícones, data e saldo legíveis. / Resumo em cartões e linha do tempo com ícones em círculos têm acabamento no nível do extrato da referência-3 ou acima."
+              }
+            ]
+          },
+          "Rotas do conferente": {
+            "nao_atende": 4,
+            "nao_se_ve": 2,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "A ação mais frequente DESTA tela é a mais fácil de tocar: o maior botão, no alcance do polegar, sem rolar. Numa lista de trabalho sem ação de lote (pátio, estoque), vale abrir o item com um toque na linha inteira",
+                "atende": "nao_se_ve",
+                "prova": "juiz 1: nao_se_ve — Não há botão; as rotas são cartões inteiros, mas se o toque na linha abre a rota não se vê (nem há seta indicando). / juiz 2: false — Não há botão nem indicação de que o cartão inteiro abre a rota (sem seta, sem 'abrir'); nada na imagem mostra qual é a ação de toque desta tela.",
+                "votos": [
+                  "nao_se_ve",
+                  false
+                ],
+                "desempate": {
+                  "atende": "nao_se_ve",
+                  "prova": "A tela é uma lista de rotas em cartões, sem botão de lote; os cartões não têm seta nem botão, e a imagem parada não mostra se tocar no cartão inteiro abre a rota."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
+                "atende": false,
+                "prova": "Nenhum item tem ação: cada cartão só tem um selo de situação ('Na rua', 'Sem carga lançada'). / Nenhum cartão de rota tem ação: só nome, motorista/placa e uma etiqueta de status."
+              },
+              {
+                "texto": "Ação que não se desfaz pede confirmação ou oferece desfazer",
+                "atende": "nao_se_ve",
+                "prova": "Não há ação visível na tela parada; confirmação só apareceria depois de um toque. / Não há ação irreversível visível nesta tela; a confirmação dependeria de um toque."
+              },
+              {
+                "texto": "O estado atual (quem está sendo atendido, quantos esperam, quantos há em cada etapa) se lê de relance, no topo",
+                "atende": false,
+                "prova": "Não há resumo no topo (quantas na rua, quantas sem carga); é preciso ler o selo de cada uma das 7 rotas. / Não há resumo no topo (quantas na rua, quantas sem carga, quantas conferidas): o estado só se lê cartão a cartão."
+              },
+              {
+                "texto": "A lista longa não empurra a ação principal pra fora da tela",
+                "atende": true,
+                "prova": "juiz 1: true — Não há ação principal fora dos itens para ser empurrada; as 7 rotas cabem e cada linha é o próprio alvo. / juiz 2: false — Não existe ação principal visível na tela pra ficar ao alcance; só a lista de 7 cartões.",
+                "votos": [
+                  true,
+                  false
+                ],
+                "desempate": {
+                  "atende": true,
+                  "prova": "Não há botão de ação principal separado que a lista empurre pra baixo: o título 'Rotas de hoje' e a lista começam logo abaixo do cabeçalho e cada cartão de rota é o próprio ponto de entrada."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Alvos de toque de pelo menos 48px e separados entre si",
+                "atende": true,
+                "prova": "Cartões de cerca de 100px de altura, separados por espaço, bem acima de 48px. / Cada cartão inteiro tem uns 100px de altura e há espaço entre eles."
+              },
+              {
+                "texto": "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
+                "atende": true,
+                "prova": "Cartões de uma linha de título e duas de detalhe; cabem uns 5 por tela, sem botões grandes. / Cartões de 3 linhas; cabem uns 6 numa tela de celular, e não há botões grandes repetidos em cada item."
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": false,
+                "prova": "Os selos usam amarelo, cinza, verde e azul claro ao mesmo tempo; o resto não é só neutro. / Além do azul, as etiquetas usam amarelo (Na rua), cinza (Sem carga), verde (Volta conferida) e azul-claro (Caixa fechado): quatro cores de estado, não uma cor só com o resto neutro."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Mesma faixa azul com logo e 'F.S. Distribuidora'."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": true,
+                "prova": "Todos os cartões com a mesma borda e arredondamento; os selos são todos pílulas com o mesmo espaço interno. / Cartões com o mesmo raio e borda, etiquetas em pílula, ícones em círculo azul-claro iguais."
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "Título grande em negrito, nomes em negrito médio e detalhes em texto normal cinza: três tamanhos/pesos distintos. / 'Rotas de hoje' grande, 'Rota 1 — Centro' em negrito, 'Josué · QWE-1A23' em regular cinza."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço do mesmo conjunto (caminhão, relógio, prancheta, check) no cartão e nas etiquetas."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": false,
+                "prova": "A página inteira não tem nenhuma ilustração; só ícones e cartões. / Não há ilustração vetorial nesta tela."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": true,
+                "prova": "Ao lado da referência 1, a lista com ícones em círculo e selos tem acabamento equivalente. / Lista em cartões com ícones e etiquetas tem acabamento de app, comparável às referências."
+              }
+            ]
+          },
+          "Carga da manhã": {
+            "nao_atende": 0,
+            "nao_se_ve": 3,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "Pede só o que é indispensável; o opcional diz que é opcional",
+                "atende": true,
+                "prova": "Pede só placa e as águas cheias de cada marca; nada sobrando. / Pede só a placa e as quantidades de Crystal e Iaiá que saíram; nada opcional."
+              },
+              {
+                "texto": "Cada campo tem rótulo visível em cima (não só o texto de exemplo dentro)",
+                "atende": true,
+                "prova": "'Placa do caminhão', 'Crystal 20L' e 'Iaiá 20L' são rótulos visíveis acima dos campos."
+              },
+              {
+                "texto": "O teclado certo abre (número pra telefone) e o campo não fica atrás do teclado",
+                "atende": "nao_se_ve",
+                "prova": "Qual teclado abre e se o campo fica atrás dele só se veria ao tocar no campo. / Qual teclado abre e se o campo fica atrás dele não aparece numa imagem parada."
+              },
+              {
+                "texto": "O erro aparece junto do campo, em frase que diz como corrigir",
+                "atende": "nao_se_ve",
+                "prova": "Nenhum erro está aparecendo; só se veria depois de tentar registrar errado. / Nenhum erro está sendo mostrado; onde e como ele aparece não se vê."
+              },
+              {
+                "texto": "Um botão principal só, com o verbo do que vai acontecer (\"Entrar na fila\")",
+                "atende": true,
+                "prova": "Um botão cheio só, 'Registrar carga'; 'Outras rotas' é contornado e secundário. / Um só botão cheio, 'Registrar carga', com verbo; 'Outras rotas' é contorno secundário."
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": true,
+                "prova": "O azul da marca é a única cor de destaque: cabeçalho, botão principal e ícones; o resto é branco, cinza e preto. / Só o azul é destaque (botão, ícones, steppers); fundo e cartão neutros."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Mesma faixa azul com logo e 'F.S. Distribuidora'."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": true,
+                "prova": "Cartão, campo, botões redondos de +/− e botão em pílula com o mesmo traço cinza e arredondamento das outras telas. / Cartão arredondado com borda fina, botões em pílula, steppers circulares iguais aos das outras telas."
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "'Rota 3 — Vila Industrial' grande, 'Carga da manhã' e rótulos em negrito, 'Pedro · 16/12/2026' em texto normal cinza. / 'Rota 3 — Vila Industrial' grande, 'Carga da manhã' e 'Placa do caminhão' em negrito, 'Pedro · 16/12/2026' em regular cinza."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço: caminhão, garrafão, prancheta com check, do mesmo conjunto."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": "nao_se_ve",
+                "prova": "juiz 1: nao_se_ve — A parte visível não tem ilustração, mas a imagem está cortada e o ponto de respiro (sucesso ao registrar) vem depois do toque. / juiz 2: false — Não há ilustração vetorial na parte visível.",
+                "votos": [
+                  "nao_se_ve",
+                  false
+                ],
+                "desempate": {
+                  "atende": "nao_se_ve",
+                  "prova": "A imagem mostra só o formulário (placa, contadores de Crystal e Iaiá, 'Registrar carga'), que não é ponto de respiro; o estado de sucesso depois de registrar, onde caberia a ilustração, não aparece."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": true,
+                "prova": "Ao lado das referências 1 e 2 (contagem com +/−), o acabamento é equivalente ou melhor. / Cartão limpo com steppers e botão em pílula, no nível da referência-1/2."
+              }
+            ]
+          },
+          "Conferência da volta": {
+            "nao_atende": 4,
+            "nao_se_ve": 1,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "Cada item a contar tem o número grande e botões de menos e mais de pelo menos 48px; dá pra digitar o número também",
+                "atende": false,
+                "prova": "Há botões − e + de cerca de 48px e campo para digitar, mas o número dentro do campo é pequeno, do tamanho do texto comum. / Há − e + circulares de uns 48px e caixa pra digitar, mas o número ('0') é do mesmo tamanho do texto comum, não grande."
+              },
+              {
+                "texto": "Os tipos que se confundem (marca, estado: bom, avariado, vazio) ficam separados e rotulados por extenso, nunca só por cor",
+                "atende": true,
+                "prova": "Crystal 20L e Iaiá 20L em blocos separados, cada um com 'Cheias boas', 'Avariadas — baixa', 'Avariadas — verde' e 'Vazios' por extenso. / Crystal 20L e Iaiá 20L em grupos separados, com 'Cheias boas', 'Avariadas — baixa', 'Avariadas — verde' e 'Vazios' escritos por extenso."
+              },
+              {
+                "texto": "O que já foi contado e o que falta se veem de relance (ex.: \"3 de 5 contados\")",
+                "atende": false,
+                "prova": "Só há 'Contados no caminhão: 0 garrafões'; nada diz quantos itens já foram contados e quantos faltam. / Só há 'Contados no caminhão: 0 garrafões'; não diz quantos dos 8 campos foram contados nem o que falta."
+              },
+              {
+                "texto": "Gravar a contagem é uma ação só, fixa no alcance do polegar, e diz o que foi gravado",
+                "atende": false,
+                "prova": "'Conferir com as vendas' está no fim da página, depois de rolar tudo, não fixo no alcance do polegar. / 'Conferir com as vendas' fica no fim da página comprida, depois de 8 steppers, não fixo no alcance do polegar; e não se vê o que diz ao gravar."
+              },
+              {
+                "texto": "Contagem gravada pode ser corrigida, e a tela diz quem contou e quando",
+                "atende": "nao_se_ve",
+                "prova": "juiz 1: nao_se_ve — Esta é uma contagem ainda não gravada; se dá pra corrigir e quem contou e quando só apareceria depois de gravar. / juiz 2: false — A tela não diz quem contou nem quando, nem mostra jeito de corrigir uma contagem gravada.",
+                "votos": [
+                  "nao_se_ve",
+                  false
+                ],
+                "desempate": {
+                  "atende": "nao_se_ve",
+                  "prova": "A imagem mostra a contagem ainda não gravada (todos os contadores em 0 e o botão 'Conferir com as vendas'); o que aparece depois de gravar — se dá pra corrigir e se diz quem contou e quando — não se vê."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": true,
+                "prova": "O azul da marca é a única cor de destaque: cabeçalho, botão principal e ícones; o resto é branco, cinza e preto. / Só o azul é destaque (botão, steppers, ícones); os triângulos de avaria também estão no azul."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Mesma faixa azul com logo e 'F.S. Distribuidora'."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": true,
+                "prova": "Cartões de cima, cartão da conferência, blocos por marca e botões seguem a mesma borda cinza e arredondamento. / Cartões de resumo e de conferência com o mesmo raio e borda; steppers e botões iguais aos das outras telas."
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "Título grande em negrito, nomes em negrito médio e detalhes em texto normal cinza: três tamanhos/pesos distintos. / 'Rota 2 — Bairro Novo' grande, 'Conferência da volta' e 'Crystal 20L' em negrito, detalhes em regular."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço do mesmo conjunto: caminhão, dinheiro, prancheta, garrafão, triângulo de aviso."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": false,
+                "prova": "A página inteira não tem nenhuma ilustração; só ícones e cartões. / Não há ilustração vetorial nesta tela."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": true,
+                "prova": "Ao lado da referência 2 (contagem de estoque), a tela tem acabamento igual ou melhor. / Cartões e steppers arredondados ficam no nível da referência-2 (contagem), embora longa."
+              }
+            ]
+          },
+          "Confronto da volta com as vendas": {
+            "nao_atende": 8,
+            "nao_se_ve": 0,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "Para cada linha, o esperado, o contado e a DIFERENÇA lado a lado, com a diferença em destaque",
+                "atende": false,
+                "prova": "Esperado e contado estão em linhas empilhadas ('Devia voltar cheia 222', 'Voltou cheia 222'), não lado a lado; a diferença não aparece como número, só como selo. / Esperado e contado vêm em linhas separadas, uma embaixo da outra ('Devia voltar cheia 176' e depois 'Voltou cheia 175'), não lado a lado; a diferença só aparece como etiqueta."
+              },
+              {
+                "texto": "Bate ou não bate se lê em palavra e ícone (\"Bate\", \"Falta 1\", \"Sobra 2\"), não só em cor",
+                "atende": true,
+                "prova": "Os selos dizem 'Bate' com ícone de check e 'Faltando 1' com ícone de alerta, não só cor. / Etiquetas 'Bate' com ícone de check e 'Faltando 1' com triângulo, em palavra e ícone."
+              },
+              {
+                "texto": "O resultado geral (tudo bate, ou quantas linhas não batem) vem no topo, antes do detalhe",
+                "atende": false,
+                "prova": "juiz 1: true — No topo do bloco: 'A volta não bate com as vendas', com ícone de alerta, antes do detalhe. / juiz 2: false — No topo diz 'A volta não bate com as vendas', mas não quantas linhas não batem.",
+                "votos": [
+                  true,
+                  false
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "O topo traz o resultado geral 'A volta não bate com as vendas', mas não diz quantas linhas não batem (são 2, ambas na Iaiá: 'Faltando 1' na cheia e nos vazios); é preciso descer até o detalhe pra saber."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "As linhas que não batem vêm primeiro, ou dá pra filtrar só elas",
+                "atende": false,
+                "prova": "Crystal, que bate, vem primeiro; Iaiá, que tem 'Faltando 1', vem depois, e não há filtro. / Crystal (que bate) vem primeiro e Iaiá (Faltando 1) depois; não há filtro de só as que não batem."
+              },
+              {
+                "texto": "Diz de onde vem o esperado (os pedidos lançados, a carga da manhã) e leva até ele",
+                "atende": false,
+                "prova": "Os rótulos dizem 'Saiu cheia de manhã' e 'Vendida nos pedidos', mas não há link que leve à carga ou aos pedidos. / Os rótulos 'Saiu cheia de manhã' e 'Vendida nos pedidos' dizem a origem, mas nada leva até a carga ou os pedidos."
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": false,
+                "prova": "Além do azul há o fundo amarelo do bloco, selos verdes e selos vermelhos; o resto não é neutro. / O bloco inteiro é amarelo, com etiquetas verdes e vermelhas, além do azul da marca: várias cores fortes num mesmo bloco, não uma cor só com o resto neutro."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Mesma faixa azul com logo e 'F.S. Distribuidora'."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": false,
+                "prova": "juiz 1: false — Os selos 'Bate' e 'Faltando 1' passam da borda direita da tabela branca, quebrando o espaço interno dela. / juiz 2: true — Bloco arredondado, linhas em cartão branco, etiquetas em pílula e botão em pílula no padrão das outras telas.",
+                "votos": [
+                  false,
+                  true
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "As etiquetas 'Bate' e 'Faltando 1' passam da borda direita da tabela branca e encostam/estouram a margem do cartão amarelo, sem o mesmo espaço interno das linhas; o espaço interno não é uniforme."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "'Rota 1 — Centro' grande, 'A volta não bate…' e 'Crystal 20L' em negrito, linhas da tabela em texto normal. / 'Rota 1 — Centro' grande, 'A volta não bate' e 'Crystal 20L' em negrito, linhas em regular com números em negrito."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço do mesmo conjunto: triângulo, garrafão, check."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": false,
+                "prova": "A página inteira não tem nenhuma ilustração; só ícones e cartões. / Não há ilustração vetorial nesta tela."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": false,
+                "prova": "juiz 1: false — Selos vazando para fora da tabela e rótulos quebrando em três linhas deixam a tela abaixo do acabamento da referência 1. / juiz 2: true — Tabela em cartões com etiquetas de estado tem acabamento de app, acima de formulário genérico e próximo das referências.",
+                "votos": [
+                  false,
+                  true
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "Ao lado da referência 1 (app de entrega com ações em ícones, totais e linhas alinhadas), a tela fica abaixo: rótulos quebram em duas ou três linhas ('Saiu cheia de / manhã', 'Vazios / lançados nos / pedidos'), as etiquetas estouram a tabela e tudo é uma lista longa de linhas dentro de uma caixa amarela, com cara de tabela genérica."
+                },
+                "decidido_por": "desempate"
+              }
+            ]
+          },
+          "Caixa das rotas": {
+            "nao_atende": 5,
+            "nao_se_ve": 1,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "A ação mais frequente DESTA tela é a mais fácil de tocar: o maior botão, no alcance do polegar, sem rolar. Numa lista de trabalho sem ação de lote (pátio, estoque), vale abrir o item com um toque na linha inteira",
+                "atende": false,
+                "prova": "O maior botão no topo é 'Pendências a receber de todas as rotas', não fechar o caixa; os cartões das rotas conferidas não mostram nenhum sinal de toque. / O botão mais visível é 'Pendências a receber' no topo; a ação frequente (fechar o caixa de uma rota) não tem botão e nada indica que o cartão inteiro abre."
+              },
+              {
+                "texto": "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
+                "atende": false,
+                "prova": "Os cartões não têm ação: só nome, valor a entregar e situação. / Nenhum cartão de rota tem ação: só valor a entregar e status."
+              },
+              {
+                "texto": "Ação que não se desfaz pede confirmação ou oferece desfazer",
+                "atende": "nao_se_ve",
+                "prova": "Nenhuma ação irreversível é disparada na tela parada; confirmação só apareceria depois do toque. / Não há ação irreversível visível nesta tela."
+              },
+              {
+                "texto": "O estado atual (quem está sendo atendido, quantos esperam, quantos há em cada etapa) se lê de relance, no topo",
+                "atende": true,
+                "prova": "Logo abaixo do título: '2 rotas com a volta conferida esperando o fechamento.' / No topo: '2 rotas com a volta conferida esperando o fechamento.'"
+              },
+              {
+                "texto": "A lista longa não empurra a ação principal pra fora da tela",
+                "atende": false,
+                "prova": "juiz 1: true — Não há ação principal no fim da lista que ela empurre; o botão de pendências está no alto. / juiz 2: false — Não existe ação principal da lista visível; não há o que ficar no alcance.",
+                "votos": [
+                  true,
+                  false
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "O texto diz '2 rotas com a volta conferida esperando o fechamento', mas a Rota 6 (Volta conferida, R$ 2.036,00) fica abaixo de quatro cartões sem ação (Rota 2 na rua, Rotas 3, 4 e 5 'não saiu hoje'), empurrada pra fora da primeira tela."
+                },
+                "decidido_por": "desempate"
+              },
+              {
+                "texto": "Alvos de toque de pelo menos 48px e separados entre si",
+                "atende": true,
+                "prova": "Cartões e o botão de pendências são bem maiores que 48px e separados por espaço. / Cartões inteiros de mais de 100px e o botão 'Pendências' alto, todos separados."
+              },
+              {
+                "texto": "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
+                "atende": true,
+                "prova": "Cartões sem botões, com nome, motorista e situação; cabem uns 4 por tela. / Sem botões grandes repetidos; cabem uns 4 cartões numa tela de celular."
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": true,
+                "prova": "Azul como destaque; o único outro tom é o vermelho do alerta 'Faltando R$ 20,00'. / Só o azul é destaque; o vermelho aparece apenas em 'Faltando R$ 20,00', como alerta."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Mesma faixa azul com logo e 'F.S. Distribuidora'."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": true,
+                "prova": "Todos os cartões com a mesma borda, arredondamento e espaço interno; botão de pendências em pílula. / Cartões com o mesmo raio e borda, ícones em círculo azul-claro, botão em pílula."
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "Título grande em negrito, nomes em negrito médio e detalhes em texto normal cinza: três tamanhos/pesos distintos. / 'Caixa das rotas de hoje' grande, nomes de rota em negrito, motorista e status em regular cinza."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço do mesmo conjunto: prancheta, caminhão, relógio, check, aviso."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": false,
+                "prova": "A página inteira não tem nenhuma ilustração; só ícones e cartões. / Não há ilustração vetorial nesta tela."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": false,
+                "prova": "'Condomínio s' quebrado no meio da palavra e nomes de rota em três linhas mostram acabamento abaixo da referência 1. / O nome da Rota 7 quebra no meio da palavra ('Condomínio / s') e os nomes se espremem em várias linhas ao lado do valor: falha de acabamento que as referências não têm."
+              }
+            ]
+          },
+          "Fechamento de caixa": {
+            "nao_atende": 2,
+            "nao_se_ve": 2,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "Pede só o que é indispensável; o opcional diz que é opcional",
+                "atende": false,
+                "prova": "'Observação' não diz que é opcional; só o campo obrigatório tem asterisco. / Pede só 'Dinheiro contado (R$) *' e 'Observação', mas a Observação não diz que é opcional (só o asterisco do outro campo sugere)."
+              },
+              {
+                "texto": "Cada campo tem rótulo visível em cima (não só o texto de exemplo dentro)",
+                "atende": true,
+                "prova": "'Dinheiro contado (R$) *' e 'Observação' são rótulos visíveis acima dos campos."
+              },
+              {
+                "texto": "O teclado certo abre (número pra telefone) e o campo não fica atrás do teclado",
+                "atende": "nao_se_ve",
+                "prova": "Qual teclado abre só se veria ao tocar no campo. / Qual teclado abre e se o campo fica atrás dele não se vê numa imagem parada."
+              },
+              {
+                "texto": "O erro aparece junto do campo, em frase que diz como corrigir",
+                "atende": "nao_se_ve",
+                "prova": "Nenhum erro está aparecendo; só depois de tentar fechar com o campo vazio. / Nenhum erro está sendo mostrado."
+              },
+              {
+                "texto": "Um botão principal só, com o verbo do que vai acontecer (\"Entrar na fila\")",
+                "atende": true,
+                "prova": "Um botão cheio só, 'Fechar caixa'; 'Outras rotas' é contornado e secundário. / Um só botão cheio, 'Fechar caixa', com verbo; 'Outras rotas' é contorno."
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": true,
+                "prova": "O azul da marca é a única cor de destaque: cabeçalho, botão principal e ícones; o resto é branco, cinza e preto. / Só o azul é destaque (botão, cartão de 'Dinheiro a entregar', ícones); o resto é neutro."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Mesma faixa azul com logo e 'F.S. Distribuidora'."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": true,
+                "prova": "Cartões de valores, cartão de fechamento, cartão de vale e botões seguem a mesma borda e arredondamento. / Cartões de resumo e de formulário com o mesmo raio e borda; botões em pílula."
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "'Caixa da Rota 6 — Comércio' grande, valores e 'Fechar o caixa' em negrito, rótulos e explicações em texto normal. / 'Caixa da Rota 6 — Comércio' grande, 'Fechar o caixa' em negrito, explicação em regular."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço do mesmo conjunto: dinheiro, pix, recibo, relógio, check."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": false,
+                "prova": "A página inteira não tem nenhuma ilustração; só ícones e cartões. / Não há ilustração vetorial nesta tela."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": true,
+                "prova": "Ao lado das referências, o acabamento é equivalente: cartões de resumo com ícones e destaque do valor a entregar. / Resumo em cartões e formulário em cartão têm acabamento de app, no nível das referências."
+              }
+            ]
+          },
+          "Caixa fechado com diferença": {
+            "nao_atende": 3,
+            "nao_se_ve": 0,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "O que a pessoa faz AGORA (o treino de hoje, o próximo passo) vem primeiro, antes do conteúdo inteiro",
+                "atende": false,
+                "prova": "O resultado 'Caixa fechado' com a diferença vem depois de cinco cartões de valores, e nenhum próximo passo é dito (o que fazer com a falta de R$ 20,00). / Os cartões de resumo vêm antes do resultado 'Caixa fechado / Faltando R$ 20,00', e a tela não diz o que fazer agora com a diferença."
+              },
+              {
+                "texto": "Cada parte (exercício, passo) se lê de relance: nome grande, os números (séries, repetições, tempo) juntos e alinhados",
+                "atende": true,
+                "prova": "Cada linha do fechamento tem o nome à esquerda e o valor alinhado à direita: a entregar, contado, diferença. / 'Dinheiro a entregar', 'Dinheiro contado' e 'Diferença' com os valores alinhados à direita, legíveis de relance."
+              },
+              {
+                "texto": "Dá pra marcar o que já foi feito, com um toque, e o progresso aparece",
+                "atende": false,
+                "prova": "Não há nada para marcar como feito nem indicador de progresso. / Não há nada pra marcar como feito nem indicação de progresso."
+              },
+              {
+                "texto": "Termos técnicos têm explicação curta ou exemplo",
+                "atende": true,
+                "prova": "O termo 'Dinheiro a entregar' vem explicado como '(dinheiro − vales)', e a observação explica a diferença. / 'Dinheiro a entregar (dinheiro − vales)' explica o termo, e a observação diz o motivo da diferença."
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": false,
+                "prova": "Além do azul há o fundo amarelo do bloco 'Caixa fechado' e o selo vermelho 'Faltando R$ 20,00'. / O bloco do resultado é amarelo inteiro com etiqueta vermelha, além do azul: mais de uma cor forte, não só uma com o resto neutro."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Mesma faixa azul com logo e 'F.S. Distribuidora'."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": true,
+                "prova": "Cartões, bloco amarelo, tabela e botão 'Outras rotas' com o mesmo arredondamento e borda fina. / Cartões, bloco de resultado, etiqueta e botão com o mesmo raio e borda."
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "Título grande em negrito, nomes em negrito médio e detalhes em texto normal cinza: três tamanhos/pesos distintos. / 'Caixa da Rota 7 — Condomínios' grande, 'Caixa fechado' em negrito, linhas em regular."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço do mesmo conjunto: dinheiro, pix, recibo, relógio, aviso."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": true,
+                "prova": "No bloco 'Caixa fechado' há a ilustração vetorial do caminhão com garrafões, no azul da marca. / Ilustração vetorial do caminhão azul carregado de garrafões no bloco de 'Caixa fechado', no tema e na cor da marca."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": true,
+                "prova": "Ao lado da referência 1, a tela tem acabamento equivalente: resumo, ilustração e tabela de diferença. / Resumo, ilustração e tabela de diferença dão acabamento de app, no nível das referências."
+              }
+            ]
+          },
+          "Quem cobrar": {
+            "nao_atende": 4,
+            "nao_se_ve": 1,
+            "divergentes": 0,
+            "itens": [
+              {
+                "texto": "A ação mais frequente DESTA tela é a mais fácil de tocar: o maior botão, no alcance do polegar, sem rolar. Numa lista de trabalho sem ação de lote (pátio, estoque), vale abrir o item com um toque na linha inteira",
+                "atende": false,
+                "prova": "As ações 'Registrar recebimento'/'Confirmar pix' são botões contornados dentro de cada cartão, não o maior destaque; o topo tem resumo e dois selects. / Os botões 'Registrar recebimento' e 'Confirmar pix' são de contorno, repetidos em 35 cartões numa página longuíssima; nenhum é o maior botão nem fica no alcance sem rolar além do primeiro."
+              },
+              {
+                "texto": "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
+                "atende": true,
+                "prova": "Cada cartão tem uma ação só ('Registrar recebimento' ou 'Confirmar pix'); o nome do cliente é um link menor. / Cada cartão tem uma ação ('Registrar recebimento' ou 'Confirmar pix'); o nome do cliente sublinhado é link secundário e menor."
+              },
+              {
+                "texto": "Ação que não se desfaz pede confirmação ou oferece desfazer",
+                "atende": "nao_se_ve",
+                "prova": "Se registrar recebimento pede confirmação só apareceria depois do toque. / Se registrar recebimento pede confirmação não se vê numa imagem parada."
+              },
+              {
+                "texto": "O estado atual (quem está sendo atendido, quantos esperam, quantos há em cada etapa) se lê de relance, no topo",
+                "atende": true,
+                "prova": "No topo: 'A receber R$ 1.988,00', 'Pix a confirmar', 'Clientes 35', 'Fiado 11', 'Pago em parte 7'. / No topo: A receber R$ 1.988,00, Pix a confirmar R$ 2.320,00, Clientes 35, Fiado 11, Pago em parte 7."
+              },
+              {
+                "texto": "A lista longa não empurra a ação principal pra fora da tela",
+                "atende": true,
+                "prova": "As ações estão em cada item, não no fim; os filtros e o resumo ficam no topo. / As ações são de cada item e ficam dentro do próprio cartão, então a lista não empurra a ação do item pra fora."
+              },
+              {
+                "texto": "Alvos de toque de pelo menos 48px e separados entre si",
+                "atende": true,
+                "prova": "Os botões de cada cartão têm cerca de 48px de altura e ficam separados por espaço. / Botões de uns 48px de altura e cartões separados por espaço."
+              },
+              {
+                "texto": "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
+                "atende": false,
+                "prova": "Cada um dos 35 cartões ocupa mais de meia tela e todos têm um botão grande; cabem só uns dois por tela. / Cada pendência ocupa uns 225px com nome quebrado em 2-3 linhas e botão grande em todas; cabem só 2-3 por tela, e a página chega a 17 mil px."
+              },
+              {
+                "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+                "atende": true,
+                "prova": "O azul da marca é a única cor de destaque: cabeçalho, botão principal e ícones; o resto é branco, cinza e preto. / Só o azul é destaque (resumo 'A receber', ícones, botões); o resto é neutro."
+              },
+              {
+                "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+                "atende": true,
+                "prova": "O cabeçalho azul com o logo da gota e o nome F.S. Distribuidora aparece igual no alto, como nas outras telas. / Mesma faixa azul com logo e 'F.S. Distribuidora'."
+              },
+              {
+                "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+                "atende": true,
+                "prova": "Cartões de resumo, de pendência, selects e botões em pílula com a mesma borda e arredondamento. / Cartões de resumo e de pendência com o mesmo raio e borda; botões em pílula de contorno iguais."
+              },
+              {
+                "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+                "atende": true,
+                "prova": "'Quem cobrar' grande, 'Deve R$ 40,00' e nomes em negrito, rota e datas em texto normal cinza. / 'Quem cobrar' grande, 'Deve R$ 40,00' e nome do cliente em negrito, rota e data em regular cinza."
+              },
+              {
+                "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+                "atende": true,
+                "prova": "Ícones de traço azul do mesmo estilo (garrafão, caminhão, relógio, nota, cédula) acompanham rótulos e itens. / Ícones em traço do mesmo conjunto: relógio, pix, casa, aviso, caminhão, dinheiro."
+              },
+              {
+                "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+                "atende": false,
+                "prova": "A página inteira não tem nenhuma ilustração; só ícones e cartões. / Não há ilustração vetorial nesta tela."
+              },
+              {
+                "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+                "atende": false,
+                "prova": "Nomes quebrados em três linhas ('Merca / do / Santos') numa coluna estreita e lista de 35 cartões enormes ficam abaixo do acabamento da referência 1. / Lista de 35 cartões altos, selects nativos e nomes quebrados palavra por palavra ('Merca / do / Santos') ficam abaixo do acabamento das referências."
+              }
+            ]
+          }
+        },
+        "nao_atende": 43,
+        "nao_se_ve": 14,
+        "divergentes": 0,
+        "desempatados": 12,
+        "desempate_quando": "2026-12-16T22:07:01.507Z"
+      }
     },
     "portao": "PASSA"
   },
