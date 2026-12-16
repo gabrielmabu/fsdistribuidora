@@ -484,9 +484,15 @@
    "portao": "PASSA",
    "tokens": 169461,
    "rodada": 10
+  },
+  {
+   "hora": "2026-12-16T22:25:40.799Z",
+   "tipo": "fim",
+   "motivo": "limite de uso do plano (aviso do limite de 7 dias; volta em 20/12)",
+   "rodada": 10
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T22:25:23.845Z"
+ "atualizado": "2026-12-16T22:25:40.799Z"
 }
