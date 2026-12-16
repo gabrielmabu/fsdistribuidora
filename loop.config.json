@@ -344,16 +344,27 @@
     ],
     "pastas": [
       "public",
-      "public/js",
-      "public/shared",
       "scripts"
     ],
     "rotas": {
-      "arquivo": "server.js",
-      "padrao": "app\\.(?:get|post|put|delete|patch)\\(\"([^\"]+)\"",
       "prefixo": "/api/",
       "pedacos_ignorados": [
         "api"
+      ],
+      "lista": [
+        "/api/produtos",
+        "/api/rotas",
+        "/api/rotas/:id/dia",
+        "/api/rotas/:id/carga",
+        "/api/rotas/:id/pedidos",
+        "/api/rotas/:id/vales",
+        "/api/rotas/:id/conferencia",
+        "/api/rotas/:id/fechamento",
+        "/api/clientes/:id",
+        "/api/clientes",
+        "/api/pendencias",
+        "/api/pedidos/:id/recebimento",
+        "/api/pedidos/:id/confirmar-pix"
       ]
     },
     "extensoes": [
@@ -406,8 +417,8 @@
       "Conta de garrafões do cliente": "linha-do-tempo",
       "Rotas do conferente": "painel-operador",
       "Carga da manhã": "formulario-curto",
-      "Conferência da volta": null,
-      "Confronto da volta com as vendas": null,
+      "Conferência da volta": "contagem",
+      "Confronto da volta com as vendas": "confronto",
       "Caixa das rotas": "painel-operador",
       "Fechamento de caixa": "formulario-curto",
       "Caixa fechado com diferença": "conteudo-detalhe",

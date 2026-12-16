@@ -32,20 +32,9 @@ function criarApp(opcoes = {}) {
     const r = Dominio.atender(db, req.method, req.originalUrl, req.body);
     res.status(r.status).json(r.corpo);
   };
-  app.get("/api/produtos", atender);
-  app.get("/api/rotas", atender);
-  app.get("/api/rotas/:id/dia", atender);
-  app.post("/api/rotas/:id/carga", atender);
-  app.post("/api/rotas/:id/pedidos", atender);
-  app.post("/api/rotas/:id/vales", atender);
-  app.post("/api/rotas/:id/conferencia", atender);
-  app.post("/api/rotas/:id/fechamento", atender);
-  app.get("/api/clientes/:id", atender);
-  app.post("/api/clientes", atender);
-  app.get("/api/pendencias", atender);
-  app.post("/api/pedidos/:id/recebimento", atender);
-  app.post("/api/pedidos/:id/confirmar-pix", atender);
-  app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe na F.S. Distribuidora." }));
+  // a API inteira passa por um despachante só: as regras e as rotas moram em public/shared/ (as mesmas da demonstração);
+  // a lista que a saúde do loop confere está em loop.config.json → saude.rotas.lista
+  app.use("/api", atender);
   app.use(express.static(path.join(__dirname, "public")));
   app.locals.db = db;
   return app;
