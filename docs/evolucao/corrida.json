@@ -127,9 +127,27 @@
    "tipo": "passo",
    "texto": "Passo 1: sanidade, rodando o verificar antes de mexer na logo",
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-16T18:21:11.254Z",
+   "tipo": "passo",
+   "texto": "Passo 2: consultando a guia web e desenhando a logo e o ícone em SVG",
+   "rodada": 3
+  },
+  {
+   "hora": "2026-12-16T18:24:24.260Z",
+   "tipo": "passo",
+   "texto": "Apoio teste: o motorista no meio da rota toca na marca do topo e volta à tela inicial; a 404 da demonstração com o nome novo",
+   "rodada": 3
+  },
+  {
+   "hora": "2026-12-16T18:24:35.151Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão e fechar a rodada",
+   "rodada": 3
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:20:55.019Z"
+ "atualizado": "2026-12-16T18:24:35.151Z"
 }

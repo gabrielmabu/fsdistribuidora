@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T18:20:19.802Z",
+  "atualizado": "2026-12-16T18:24:53.192Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,16 +19,17 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 3,
+      "rodadas": 4,
       "pastas": [
+        "2026-12-16-1524-dev",
         "2026-12-16-1516-dev",
         "2026-12-16-1508-dev",
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Escala real: 700 águas por caminhão, digitadas direto",
-        "data": "2026-12-16T18:16:25.406Z",
-        "pasta": "2026-12-16-1516-dev",
+        "titulo": "Logo da F.S. Distribuidora em SVG e o nome no app",
+        "data": "2026-12-16T18:24:44.976Z",
+        "pasta": "2026-12-16-1524-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -36,9 +37,16 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 1,
+      "pastas": [
+        "2026-12-16-1524-dev"
+      ],
+      "ultima": {
+        "titulo": "Logo da F.S. Distribuidora em SVG e o nome no app",
+        "data": "2026-12-16T18:24:44.976Z",
+        "pasta": "2026-12-16-1524-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": null
     },
     {

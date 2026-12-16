@@ -11,7 +11,7 @@ fs.writeFileSync(path.join(saida, "js", "modo.js"), "// demonstração: a API ro
 const sqljs = path.dirname(require.resolve("sql.js/dist/sql-wasm.js"));
 for (const f of ["sql-wasm.js", "sql-wasm.wasm"]) fs.copyFileSync(path.join(sqljs, f), path.join(saida, "js", f));
 // qualquer endereço que o Pages não ache volta pro início da demonstração
-fs.writeFileSync(path.join(saida, "404.html"), `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Vai e Volta</title>
+fs.writeFileSync(path.join(saida, "404.html"), `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>F.S. Distribuidora</title>
 <script>var s=location.pathname.split("/").filter(Boolean);var b=s.length&&s[0]!=="app"?"/"+s[0]:"";location.replace(b+"/app/"+(location.hash||"#/"));</script>
-<p>Abrindo o Vai e Volta…</p></html>\n`);
+<p>Abrindo a F.S. Distribuidora…</p></html>\n`);
 console.log("demonstração em " + path.relative(raiz, saida));

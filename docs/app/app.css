@@ -1,6 +1,6 @@
-/* Vai e Volta — celular primeiro (327px), toque de 48px, Material 3 em tons de água */
+/* F.S. Distribuidora — celular primeiro (327px), toque de 48px, Material 3 em tons de água */
 :root {
-  --primaria: #00639b; --na-primaria: #fff; --primaria-cont: #cde5ff; --na-primaria-cont: #001d32;
+  --primaria: #0a56bd; --na-primaria: #fff; --primaria-cont: #d6e6fb; --na-primaria-cont: #0b2545;
   --superficie: #f8f9ff; --cartao: #fff; --texto: #191c20; --texto-2: #41474d; --borda: #72787e;
   --sucesso: #e3f4e5; --sucesso-texto: #13501f; --aviso: #fff4d6; --aviso-texto: #5c4300; --erro: #ba1a1a;
   --raio: 16px; color-scheme: light;
@@ -8,9 +8,16 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--superficie); }
-.topo { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap;
-  padding: .75rem 1rem; background: var(--primaria); color: var(--na-primaria); }
-.marca { color: inherit; font-weight: 700; font-size: 1.25rem; text-decoration: none; padding-block: .5rem; }
+.topo { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+  padding: .5rem 1rem; background: var(--primaria); color: var(--na-primaria); }
+.marca { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; color: inherit; font-weight: 800; font-size: 1.2rem;
+  text-decoration: none; letter-spacing: .01em; }
+/* o símbolo num selo claro: as ondas azuis somem no azul do topo sem ele */
+.marca-selo { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff; }
+.marca-selo img { display: block; width: 22px; height: 32px; }
+.capa { display: grid; justify-items: center; gap: .25rem; margin: .5rem 0 1.5rem; text-align: center; }
+.capa img { width: min(15rem, 70%); height: auto; }
+.capa p { margin: 0; color: var(--texto-2); max-width: 30rem; }
 .topo-sub { opacity: .9; font-size: .9rem; overflow-wrap: anywhere; }
 main { max-width: 40rem; margin: 0 auto; padding: 1rem; outline: none; }
 h1 { font-size: 1.5rem; line-height: 1.25; margin: .5rem 0 .25rem; overflow-wrap: anywhere; }

@@ -60,7 +60,7 @@
         "pasta": "app"
       },
       "_demo": "o app de demonstração no Pages (sem servidor nem conta): a montagem escreve o comando que gera a versão estática em $DEMO_SAIDA",
-      "ver_texto": "Demonstração do Vai e Volta com 7 rotas e clientes de exemplo: tudo roda no seu navegador e volta ao começo quando a página recarrega."
+      "ver_texto": "Demonstração da F.S. Distribuidora com 7 rotas e clientes de exemplo: tudo roda no seu navegador e volta ao começo quando a página recarrega."
     },
     "documentos": {
       "instrucoes": "CLAUDE.md",

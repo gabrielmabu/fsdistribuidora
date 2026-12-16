@@ -1,4 +1,4 @@
-// As telas do Vai e Volta. Rotas por "#/…" pra abrir igual no servidor e na demonstração do Pages.
+// As telas da F.S. Distribuidora. Rotas por "#/…" pra abrir igual no servidor e na demonstração do Pages.
 (function () {
   "use strict";
   const $ = (s, el) => (el || document).querySelector(s);
@@ -56,6 +56,10 @@
   function inicio() {
     sub("distribuidora de água");
     conteudo.innerHTML = `
+      <section class="capa" aria-label="F.S. Distribuidora">
+        <img src="logo.svg" alt="F.S. Distribuidora" width="360" height="266">
+        <p id="o-que-e">O sistema da F.S. Distribuidora pra quem toca as 7 rotas de água Crystal e Iaiá 20L: motorista, conferente de carga, financeiro e dono acompanham vendas, garrafões em comodato, vales e o caixa de cada rota.</p>
+      </section>
       <h1>Quem está usando?</h1>
       <p class="apoio">Escolha o seu papel pra ver só o que é seu.</p>
       <nav class="papeis" aria-label="Papéis">

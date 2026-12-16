@@ -2,6 +2,31 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-16 18:25 — Logo da F.S. Distribuidora em SVG e o nome no app (Dev + Teste)
+
+- **Entrou:** o pedido do dono ("refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora"). `public/logo.svg`
+  (símbolo + "F.S. Distribuidora") e `public/icone.svg` (só o símbolo) desenhados à mão a partir da logo da empresa
+  (`docs/decisoes/referencias/logo-fs-distribuidora-original.jpg`), planos, sem o efeito 3D: a gota grande com borda
+  prata e contorno escuro, a gota menor azul-clara com o brilho em arco, as ondas azuis em faixas formando o círculo
+  (passando por cima do pé da gota, como na original), a vela azul à esquerda, a gotinha solta e o respingo à
+  direita. Só path/circle, gradiente simples, nenhuma imagem nem `data:` embutido. O nome na logo é `<text>` com fonte
+  arredondada do sistema (Nunito/Arial Rounded, cai pra sans bold) — virar contorno à mão não cabia na rodada.
+- **No app:** o topo mostra o símbolo num selo branco (as ondas azuis sumiriam no azul do topo) + "F.S. Distribuidora";
+  a aba ganhou título, favicon SVG e `theme-color`; a paleta foi pro azul da logo (`--primaria: #0a56bd`, branco
+  sobre ele 6,8:1, AA). A tela inicial abre com a logo grande (`alt="F.S. Distribuidora"`) e a frase do que o app é e
+  pra quem é (o juiz cego tinha acusado a falta). "Vai e Volta" saiu da tela, das mensagens da API (`dominio.js`,
+  `server.js`), do `package.json` (`fs-distribuidora`), da página 404 da demonstração e do `ver_texto` da config.
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/ — a logo no topo e na tela inicial.
+- **Apoio (teste):** persona "motorista com pressa": no meio do pedido (`#/motorista/1`) tocou duas vezes na marca do
+  topo e voltou à tela inicial com a logo; a página de endereço perdido da demonstração diz F.S. Distribuidora e a
+  demonstração leva os dois SVGs. Nenhum defeito; os caminhos viraram conferência no e2e (servidor e demonstração).
+- Guia web: icons
+- **Prova** (`node loop/cli.js verificar`): `npm test` → `# fail 0` (17 testes, com "a frase de 404 diz F.S.
+  Distribuidora" e "logo e ícone são SVG de verdade, sem imagem nem dado embutido") · `npm run e2e` → `tudo certo`
+  (com "servidor: topo mostra a logo e o nome F.S. Distribuidora" e "demonstração: topo mostra a logo e o nome F.S.
+  Distribuidora") · `repetir` → `IGUAL — pedido-com-vazios`, `nada mexeu` · `tudo verde`. Portão: PASSA (toque
+  pequeno 7 → 0, testes 14 → 17, conferências 29 → 37). Commit desta entrada.
+
 ## 2026-12-16 15:40 — Escala real: 700 águas por caminhão, digitadas direto (Dev + Designer)
 
 - **Entrou:** a carga da manhã e a conferência da volta na escala do dono ("Sai em média 700 águas em cada um dos 7

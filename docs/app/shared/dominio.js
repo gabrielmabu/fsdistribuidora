@@ -1,4 +1,4 @@
-// O coração do Vai e Volta: o banco, as regras e a API — as MESMAS funções no servidor (node:sqlite) e na
+// O coração da F.S. Distribuidora: o banco, as regras e a API — as MESMAS funções no servidor (node:sqlite) e na
 // demonstração do navegador (sql.js). Quem chama passa um "banco" com exec/run/all/get e recebe { status, corpo }.
 (function (raiz) {
   "use strict";
@@ -370,7 +370,7 @@
         return { status: 500, corpo: { erro: "Algo deu errado do nosso lado. Tente de novo em instantes." } };
       }
     }
-    return { status: 404, corpo: { erro: "Esse endereço não existe no Vai e Volta." } };
+    return { status: 404, corpo: { erro: "Esse endereço não existe na F.S. Distribuidora." } };
   }
 
   const Dominio = { MARCAS, TIPOS_VALE, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };

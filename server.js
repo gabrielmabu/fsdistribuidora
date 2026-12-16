@@ -1,5 +1,5 @@
 "use strict";
-// O servidor do Vai e Volta: Express + node:sqlite. As regras moram em public/shared/dominio.js (as mesmas da demo).
+// O servidor da F.S. Distribuidora: Express + node:sqlite. As regras moram em public/shared/dominio.js (as mesmas da demo).
 const path = require("node:path");
 const express = require("express");
 const { DatabaseSync } = require("node:sqlite");
@@ -38,7 +38,7 @@ function criarApp(opcoes = {}) {
   app.post("/api/rotas/:id/conferencia", atender);
   app.get("/api/clientes/:id", atender);
   app.post("/api/clientes", atender);
-  app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe no Vai e Volta." }));
+  app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe na F.S. Distribuidora." }));
   app.use(express.static(path.join(__dirname, "public")));
   app.locals.db = db;
   return app;
@@ -47,7 +47,7 @@ function criarApp(opcoes = {}) {
 if (require.main === module) {
   const porta = Number(process.env.PORT) || 3000;
   criarApp({ banco: process.env.DB_PATH || "vai-e-volta.db", demo: process.env.DEMO === "1" })
-    .listen(porta, () => console.log(`Vai e Volta em http://localhost:${porta}`));
+    .listen(porta, () => console.log(`F.S. Distribuidora em http://localhost:${porta}`));
 }
 
 module.exports = { criarApp };

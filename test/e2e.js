@@ -30,6 +30,34 @@ function pngDeComprovante() {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pedaco("IHDR", cab), pedaco("IDAT", zlib.deflateSync(bruto)), pedaco("IEND", Buffer.alloc(0))]);
 }
 
+// o topo mostra o símbolo (carregado de verdade) e o nome; a tela inicial, a logo grande e a frase do que é o app
+async function conferirMarca(pagina, base, rotulo) {
+  await pagina.goto(base + "/#/");
+  await pagina.waitForSelector(".capa img");
+  const m = await pagina.evaluate(async () => {
+    const imgs = [...document.querySelectorAll(".marca img, .capa img")];
+    await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+    const icone = document.querySelector(".marca img"), logo = document.querySelector(".capa img");
+    const fav = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+    return {
+      nome: document.querySelector(".marca").textContent.trim(), icone: icone && icone.naturalWidth > 0, logo: logo && logo.naturalWidth > 0,
+      logoAlt: logo && logo.alt, titulo: document.title, fav: fav && (await fetch(fav.href)).ok, frase: document.querySelector("#o-que-e").textContent,
+      corpo: document.body.textContent, rola: document.documentElement.scrollWidth > 327,
+    };
+  });
+  conferir(`${rotulo}: topo mostra a logo e o nome F.S. Distribuidora`, m.icone && m.nome === "F.S. Distribuidora");
+  conferir(`${rotulo}: tela inicial com a logo grande e a frase do que é e pra quem é`, m.logo && m.logoAlt === "F.S. Distribuidora" && /7 rotas/.test(m.frase) && /motorista/.test(m.frase));
+  conferir(`${rotulo}: título e ícone da aba com F.S. Distribuidora`, m.titulo.startsWith("F.S. Distribuidora") && m.fav);
+  conferir(`${rotulo}: "Vai e Volta" não aparece mais na tela`, !m.corpo.includes("Vai e Volta") && !m.titulo.includes("Vai e Volta"));
+  conferir(`${rotulo}: início sem rolagem lateral a 327px`, !m.rola);
+  // motorista com pressa, no meio do pedido, toca duas vezes na marca do topo: volta ao início com a logo
+  await pagina.goto(base + "/#/motorista/1");
+  await pagina.waitForSelector("#cliente");
+  await pagina.locator(".marca").dblclick();
+  await pagina.waitForSelector(".capa img");
+  conferir(`${rotulo}: toque na marca do topo volta à tela inicial`, (await pagina.locator(".papel").count()) === 2 && (await pagina.evaluate(() => location.hash)) === "#/");
+}
+
 // o motorista lança um vale de combustível de R$ 50,00 com foto na Rota 1 e devolve o que a tela mostrou
 async function lancarVale(pagina, base) {
   await pagina.goto(base + "/#/motorista/1");
@@ -98,6 +126,7 @@ async function tarefaPedido(pagina, base, rotulo) {
   try {
     await pagina.goto(base + "/");
     conferir("início mostra os papéis motorista e conferente", (await pagina.locator(".papel").count()) === 2);
+    await conferirMarca(pagina, base, "servidor");
     await tarefaPedido(pagina, base, "servidor");
 
     // vale do motorista: sem foto não entra; com foto abate do dinheiro a entregar (R$ 2.447,00 − R$ 50,00)
@@ -162,7 +191,11 @@ async function tarefaPedido(pagina, base, rotulo) {
   execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "demo.js")], { env: { ...process.env, DEMO_SAIDA: pasta } });
   const estatico = express(); estatico.use("/app", express.static(pasta));
   const srv2 = await ouvir(estatico);
+  const pagina404 = require("node:fs").readFileSync(path.join(pasta, "404.html"), "utf8");
+  conferir("demonstração: a página de endereço perdido diz F.S. Distribuidora", pagina404.includes("Abrindo a F.S. Distribuidora") && !pagina404.includes("Vai e Volta"));
+  conferir("demonstração leva a logo e o ícone em SVG", ["logo.svg", "icone.svg"].every((f) => require("node:fs").existsSync(path.join(pasta, f))));
   try {
+    await conferirMarca(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
     await tarefaPedido(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
     const valeDemo = await lancarVale(pagina, `http://localhost:${srv2.address().port}/app`);
     conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("2.397,00") && valeDemo.miniatura);

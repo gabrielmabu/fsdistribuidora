@@ -3,6 +3,34 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-16 15:24 — Dev + Teste: Logo da F.S. Distribuidora em SVG e o nome no app
+
+Commit `36ba347 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O dono pediu a logo refeita em SVG e o nome F.S. Distribuidora no lugar de Vai e Volta
+- O juiz cego acusou que faltava uma frase dizendo o que o app é e pra quem
+- Teste: motorista com pressa no meio do pedido toca duas vezes na marca do topo e volta à tela inicial com a logo; a página de endereço perdido da demonstração diz F.S. Distribuidora; nenhum defeito achado, os dois caminhos viraram conferência no e2e
+
+**Implementado**
+
+- public/logo.svg e public/icone.svg desenhados à mão a partir da logo do dono: a gota com borda prata, a gota menor com o brilho, as ondas em círculo e a gotinha ao lado, sem imagem embutida
+- Topo com o símbolo num selo branco + F.S. Distribuidora, título da aba, favicon SVG, theme-color e paleta no azul da logo (branco no topo 6,8:1)
+- Tela inicial com a logo grande e a frase do que é e pra quem é
+- Vai e Volta saiu da tela, das mensagens da API, do package.json e da demonstração
+- Testes: 404 diz F.S. Distribuidora, SVGs válidos sem imagem nem data:, e2e da marca no servidor e na demonstração
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/ — a logo no topo e na tela inicial
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 6 tamanhos de letra fora da escala · 15 espaços fora da grade
+
+**Saúde do código:** 1123 linhas · maior arquivo public/js/app.js (473) · 17 testes do servidor · 37 conferências no navegador · 9 rotas (0 sem teste aparente)
+
+**Código:** +200 −20 em 13 arquivo(s) ([o que mudou](2026-12-16-1524-dev/mudancas.diff))
+
+<img src="2026-12-16-1524-dev/1-inicio.jpg" width="160" alt="Início"> <img src="2026-12-16-1524-dev/2-pedido.jpg" width="160" alt="Pedido do motorista"> <img src="2026-12-16-1524-dev/3-conta-cliente.jpg" width="160" alt="Conta de garrafões do cliente"> <img src="2026-12-16-1524-dev/4-rotas-conferente.jpg" width="160" alt="Rotas do conferente"> <img src="2026-12-16-1524-dev/5-carga.jpg" width="160" alt="Carga da manhã"> <img src="2026-12-16-1524-dev/6-volta.jpg" width="160" alt="Conferência da volta"> <img src="2026-12-16-1524-dev/7-confronto.jpg" width="160" alt="Confronto da volta com as vendas">
+
 ## 2026-12-16 15:16 — Dev + Designer: Escala real: 700 águas por caminhão, digitadas direto
 
 Commit `6592361 (a rodada sobe no commit seguinte)`

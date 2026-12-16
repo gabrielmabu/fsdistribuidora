@@ -1,8 +1,8 @@
 {
-  "name": "vai-e-volta",
+  "name": "fs-distribuidora",
   "version": "0.1.0",
   "private": true,
-  "description": "ERP de distribuidora de água: pedidos por rota, garrafões em comodato, conferência de carga, vales e caixa.",
+  "description": "F.S. Distribuidora — ERP de distribuidora de água: pedidos por rota, garrafões em comodato, conferência de carga, vales e caixa.",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",

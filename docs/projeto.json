@@ -24,7 +24,7 @@
   }
  ],
  "demo": "app/",
- "ver_texto": "Demonstração do Vai e Volta com 7 rotas e clientes de exemplo: tudo roda no seu navegador e volta ao começo quando a página recarrega.",
+ "ver_texto": "Demonstração da F.S. Distribuidora com 7 rotas e clientes de exemplo: tudo roda no seu navegador e volta ao começo quando a página recarrega.",
  "repositorio": "gabrielmabu/fsdistribuidora",
  "ramo": "main",
  "documentos": {

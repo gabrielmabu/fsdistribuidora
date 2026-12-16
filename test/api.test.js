@@ -127,6 +127,42 @@ test("endereço que não existe responde com frase, não com código", async () 
   const r = await a.chamar("GET", "/api/nada");
   assert.equal(r.status, 404);
   assert.match(r.corpo.erro, /não existe/);
+  a.fechar();
+});
+
+test("a frase de 404 diz F.S. Distribuidora", async () => {
+  const a = await subir();
+  for (const url of ["/api/nada", "/api/rotas/1/coisa-que-nao-tem"]) {
+    const r = await a.chamar("GET", url);
+    assert.equal(r.status, 404);
+    assert.equal(r.corpo.erro, "Esse endereço não existe na F.S. Distribuidora.");
+  }
+  a.fechar();
+});
+
+test("logo e ícone são SVG de verdade, sem imagem nem dado embutido", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  for (const nome of ["logo.svg", "icone.svg"]) {
+    const svg = fs.readFileSync(path.join(__dirname, "..", "public", nome), "utf8");
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="[\d .]+"/, `${nome} começa com <svg> e viewBox`);
+    assert.match(svg.trim(), /<\/svg>$/, `${nome} fecha o <svg>`);
+    assert.doesNotMatch(svg, /<image|data:|<script|href="http/i, `${nome} sem imagem, dado ou script embutido`);
+    assert.match(svg, /<title[^>]*>F\.S\. Distribuidora<\/title>/, `${nome} com o nome da empresa no título`);
+    // as tags abrem e fecham em par (o navegador recusa SVG mal formado)
+    const pilha = [];
+    for (const [, fecha, tag, auto] of svg.matchAll(/<(\/?)([a-zA-Z]+)[^>]*?(\/?)>/g)) {
+      if (auto) continue;
+      if (fecha) assert.equal(pilha.pop(), tag, `${nome}: </${tag}> fecha a tag certa`);
+      else pilha.push(tag);
+    }
+    assert.deepEqual(pilha, [], `${nome}: toda tag aberta foi fechada`);
+  }
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "public", "logo.svg"), "utf8"), />F\.S\. Distribuidora<\/text>/);
+});
+
+test("endereço de cliente que não existe responde com frase", async () => {
+  const a = await subir();
   const c = await a.chamar("GET", "/api/clientes/999");
   assert.match(c.corpo.erro, /cliente não existe/);
   a.fechar();
