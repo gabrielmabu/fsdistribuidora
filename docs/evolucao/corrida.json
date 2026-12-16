@@ -113,9 +113,23 @@
    "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/#/conferente/3",
    "tokens": 164067,
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-16T18:20:29.928Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "Logo da F.S. Distribuidora em SVG e o nome no app (pedido do dono)",
+   "rodada": 3
+  },
+  {
+   "hora": "2026-12-16T18:20:55.019Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, rodando o verificar antes de mexer na logo",
+   "rodada": 3
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:18:07.887Z"
+ "atualizado": "2026-12-16T18:20:55.019Z"
 }
