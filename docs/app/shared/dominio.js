@@ -8,6 +8,13 @@
     { id: "iaia", nome: "Iaiá 20L" },
   ];
   const FORMAS = ["dinheiro", "pix"];
+  // o vale do motorista: gasto da rota pago com o dinheiro recebido, abatido do que ele entrega no caixa
+  const TIPOS_VALE = [
+    { id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
+    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" },
+  ];
+  const VALE_MAX_CENTAVOS = 500000; // R$ 5.000,00: acima disso é engano de digitação ou despesa da empresa
+  const FOTO_MAX_CARACTERES = 700000; // ~500 KB: a tela já reduz a foto pra bem menos que isso
 
   const ESQUEMA = `
   CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
@@ -29,7 +36,12 @@
     vazios_crystal INTEGER NOT NULL DEFAULT 0, vazios_iaia INTEGER NOT NULL DEFAULT 0,
     total_centavos INTEGER NOT NULL, recebido_centavos INTEGER NOT NULL DEFAULT 0,
     forma TEXT NOT NULL, situacao TEXT NOT NULL, criado_em TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS vales (
+    id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL REFERENCES viagens(id), tipo TEXT NOT NULL,
+    valor_centavos INTEGER NOT NULL, foto TEXT NOT NULL, observacao TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL);
   `;
+  // um comprovante de exemplo (um cupom desenhado, 30×40) pros dados de demonstração
+  const FOTO_EXEMPLO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAAAAADMeBXOAAAAMklEQVR42mM4ceIXTnDiBAPtpaOwAHrZTUWXDy6njYb5aJiTI62BADhcjilNQPfAeAwAicgeYS6OX9kAAAAASUVORK5CYII=";
 
   // ── dados ──────────────────────────────────────────────────────────────────────────
   function preparar(db) { db.exec(ESQUEMA); }
@@ -70,6 +82,7 @@
     lancarPedido(db, 1, { data, cliente_id: 1, crystal: 3, iaia: 0, vazios_crystal: 3, vazios_iaia: 0, pagamento: { tipo: "total", forma: "dinheiro" } });
     lancarPedido(db, 1, { data, cliente_id: 2, crystal: 4, iaia: 2, vazios_crystal: 2, vazios_iaia: 0, pagamento: { tipo: "parcial", forma: "dinheiro", valor: 3000 } });
     lancarPedido(db, 1, { data, cliente_id: 3, crystal: 0, iaia: 2, vazios_crystal: 0, vazios_iaia: 2, pagamento: { tipo: "fiado" } });
+    lancarVale(db, 1, { data, tipo: "almoco", valor: 2500, foto: FOTO_EXEMPLO, observacao: "Restaurante da praça" });
   }
 
   // ── regras ─────────────────────────────────────────────────────────────────────────
@@ -162,6 +175,28 @@
     return { pedido: pedidoPorId(db, id), cliente: contaDoCliente(db, cliente.id) };
   }
 
+  function lancarVale(db, rotaId, c) {
+    rotaOuRecusa(db, rotaId);
+    const data = dataValida(c.data);
+    const tipo = TIPOS_VALE.find((t) => t.id === c.tipo);
+    if (!tipo) throw new Recusa("Escolha o tipo do vale: combustível, diária, almoço ou reparo mecânico.");
+    const valor = Number(c.valor);
+    if (!Number.isInteger(valor) || valor <= 0) throw new Recusa("Informe o valor do vale em reais, maior que zero.");
+    if (valor > VALE_MAX_CENTAVOS) throw new Recusa("O vale passou de R$ 5.000,00: confira o valor digitado.");
+    const foto = typeof c.foto === "string" ? c.foto : "";
+    if (!foto) throw new Recusa("Anexe a foto do comprovante: sem ela o vale não pode ser descontado.");
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(foto)) throw new Recusa("A foto do comprovante não é uma imagem que o app consiga guardar: tire a foto de novo.");
+    if (foto.length > FOTO_MAX_CARACTERES) throw new Recusa("A foto do comprovante ficou grande demais (mais de 500 KB): tire de novo, mais de perto.");
+    const observacao = String(c.observacao || "").trim();
+    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
+    // o vale é dinheiro, não carga: depois da conferência da volta ele ainda entra; quem fecha o caixa é o financeiro
+    const v = viagemDoDia(db, Number(rotaId), data, true);
+    db.run("INSERT INTO vales (viagem_id, tipo, valor_centavos, foto, observacao, criado_em) VALUES (?, ?, ?, ?, ?, ?)",
+      [v.id, tipo.id, valor, foto, observacao, new Date().toISOString()]);
+    const id = db.get("SELECT MAX(id) AS id FROM vales").id;
+    return { vale: db.get("SELECT * FROM vales WHERE id = ?", [id]), dia: diaDaRota(db, rotaId, data) };
+  }
+
   function pedidoPorId(db, id) {
     return db.get(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id WHERE p.id = ?`, [id]);
   }
@@ -239,14 +274,17 @@
     const data = dataValida(dataPedida);
     const v = viagemDoDia(db, rota.id, data, false);
     const clientes = db.all("SELECT id, nome, endereco FROM clientes WHERE rota_id = ? ORDER BY nome", [rota.id]);
-    if (!v) return { rota, data, viagem: null, pedidos: [], clientes, resumo: null, confronto: null };
+    if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, confronto: null };
     const pedidos = db.all(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
       WHERE p.viagem_id = ? ORDER BY p.id DESC`, [v.id]);
     const s = somaVendas(db, v.id);
+    const vales = db.all("SELECT * FROM vales WHERE viagem_id = ? ORDER BY id DESC", [v.id]);
+    const valesCentavos = vales.reduce((t, x) => t + x.valor_centavos, 0);
     const resumo = Object.assign({}, s, {
       na_carga_crystal: v.saida_crystal - s.crystal, na_carga_iaia: v.saida_iaia - s.iaia,
+      vales_centavos: valesCentavos, dinheiro_a_entregar_centavos: s.dinheiro_centavos - valesCentavos,
     });
-    return { rota, data, viagem: v, pedidos, clientes, resumo, confronto: confronto(v, s) };
+    return { rota, data, viagem: v, pedidos, vales, clientes, resumo, confronto: confronto(v, s) };
   }
 
   function listarRotas(db, dataPedida) {
@@ -278,6 +316,7 @@
     ["GET", /^\/api\/rotas\/(\d+)\/dia$/, (db, m, q) => diaDaRota(db, m[1], q.data)],
     ["POST", /^\/api\/rotas\/(\d+)\/carga$/, (db, m, q, c) => ({ viagem: carregar(db, Number(m[1]), c) })],
     ["POST", /^\/api\/rotas\/(\d+)\/pedidos$/, (db, m, q, c) => lancarPedido(db, Number(m[1]), c), 201],
+    ["POST", /^\/api\/rotas\/(\d+)\/vales$/, (db, m, q, c) => lancarVale(db, Number(m[1]), c), 201],
     ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, (db, m, q, c) => conferirVolta(db, Number(m[1]), c)],
     ["GET", /^\/api\/clientes\/(\d+)$/, (db, m) => contaDoCliente(db, m[1])],
     ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
@@ -299,6 +338,6 @@
     return { status: 404, corpo: { erro: "Esse endereço não existe no Vai e Volta." } };
   }
 
-  const Dominio = { MARCAS, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
+  const Dominio = { MARCAS, TIPOS_VALE, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
 })(typeof self !== "undefined" ? self : this);

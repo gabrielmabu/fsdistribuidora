@@ -1,0 +1,472 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 6dff11c..42130cb 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -6,15 +6,15 @@ cadastro ou decisão do dono — a linha diz o quê).
+ 
+ ## Prioridade alta
+ 
+-- [ ] Vales do motorista: combustível, diária, almoço ou reparo mecânico, com valor e foto do comprovante, deduzidos do dinheiro a entregar da rota. Serve: tarefa 3 (pedido do dono). Pronto quando: teste da API "vale com foto abate do dinheiro a entregar" e conferência no e2e "motorista lança vale com foto". A prova vai pro `capacidades.json` (vale-com-foto).
++- [x] (2026-12-16, commit "Vales do motorista com foto") Vales do motorista: combustível, diária, almoço ou reparo mecânico, com valor e foto do comprovante, deduzidos do dinheiro a entregar da rota. Serve: tarefa 3 (pedido do dono). Pronto quando: teste da API "vale com foto abate do dinheiro a entregar" e conferência no e2e "motorista lança vale com foto". A prova vai pro `capacidades.json` (vale-com-foto).
+ - [ ] Fechamento de caixa da rota pelo financeiro: dinheiro recebido − vales = dinheiro a entregar; o financeiro informa o contado e vê a diferença; rota fechada não aceita mais lançamento. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "fechamento de caixa mostra a diferença entre o esperado e o contado" e conferência no e2e. A prova vai pro `capacidades.json` (fechamento-caixa).
+ - [ ] Acompanhamento de pendências pro dono e o financeiro: fiado, pago em parte e pix a confirmar de todas as rotas, com o recebimento depois (total ou parte) e a confirmação do pix. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "receber pendência baixa o saldo do cliente" e conferência no e2e "dono vê quem cobrar". A prova vai pro `capacidades.json` (cobranca, contas-a-receber, pix-a-confirmar).
+ - [ ] Despesas fixas, variáveis e futuras (a pagar, com vencimento), da empresa ou de uma rota, com baixa quando pagar. Serve: tarefa 5 (pedido do dono). Pronto quando: teste "despesa futura aparece a pagar até a baixa" e conferência no e2e. A prova vai pro `capacidades.json` (despesas).
+ - [ ] Painel do dono: vendas, recebido, a receber, vales e despesas por rota e da empresa toda, no dia e no mês. Serve: tarefa 5 (pedido do dono). Pronto quando: teste "resultado por rota soma vendas menos vales e despesas" e conferência no e2e. A prova vai pro `capacidades.json` (vendas-por-rota).
++- [ ] (produto) Estoque do depósito: águas cheias e garrafões vazios de cada marca, com a entrada do fornecedor, a saída na carga e a volta conferida. Serve: tarefa 2. Pronto quando: teste "carga da manhã baixa o estoque e a volta devolve". Prova pro `capacidades.json` (estoque). (Subiu da média pelo estudo: a Prioridade alta ficou com menos de 5 itens e estoque é a primeira das próximas — essencial, 8 de 8 apps.)
+ 
+ ## Prioridade média
+ 
+-- [ ] (produto) Estoque do depósito: águas cheias e garrafões vazios de cada marca, com a entrada do fornecedor, a saída na carga e a volta conferida. Serve: tarefa 2. Pronto quando: teste "carga da manhã baixa o estoque e a volta devolve". Prova pro `capacidades.json` (estoque).
+ - [ ] (produto) Acesso por papel: cada pessoa entra com um PIN e vê só as telas do seu papel; o lançamento guarda quem fez. Serve: todas. Pronto quando: teste "motorista não abre o caixa da empresa". Prova pro `capacidades.json` (acesso-por-papel).
+ - [ ] Corrigir ou cancelar um pedido lançado errado antes da conferência da volta (persona: motorista com pressa que erra o número). Serve: tarefa 1. Pronto quando: teste "pedido cancelado devolve os garrafões na conta do cliente".
+ 
+diff --git a/docs/capacidades.json b/docs/capacidades.json
+index 6a33a26..62af167 100644
+--- a/docs/capacidades.json
++++ b/docs/capacidades.json
+@@ -30,6 +30,6 @@
+     { "id": "comodato-vasilhame", "nome": "Conta corrente de garrafões em comodato por cliente", "problema": "garrafão emprestado que nunca volta e ninguém sabe com quem está", "apps_com": 3, "reclamada": 0, "estado": "tem", "prova": "conta corrente de garrafões do cliente por marca", "fontes": ["totvs", "sigo", "odoo"], "serve": "tarefa 1" },
+     { "id": "pedido-do-cliente", "nome": "O cliente pede pelo app/WhatsApp", "problema": "pedido por telefone perdido", "apps_com": 4, "reclamada": 0, "estado": "fora", "motivo": "o dono pediu o controle interno (rotas, caixa, despesas), não um canal de pedidos do cliente", "fontes": ["sigo", "distributal", "actana-gas", "maxima"] },
+     { "id": "funciona-offline", "nome": "Lançar sem internet e enviar depois", "problema": "zona rural e sem sinal: motorista volta a anotar no papel", "apps_com": 3, "reclamada": 0, "estado": "falta", "fontes": ["maxima", "senior", "sigo"], "serve": "tarefa 1" },
+-    { "id": "vale-com-foto", "nome": "Despesa do motorista (vale) com foto do comprovante", "problema": "vale de combustível e almoço sem comprovante, descontado do dinheiro sem controle", "apps_com": 2, "reclamada": 0, "estado": "falta", "fontes": ["senior", "maxima"], "serve": "tarefa 3" }
++    { "id": "vale-com-foto", "nome": "Despesa do motorista (vale) com foto do comprovante", "problema": "vale de combustível e almoço sem comprovante, descontado do dinheiro sem controle", "apps_com": 2, "reclamada": 0, "estado": "tem", "prova": "motorista lança vale com foto", "fontes": ["senior", "maxima"], "serve": "tarefa 3" }
+   ]
+ }
+diff --git a/public/app.css b/public/app.css
+index c25bdc1..532e5f0 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -80,4 +80,22 @@ input:user-invalid { border-color: var(--erro); }
+ .confronto caption { text-align: left; font-weight: 700; padding: .25rem 0; }
+ .confronto th, .confronto td { padding: .4rem .5rem; border-bottom: 1px solid #e1e2e8; text-align: left; font-weight: 400; vertical-align: top; }
+ .confronto td { text-align: right; white-space: nowrap; font-weight: 600; }
++
++.resumo .largo { grid-column: 1 / -1; }
++.resumo .destaque { background: var(--primaria-cont); border-color: var(--primaria); color: var(--na-primaria-cont); }
++.resumo .destaque span { color: var(--na-primaria-cont); }
++.resumo .destaque strong { font-size: 1.25rem; }
++h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
++.ajuda { color: var(--texto-2); font-size: .9rem; }
++input[type=file] { padding: .6rem .5rem; font-size: .95rem; }
++.previa { max-width: 100%; max-height: 12rem; width: auto; border-radius: 8px; border: 1px solid #c1c7ce; justify-self: start; }
++
++/* vales: a miniatura abre a foto do comprovante */
++.lista .vale { background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; overflow-wrap: anywhere; }
++.vale summary { display: flex; gap: .75rem; align-items: center; padding: .5rem 1rem; min-height: 48px; cursor: pointer; list-style: none; }
++.vale summary::-webkit-details-marker { display: none; }
++.vale summary > span { display: grid; gap: .1rem; min-width: 0; }
++.vale .link-pequeno { padding-block: 0; color: var(--primaria); text-decoration: underline; }
++.miniatura { width: 48px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid #c1c7ce; flex: none; background: #fff; }
++.foto-grande { display: block; width: calc(100% - 2rem); height: auto; margin: 0 1rem 1rem; max-width: calc(100% - 2rem); border-radius: 8px; image-rendering: auto; }
+ [hidden] { display: none !important; }
+diff --git a/public/js/app.js b/public/js/app.js
+index 0ccb14d..c88225b 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -10,6 +10,11 @@
+   const ETAPA = { sem_carga: "Sem carga lançada", na_rua: "Na rua", conferida: "Volta conferida" };
+   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
+   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
++  const TIPOS_VALE = [{ id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
++    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" }];
++  const nomeVale = (id) => (TIPOS_VALE.find((t) => t.id === id) || { nome: "Vale" }).nome;
++  // "12,50" ou "1.250,00" → centavos; vazio ou inválido → NaN (a API responde com a frase)
++  const centavos = (txt) => Math.round(parseFloat(String(txt || "").replace(/\s|R\$/g, "").replace(/\./g, "").replace(",", ".")) * 100);
+ 
+   function sub(t) { $("#topo-sub").textContent = t; }
+   function erroNaTela(e) {
+@@ -45,7 +50,7 @@
+       <h1>Quem está usando?</h1>
+       <p class="apoio">Escolha o seu papel pra ver só o que é seu.</p>
+       <nav class="papeis" aria-label="Papéis">
+-        <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos e pagamento</span></a>
++        <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
+         <a class="papel" href="#/conferente"><strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
+       </nav>
+       <p class="apoio">Financeiro e dono ganham as telas deles nas próximas versões: fechamento de caixa, cobrança e despesas.</p>`;
+@@ -79,14 +84,23 @@
+         <div><span>Dinheiro recebido</span><strong>${reais(r ? r.dinheiro_centavos : 0)}</strong></div>
+         <div><span>Pix recebido</span><strong>${reais(r ? r.pix_centavos : 0)}</strong></div>
+         <div><span>A receber</span><strong>${reais(r ? r.a_receber_centavos : 0)}</strong></div>
++        <div><span>Vales do dia</span><strong id="r-vales">${reais(r ? r.vales_centavos : 0)}</strong></div>
++        <div class="largo destaque"><span>Dinheiro a entregar (dinheiro − vales)</span><strong id="r-entregar">${reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
+       </section>
+-      <div id="aviso" role="status">${aviso || ""}</div>
++      <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
+       ${conferida ? `<p class="cartao">A volta desta rota já foi conferida: os pedidos de hoje estão fechados.</p>` : formPedido(d)}
+       <section aria-labelledby="t-pedidos">
+         <h2 id="t-pedidos">Pedidos de hoje</h2>
+         ${d.pedidos.length ? `<ul class="lista pedidos">${d.pedidos.map(linhaPedido).join("")}</ul>` : `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`}
++      </section>
++      <section aria-labelledby="t-vales">
++        <h2 id="t-vales">Vales do dia</h2>
++        <p class="apoio">Gasto da rota pago com o dinheiro recebido. Sai do dinheiro a entregar, com a foto do comprovante.</p>
++        ${d.vales.length ? `<ul class="lista vales">${d.vales.map(linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
++        ${formVale()}
+       </section>`;
+     if (!conferida) ligarPedido(d);
++    ligarVale(d);
+     clienteEscolhido = null;
+   }
+ 
+@@ -100,6 +114,93 @@
+     </a></li>`;
+   }
+ 
++  function linhaVale(v) {
++    const nome = nomeVale(v.tipo);
++    return `<li><details class="vale">
++      <summary><img class="miniatura" src="${esc(v.foto)}" alt="" width="48" height="64">
++        <span><strong>${esc(nome)} · ${reais(v.valor_centavos)}</strong>${v.observacao ? `<span>${esc(v.observacao)}</span>` : ""}<span class="link-pequeno">Ver comprovante</span></span>
++      </summary>
++      <img class="foto-grande" src="${esc(v.foto)}" alt="Comprovante do vale de ${esc(nome)}, ${reais(v.valor_centavos)}">
++    </details></li>`;
++  }
++
++  function formVale() {
++    return `
++    <form id="form-vale" class="cartao" aria-labelledby="t-novo-vale" novalidate>
++      <h3 id="t-novo-vale">Lançar vale</h3>
++      <fieldset><legend>Tipo do vale</legend>
++        <div class="opcoes">${TIPOS_VALE.map((t) => `<label><input type="radio" name="tipo_vale" value="${t.id}"> ${t.nome}</label>`).join("")}</div>
++      </fieldset>
++      <div class="campo">
++        <label for="valor-vale">Valor (R$) <span aria-hidden="true">*</span></label>
++        <input id="valor-vale" name="valor_vale" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
++      </div>
++      <div class="campo">
++        <label for="foto-vale">Foto do comprovante <span aria-hidden="true">*</span></label>
++        <input id="foto-vale" name="foto_vale" type="file" accept="image/*" capture="environment" required aria-describedby="ajuda-foto">
++        <span id="ajuda-foto" class="ajuda">Tire a foto do cupom ou da nota. O app diminui a foto antes de enviar.</span>
++        <img id="previa-vale" class="previa" alt="Prévia da foto do comprovante" hidden>
++      </div>
++      <div class="campo">
++        <label for="obs-vale">Observação</label>
++        <input id="obs-vale" name="obs_vale" maxlength="140" autocomplete="off" placeholder="Ex.: posto da saída da cidade">
++      </div>
++      <p id="erro-vale" class="erro" role="alert" hidden></p>
++      <button type="submit" class="botao primario">Lançar vale</button>
++    </form>`;
++  }
++
++  // a foto do celular tem vários MB: reduz num canvas pra um JPEG pequeno (lado maior 800px) antes de guardar
++  function reduzirFoto(arquivo) {
++    return new Promise((ok, falha) => {
++      const url = URL.createObjectURL(arquivo);
++      const img = new Image();
++      img.onload = () => {
++        const escala = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
++        const c = document.createElement("canvas");
++        c.width = Math.max(1, Math.round(img.naturalWidth * escala));
++        c.height = Math.max(1, Math.round(img.naturalHeight * escala));
++        const ctx = c.getContext("2d");
++        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
++        ctx.drawImage(img, 0, 0, c.width, c.height);
++        URL.revokeObjectURL(url);
++        ok(c.toDataURL("image/jpeg", 0.6));
++      };
++      img.onerror = () => { URL.revokeObjectURL(url); falha(new Error("Não deu pra abrir essa foto: tire a foto de novo.")); };
++      img.src = url;
++    });
++  }
++
++  function ligarVale(d) {
++    const form = $("#form-vale");
++    const erro = $("#erro-vale"), previa = $("#previa-vale"), campoFoto = form.elements.foto_vale;
++    let foto = null;
++    const mostrar = (msg, campo) => { erro.textContent = msg; erro.hidden = false; if (campo) campo.focus(); };
++    form.addEventListener("input", () => { erro.hidden = true; });
++    campoFoto.addEventListener("change", async () => {
++      foto = null; previa.hidden = true;
++      const arq = campoFoto.files && campoFoto.files[0];
++      if (!arq) return;
++      try { foto = await reduzirFoto(arq); previa.src = foto; previa.hidden = false; }
++      catch (ex) { mostrar(ex.message, campoFoto); }
++    });
++    form.addEventListener("submit", async (e) => {
++      e.preventDefault();
++      erro.hidden = true;
++      const tipo = form.elements.tipo_vale.value;
++      const valor = centavos(form.elements.valor_vale.value);
++      if (!tipo) return mostrar("Escolha o tipo do vale: combustível, diária, almoço ou reparo mecânico.", form.querySelector("input[name=tipo_vale]"));
++      if (!(valor > 0)) return mostrar("Informe o valor do vale em reais, maior que zero.", form.elements.valor_vale);
++      if (!foto) return mostrar("Anexe a foto do comprovante: sem ela o vale não pode ser descontado.", campoFoto);
++      const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
++      try {
++        const r = await api("POST", `api/rotas/${d.rota.id}/vales`, { tipo, valor, foto, observacao: form.elements.obs_vale.value });
++        await diaMotorista(d.rota.id, `<p class="cartao sucesso">Vale de <strong>${esc(nomeVale(r.vale.tipo))}</strong> de <strong>${reais(r.vale.valor_centavos)}</strong> lançado. Dinheiro a entregar agora: <strong>${reais(r.dia.resumo.dinheiro_a_entregar_centavos)}</strong>.</p>`);
++        $("#aviso").focus();
++      } catch (ex) { mostrar(ex.message); botao.disabled = false; }
++    });
++  }
++
+   function formPedido(d) {
+     return `
+     <form id="form-pedido" class="cartao" aria-labelledby="t-novo" novalidate>
+@@ -160,7 +261,7 @@
+         vazios_crystal: num(form, "vazios_crystal"), vazios_iaia: num(form, "vazios_iaia"),
+         pagamento: { tipo, forma: form.elements.forma.value },
+       };
+-      if (tipo === "parcial") corpo.pagamento.valor = Math.round(parseFloat(String(form.elements.valor.value).replace(/\./g, "").replace(",", ".")) * 100);
++      if (tipo === "parcial") corpo.pagamento.valor = centavos(form.elements.valor.value);
+       if (!corpo.cliente_id) { erro.textContent = "Escolha o cliente do pedido."; erro.hidden = false; form.elements.cliente_id.focus(); return; }
+       const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
+       try {
+diff --git a/public/shared/dominio.js b/public/shared/dominio.js
+index bfcd4f3..e37a467 100644
+--- a/public/shared/dominio.js
++++ b/public/shared/dominio.js
+@@ -8,6 +8,13 @@
+     { id: "iaia", nome: "Iaiá 20L" },
+   ];
+   const FORMAS = ["dinheiro", "pix"];
++  // o vale do motorista: gasto da rota pago com o dinheiro recebido, abatido do que ele entrega no caixa
++  const TIPOS_VALE = [
++    { id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
++    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" },
++  ];
++  const VALE_MAX_CENTAVOS = 500000; // R$ 5.000,00: acima disso é engano de digitação ou despesa da empresa
++  const FOTO_MAX_CARACTERES = 700000; // ~500 KB: a tela já reduz a foto pra bem menos que isso
+ 
+   const ESQUEMA = `
+   CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
+@@ -29,7 +36,12 @@
+     vazios_crystal INTEGER NOT NULL DEFAULT 0, vazios_iaia INTEGER NOT NULL DEFAULT 0,
+     total_centavos INTEGER NOT NULL, recebido_centavos INTEGER NOT NULL DEFAULT 0,
+     forma TEXT NOT NULL, situacao TEXT NOT NULL, criado_em TEXT NOT NULL);
++  CREATE TABLE IF NOT EXISTS vales (
++    id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL REFERENCES viagens(id), tipo TEXT NOT NULL,
++    valor_centavos INTEGER NOT NULL, foto TEXT NOT NULL, observacao TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL);
+   `;
++  // um comprovante de exemplo (um cupom desenhado, 30×40) pros dados de demonstração
++  const FOTO_EXEMPLO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAAAAADMeBXOAAAAMklEQVR42mM4ceIXTnDiBAPtpaOwAHrZTUWXDy6njYb5aJiTI62BADhcjilNQPfAeAwAicgeYS6OX9kAAAAASUVORK5CYII=";
+ 
+   // ── dados ──────────────────────────────────────────────────────────────────────────
+   function preparar(db) { db.exec(ESQUEMA); }
+@@ -70,6 +82,7 @@
+     lancarPedido(db, 1, { data, cliente_id: 1, crystal: 3, iaia: 0, vazios_crystal: 3, vazios_iaia: 0, pagamento: { tipo: "total", forma: "dinheiro" } });
+     lancarPedido(db, 1, { data, cliente_id: 2, crystal: 4, iaia: 2, vazios_crystal: 2, vazios_iaia: 0, pagamento: { tipo: "parcial", forma: "dinheiro", valor: 3000 } });
+     lancarPedido(db, 1, { data, cliente_id: 3, crystal: 0, iaia: 2, vazios_crystal: 0, vazios_iaia: 2, pagamento: { tipo: "fiado" } });
++    lancarVale(db, 1, { data, tipo: "almoco", valor: 2500, foto: FOTO_EXEMPLO, observacao: "Restaurante da praça" });
+   }
+ 
+   // ── regras ─────────────────────────────────────────────────────────────────────────
+@@ -162,6 +175,28 @@
+     return { pedido: pedidoPorId(db, id), cliente: contaDoCliente(db, cliente.id) };
+   }
+ 
++  function lancarVale(db, rotaId, c) {
++    rotaOuRecusa(db, rotaId);
++    const data = dataValida(c.data);
++    const tipo = TIPOS_VALE.find((t) => t.id === c.tipo);
++    if (!tipo) throw new Recusa("Escolha o tipo do vale: combustível, diária, almoço ou reparo mecânico.");
++    const valor = Number(c.valor);
++    if (!Number.isInteger(valor) || valor <= 0) throw new Recusa("Informe o valor do vale em reais, maior que zero.");
++    if (valor > VALE_MAX_CENTAVOS) throw new Recusa("O vale passou de R$ 5.000,00: confira o valor digitado.");
++    const foto = typeof c.foto === "string" ? c.foto : "";
++    if (!foto) throw new Recusa("Anexe a foto do comprovante: sem ela o vale não pode ser descontado.");
++    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(foto)) throw new Recusa("A foto do comprovante não é uma imagem que o app consiga guardar: tire a foto de novo.");
++    if (foto.length > FOTO_MAX_CARACTERES) throw new Recusa("A foto do comprovante ficou grande demais (mais de 500 KB): tire de novo, mais de perto.");
++    const observacao = String(c.observacao || "").trim();
++    if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
++    // o vale é dinheiro, não carga: depois da conferência da volta ele ainda entra; quem fecha o caixa é o financeiro
++    const v = viagemDoDia(db, Number(rotaId), data, true);
++    db.run("INSERT INTO vales (viagem_id, tipo, valor_centavos, foto, observacao, criado_em) VALUES (?, ?, ?, ?, ?, ?)",
++      [v.id, tipo.id, valor, foto, observacao, new Date().toISOString()]);
++    const id = db.get("SELECT MAX(id) AS id FROM vales").id;
++    return { vale: db.get("SELECT * FROM vales WHERE id = ?", [id]), dia: diaDaRota(db, rotaId, data) };
++  }
++
+   function pedidoPorId(db, id) {
+     return db.get(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id WHERE p.id = ?`, [id]);
+   }
+@@ -239,14 +274,17 @@
+     const data = dataValida(dataPedida);
+     const v = viagemDoDia(db, rota.id, data, false);
+     const clientes = db.all("SELECT id, nome, endereco FROM clientes WHERE rota_id = ? ORDER BY nome", [rota.id]);
+-    if (!v) return { rota, data, viagem: null, pedidos: [], clientes, resumo: null, confronto: null };
++    if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, confronto: null };
+     const pedidos = db.all(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
+       WHERE p.viagem_id = ? ORDER BY p.id DESC`, [v.id]);
+     const s = somaVendas(db, v.id);
++    const vales = db.all("SELECT * FROM vales WHERE viagem_id = ? ORDER BY id DESC", [v.id]);
++    const valesCentavos = vales.reduce((t, x) => t + x.valor_centavos, 0);
+     const resumo = Object.assign({}, s, {
+       na_carga_crystal: v.saida_crystal - s.crystal, na_carga_iaia: v.saida_iaia - s.iaia,
++      vales_centavos: valesCentavos, dinheiro_a_entregar_centavos: s.dinheiro_centavos - valesCentavos,
+     });
+-    return { rota, data, viagem: v, pedidos, clientes, resumo, confronto: confronto(v, s) };
++    return { rota, data, viagem: v, pedidos, vales, clientes, resumo, confronto: confronto(v, s) };
+   }
+ 
+   function listarRotas(db, dataPedida) {
+@@ -278,6 +316,7 @@
+     ["GET", /^\/api\/rotas\/(\d+)\/dia$/, (db, m, q) => diaDaRota(db, m[1], q.data)],
+     ["POST", /^\/api\/rotas\/(\d+)\/carga$/, (db, m, q, c) => ({ viagem: carregar(db, Number(m[1]), c) })],
+     ["POST", /^\/api\/rotas\/(\d+)\/pedidos$/, (db, m, q, c) => lancarPedido(db, Number(m[1]), c), 201],
++    ["POST", /^\/api\/rotas\/(\d+)\/vales$/, (db, m, q, c) => lancarVale(db, Number(m[1]), c), 201],
+     ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, (db, m, q, c) => conferirVolta(db, Number(m[1]), c)],
+     ["GET", /^\/api\/clientes\/(\d+)$/, (db, m) => contaDoCliente(db, m[1])],
+     ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
+@@ -299,6 +338,6 @@
+     return { status: 404, corpo: { erro: "Esse endereço não existe no Vai e Volta." } };
+   }
+ 
+-  const Dominio = { MARCAS, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
++  const Dominio = { MARCAS, TIPOS_VALE, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
+   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
+ })(typeof self !== "undefined" ? self : this);
+diff --git a/server.js b/server.js
+index f3eda30..db04c77 100644
+--- a/server.js
++++ b/server.js
+@@ -34,6 +34,7 @@ function criarApp(opcoes = {}) {
+   app.get("/api/rotas/:id/dia", atender);
+   app.post("/api/rotas/:id/carga", atender);
+   app.post("/api/rotas/:id/pedidos", atender);
++  app.post("/api/rotas/:id/vales", atender);
+   app.post("/api/rotas/:id/conferencia", atender);
+   app.get("/api/clientes/:id", atender);
+   app.post("/api/clientes", atender);
+diff --git a/test/api.test.js b/test/api.test.js
+index 073f80c..4d956a8 100644
+--- a/test/api.test.js
++++ b/test/api.test.js
+@@ -131,3 +131,58 @@ test("endereço que não existe responde com frase, não com código", async ()
+   assert.match(c.corpo.erro, /cliente não existe/);
+   a.fechar();
+ });
++
++const FOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mP4DwABAQEAG7buVgAAAABJRU5ErkJggg==";
++
++test("vale com foto abate do dinheiro a entregar", async () => {
++  const a = await subir();
++  // Rota 1 na demonstração: R$ 72,00 em dinheiro (pedido pago + parte do parcial) e um vale de almoço de R$ 25,00
++  const antes = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
++  assert.equal(antes.resumo.dinheiro_centavos, 7200);
++  assert.equal(antes.resumo.vales_centavos, 2500);
++  assert.equal(antes.resumo.dinheiro_a_entregar_centavos, 4700);
++  const r = await a.chamar("POST", "/api/rotas/1/vales", { data: DATA, tipo: "combustivel", valor: 15000, foto: FOTO, observacao: "Posto da saída" });
++  assert.equal(r.status, 201);
++  assert.equal(r.corpo.vale.tipo, "combustivel");
++  assert.equal(r.corpo.vale.foto, FOTO);
++  assert.equal(r.corpo.dia.resumo.vales_centavos, 17500);
++  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 7200 - 17500); // negativo: a empresa deve ao motorista
++  const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
++  assert.deepEqual(dia.vales.map((v) => v.tipo), ["combustivel", "almoco"]);
++  assert.equal(dia.vales[0].observacao, "Posto da saída");
++  // rota sem carga nem pedido: o vale abre o dia dela
++  const outra = await a.chamar("POST", "/api/rotas/5/vales", { data: DATA, tipo: "reparo", valor: 8000, foto: FOTO });
++  assert.equal(outra.status, 201);
++  assert.equal(outra.corpo.dia.resumo.dinheiro_a_entregar_centavos, -8000);
++  a.fechar();
++});
++
++test("vale sem foto, sem tipo, sem valor ou com foto que não é imagem é recusado com frase inteira", async () => {
++  const a = await subir();
++  const base = { data: DATA, tipo: "diaria", valor: 5000, foto: FOTO };
++  const semFoto = await a.chamar("POST", "/api/rotas/1/vales", { ...base, foto: "" });
++  assert.equal(semFoto.status, 400);
++  assert.match(semFoto.corpo.erro, /Anexe a foto do comprovante/);
++  const semTipo = await a.chamar("POST", "/api/rotas/1/vales", { ...base, tipo: "cerveja" });
++  assert.match(semTipo.corpo.erro, /tipo do vale/);
++  const zero = await a.chamar("POST", "/api/rotas/1/vales", { ...base, valor: 0 });
++  assert.match(zero.corpo.erro, /maior que zero/);
++  const alto = await a.chamar("POST", "/api/rotas/1/vales", { ...base, valor: 500001 });
++  assert.match(alto.corpo.erro, /passou de R\$ 5\.000,00/);
++  const naoImagem = await a.chamar("POST", "/api/rotas/1/vales", { ...base, foto: "data:text/html;base64,PHNjcmlwdD4=" });
++  assert.match(naoImagem.corpo.erro, /não é uma imagem/);
++  const grande = await a.chamar("POST", "/api/rotas/1/vales", { ...base, foto: "data:image/jpeg;base64," + "A".repeat(700000) });
++  assert.match(grande.corpo.erro, /grande demais/);
++  const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
++  assert.equal(dia.vales.length, 1); // só o vale da demonstração: nenhum recusado entrou
++  a.fechar();
++});
++
++test("vale ainda entra depois da conferência da volta: é dinheiro, quem fecha o caixa é o financeiro", async () => {
++  const a = await subir();
++  await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 33, cheias_iaia: 26, vazios_crystal: 5, vazios_iaia: 2 });
++  const r = await a.chamar("POST", "/api/rotas/1/vales", { data: DATA, tipo: "combustivel", valor: 10000, foto: FOTO });
++  assert.equal(r.status, 201);
++  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 7200 - 2500 - 10000);
++  a.fechar();
++});
+diff --git a/test/e2e.js b/test/e2e.js
+index 06f6533..297ee0a 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -13,6 +13,49 @@ function conferir(nome, ok) {
+   console.log(`${ok ? "ok" : "FALHOU"} — ${nome}`);
+   if (!ok) falhas++;
+ }
++// um PNG de verdade (40×60, um "cupom" cinza) pra anexar como foto do comprovante
++function pngDeComprovante() {
++  const zlib = require("node:zlib");
++  const tabela = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
++  const crc = (b) => { let x = -1; for (const v of b) x = tabela[(x ^ v) & 255] ^ (x >>> 8); return (x ^ -1) >>> 0; };
++  const pedaco = (tipo, dados) => {
++    const tam = Buffer.alloc(4); tam.writeUInt32BE(dados.length);
++    const td = Buffer.concat([Buffer.from(tipo), dados]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
++    return Buffer.concat([tam, td, c]);
++  };
++  const w = 40, h = 60, cab = Buffer.alloc(13);
++  cab.writeUInt32BE(w, 0); cab.writeUInt32BE(h, 4); cab[8] = 8; cab[9] = 0;
++  const bruto = Buffer.alloc((w + 1) * h);
++  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) bruto[y * (w + 1) + 1 + x] = y % 6 === 3 && x > 4 && x < 34 ? 80 : 245;
++  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pedaco("IHDR", cab), pedaco("IDAT", zlib.deflateSync(bruto)), pedaco("IEND", Buffer.alloc(0))]);
++}
++
++// o motorista lança um vale de combustível de R$ 50,00 com foto na Rota 1 e devolve o que a tela mostrou
++async function lancarVale(pagina, base) {
++  await pagina.goto(base + "/#/motorista/1");
++  await pagina.waitForSelector("#form-vale");
++  const vista = { antes: await pagina.textContent("#r-entregar"), valesAntes: await pagina.locator(".vales li").count() };
++  await pagina.check("input[name=tipo_vale][value=combustivel]");
++  await pagina.fill("#valor-vale", "50,00");
++  await pagina.click("#form-vale button[type=submit]");
++  vista.semFoto = await pagina.textContent("#erro-vale");
++  await pagina.setInputFiles("#foto-vale", { name: "cupom.png", mimeType: "image/png", buffer: pngDeComprovante() });
++  await pagina.waitForSelector("#previa-vale:not([hidden])");
++  vista.previa = await pagina.$eval("#previa-vale", (i) => i.src.startsWith("data:image/jpeg"));
++  await pagina.fill("#obs-vale", "Posto da saída");
++  await pagina.click("#form-vale button[type=submit]");
++  await pagina.waitForSelector("#aviso .sucesso");
++  vista.aviso = await pagina.textContent("#aviso");
++  vista.depois = await pagina.textContent("#r-entregar");
++  vista.valesDepois = await pagina.locator(".vales li").count();
++  vista.primeiro = (await pagina.textContent(".vales li")).replace(/\s+/g, " ");
++  vista.miniatura = await pagina.$eval(".vales li .miniatura", (i) => i.complete && i.naturalWidth > 0 && i.src.startsWith("data:image/jpeg"));
++  await pagina.click(".vales li summary");
++  vista.fotoGrande = await pagina.isVisible(".vales li .foto-grande");
++  vista.semRolagem = await pagina.evaluate(() => document.documentElement.scrollWidth <= 327);
++  return vista;
++}
++
+ const ouvir = (app) => new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
+ 
+ async function tarefaPedido(pagina, base, rotulo) {
+@@ -55,6 +98,15 @@ async function tarefaPedido(pagina, base, rotulo) {
+     conferir("início mostra os papéis motorista e conferente", (await pagina.locator(".papel").count()) === 2);
+     await tarefaPedido(pagina, base, "servidor");
+ 
++    // vale do motorista: sem foto não entra; com foto abate do dinheiro a entregar (R$ 57,00 − R$ 50,00)
++    const vale = await lancarVale(pagina, base);
++    conferir("vale sem foto avisa que falta o comprovante", vale.semFoto.includes("Anexe a foto do comprovante"));
++    conferir("foto do comprovante é reduzida pra JPEG antes de enviar", vale.previa);
++    conferir("motorista lança vale com foto", vale.valesDepois === vale.valesAntes + 1 && vale.primeiro.includes("Combustível · R$ 50,00") && vale.miniatura);
++    conferir("vale abate do dinheiro a entregar", vale.antes.includes("57,00") && vale.depois.includes("7,00") && vale.aviso.replace(/\s/g, " ").includes("R$ 7,00"));
++    conferir("toque na miniatura abre a foto do comprovante", vale.fotoGrande);
++    conferir("vales sem rolagem lateral a 327px", vale.semRolagem);
++
+     // pedido sem cliente: frase na tela
+     await pagina.goto(base + "/#/motorista/1");
+     await pagina.waitForSelector("#form-pedido");
+@@ -97,6 +149,8 @@ async function tarefaPedido(pagina, base, rotulo) {
+   const srv2 = await ouvir(estatico);
+   try {
+     await tarefaPedido(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
++    const valeDemo = await lancarVale(pagina, `http://localhost:${srv2.address().port}/app`);
++    conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("7,00") && valeDemo.miniatura);
+   } finally {
+     srv2.close();
+     require("node:fs").rmSync(pasta, { recursive: true, force: true });

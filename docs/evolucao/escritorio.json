@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T18:03:08.025Z",
+  "atualizado": "2026-12-16T18:08:51.238Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,9 +19,17 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 2,
+      "pastas": [
+        "2026-12-16-1508-dev",
+        "2026-12-16-1507-dev"
+      ],
+      "ultima": {
+        "titulo": "Vales do motorista com foto do comprovante",
+        "data": "2026-12-16T18:08:43.043Z",
+        "pasta": "2026-12-16-1508-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": null
     },
     {
@@ -35,9 +43,17 @@
     {
       "papel": "Produto",
       "faz": "Pesquisa o que falta no produto e põe no backlog com o critério de pronto.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 2,
+      "pastas": [
+        "2026-12-16-1508-dev",
+        "2026-12-16-1507-dev"
+      ],
+      "ultima": {
+        "titulo": "Vales do motorista com foto do comprovante",
+        "data": "2026-12-16T18:08:43.043Z",
+        "pasta": "2026-12-16-1508-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": null
     },
     {

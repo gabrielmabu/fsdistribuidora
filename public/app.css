@@ -67,7 +67,12 @@ input:user-invalid { border-color: var(--erro); }
 
 .opcoes { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: .5rem; }
 .opcoes label { display: flex; align-items: center; gap: .5rem; min-height: 48px; }
-.opcoes input { width: 1.25rem; min-height: 0; height: 1.25rem; accent-color: var(--primaria); }
+/* o radio inteiro é o alvo de toque (48px); o desenho é o círculo de 20px no meio */
+.opcoes input { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 48px; min-height: 48px; margin: 0 -.25rem 0 -.75rem;
+  padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle, transparent 0 8px, var(--borda) 8px 10px, transparent 10.5px); }
+.opcoes input:checked { background: radial-gradient(circle, var(--primaria) 0 5px, transparent 5.5px 8px, var(--primaria) 8px 10px, transparent 10.5px); }
+@media (forced-colors: active) { .opcoes input { appearance: auto; -webkit-appearance: auto; width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; } }
 .total { font-size: 1.1rem; }
 
 .botao { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .5rem 1.25rem; border-radius: 999px;
@@ -80,4 +85,23 @@ input:user-invalid { border-color: var(--erro); }
 .confronto caption { text-align: left; font-weight: 700; padding: .25rem 0; }
 .confronto th, .confronto td { padding: .4rem .5rem; border-bottom: 1px solid #e1e2e8; text-align: left; font-weight: 400; vertical-align: top; }
 .confronto td { text-align: right; white-space: nowrap; font-weight: 600; }
+
+.resumo .largo { grid-column: 1 / -1; }
+.resumo .destaque { background: var(--primaria-cont); border-color: var(--primaria); color: var(--na-primaria-cont); }
+.resumo .destaque span { color: var(--na-primaria-cont); }
+.resumo .destaque strong { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.ajuda { color: var(--texto-2); font-size: .9rem; }
+input[type=file] { padding: .6rem .5rem; font-size: .95rem; }
+.previa { max-width: 100%; max-height: 12rem; width: auto; border-radius: 8px; border: 1px solid #c1c7ce; justify-self: start; }
+
+/* vales: a miniatura abre a foto do comprovante */
+.lista .vale { background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; overflow-wrap: anywhere; }
+.vale summary { display: flex; gap: .75rem; align-items: center; padding: .5rem 1rem; min-height: 48px; cursor: pointer; list-style: none; }
+.vale summary::-webkit-details-marker { display: none; }
+.vale summary > span { display: grid; gap: .1rem; min-width: 0; }
+.vale .link-pequeno { padding-block: 0; color: var(--primaria); text-decoration: underline; }
+.miniatura { width: 48px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid #c1c7ce; flex: none; background: #fff; }
+.foto-grande { display: block; width: calc(100% - 2rem); height: auto; margin: 0 1rem 1rem; max-width: calc(100% - 2rem); border-radius: 8px; image-rendering: auto; }
 [hidden] { display: none !important; }
+.lista.vales { margin-bottom: 1rem; }

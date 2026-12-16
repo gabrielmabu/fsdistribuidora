@@ -6,15 +6,15 @@ cadastro ou decisão do dono — a linha diz o quê).
 
 ## Prioridade alta
 
-- [ ] Vales do motorista: combustível, diária, almoço ou reparo mecânico, com valor e foto do comprovante, deduzidos do dinheiro a entregar da rota. Serve: tarefa 3 (pedido do dono). Pronto quando: teste da API "vale com foto abate do dinheiro a entregar" e conferência no e2e "motorista lança vale com foto". A prova vai pro `capacidades.json` (vale-com-foto).
+- [x] (2026-12-16, commit "Vales do motorista com foto") Vales do motorista: combustível, diária, almoço ou reparo mecânico, com valor e foto do comprovante, deduzidos do dinheiro a entregar da rota. Serve: tarefa 3 (pedido do dono). Pronto quando: teste da API "vale com foto abate do dinheiro a entregar" e conferência no e2e "motorista lança vale com foto". A prova vai pro `capacidades.json` (vale-com-foto).
 - [ ] Fechamento de caixa da rota pelo financeiro: dinheiro recebido − vales = dinheiro a entregar; o financeiro informa o contado e vê a diferença; rota fechada não aceita mais lançamento. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "fechamento de caixa mostra a diferença entre o esperado e o contado" e conferência no e2e. A prova vai pro `capacidades.json` (fechamento-caixa).
 - [ ] Acompanhamento de pendências pro dono e o financeiro: fiado, pago em parte e pix a confirmar de todas as rotas, com o recebimento depois (total ou parte) e a confirmação do pix. Serve: tarefa 4 (pedido do dono). Pronto quando: teste "receber pendência baixa o saldo do cliente" e conferência no e2e "dono vê quem cobrar". A prova vai pro `capacidades.json` (cobranca, contas-a-receber, pix-a-confirmar).
 - [ ] Despesas fixas, variáveis e futuras (a pagar, com vencimento), da empresa ou de uma rota, com baixa quando pagar. Serve: tarefa 5 (pedido do dono). Pronto quando: teste "despesa futura aparece a pagar até a baixa" e conferência no e2e. A prova vai pro `capacidades.json` (despesas).
 - [ ] Painel do dono: vendas, recebido, a receber, vales e despesas por rota e da empresa toda, no dia e no mês. Serve: tarefa 5 (pedido do dono). Pronto quando: teste "resultado por rota soma vendas menos vales e despesas" e conferência no e2e. A prova vai pro `capacidades.json` (vendas-por-rota).
+- [ ] (produto) Estoque do depósito: águas cheias e garrafões vazios de cada marca, com a entrada do fornecedor, a saída na carga e a volta conferida. Serve: tarefa 2. Pronto quando: teste "carga da manhã baixa o estoque e a volta devolve". Prova pro `capacidades.json` (estoque). (Subiu da média pelo estudo: a Prioridade alta ficou com menos de 5 itens e estoque é a primeira das próximas — essencial, 8 de 8 apps.)
 
 ## Prioridade média
 
-- [ ] (produto) Estoque do depósito: águas cheias e garrafões vazios de cada marca, com a entrada do fornecedor, a saída na carga e a volta conferida. Serve: tarefa 2. Pronto quando: teste "carga da manhã baixa o estoque e a volta devolve". Prova pro `capacidades.json` (estoque).
 - [ ] (produto) Acesso por papel: cada pessoa entra com um PIN e vê só as telas do seu papel; o lançamento guarda quem fez. Serve: todas. Pronto quando: teste "motorista não abre o caixa da empresa". Prova pro `capacidades.json` (acesso-por-papel).
 - [ ] Corrigir ou cancelar um pedido lançado errado antes da conferência da volta (persona: motorista com pressa que erra o número). Serve: tarefa 1. Pronto quando: teste "pedido cancelado devolve os garrafões na conta do cliente".
 

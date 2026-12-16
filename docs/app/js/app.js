@@ -10,6 +10,11 @@
   const ETAPA = { sem_carga: "Sem carga lançada", na_rua: "Na rua", conferida: "Volta conferida" };
   let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
   const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
+  const TIPOS_VALE = [{ id: "combustivel", nome: "Combustível" }, { id: "diaria", nome: "Diária" },
+    { id: "almoco", nome: "Almoço" }, { id: "reparo", nome: "Reparo mecânico" }];
+  const nomeVale = (id) => (TIPOS_VALE.find((t) => t.id === id) || { nome: "Vale" }).nome;
+  // "12,50" ou "1.250,00" → centavos; vazio ou inválido → NaN (a API responde com a frase)
+  const centavos = (txt) => Math.round(parseFloat(String(txt || "").replace(/\s|R\$/g, "").replace(/\./g, "").replace(",", ".")) * 100);
 
   function sub(t) { $("#topo-sub").textContent = t; }
   function erroNaTela(e) {
@@ -45,7 +50,7 @@
       <h1>Quem está usando?</h1>
       <p class="apoio">Escolha o seu papel pra ver só o que é seu.</p>
       <nav class="papeis" aria-label="Papéis">
-        <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos e pagamento</span></a>
+        <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
         <a class="papel" href="#/conferente"><strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
       </nav>
       <p class="apoio">Financeiro e dono ganham as telas deles nas próximas versões: fechamento de caixa, cobrança e despesas.</p>`;
@@ -79,14 +84,23 @@
         <div><span>Dinheiro recebido</span><strong>${reais(r ? r.dinheiro_centavos : 0)}</strong></div>
         <div><span>Pix recebido</span><strong>${reais(r ? r.pix_centavos : 0)}</strong></div>
         <div><span>A receber</span><strong>${reais(r ? r.a_receber_centavos : 0)}</strong></div>
+        <div><span>Vales do dia</span><strong id="r-vales">${reais(r ? r.vales_centavos : 0)}</strong></div>
+        <div class="largo destaque"><span>Dinheiro a entregar (dinheiro − vales)</span><strong id="r-entregar">${reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
       </section>
-      <div id="aviso" role="status">${aviso || ""}</div>
+      <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
       ${conferida ? `<p class="cartao">A volta desta rota já foi conferida: os pedidos de hoje estão fechados.</p>` : formPedido(d)}
       <section aria-labelledby="t-pedidos">
         <h2 id="t-pedidos">Pedidos de hoje</h2>
         ${d.pedidos.length ? `<ul class="lista pedidos">${d.pedidos.map(linhaPedido).join("")}</ul>` : `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`}
+      </section>
+      <section aria-labelledby="t-vales">
+        <h2 id="t-vales">Vales do dia</h2>
+        <p class="apoio">Gasto da rota pago com o dinheiro recebido. Sai do dinheiro a entregar, com a foto do comprovante.</p>
+        ${d.vales.length ? `<ul class="lista vales">${d.vales.map(linhaVale).join("")}</ul>` : `<p class="vazio">Nenhum vale lançado hoje.</p>`}
+        ${formVale()}
       </section>`;
     if (!conferida) ligarPedido(d);
+    ligarVale(d);
     clienteEscolhido = null;
   }
 
@@ -98,6 +112,93 @@
       <span>Entregou ${ent} · vazios: ${vaz}</span>
       <span>${reais(p.total_centavos)} <span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
     </a></li>`;
+  }
+
+  function linhaVale(v) {
+    const nome = nomeVale(v.tipo);
+    return `<li><details class="vale">
+      <summary><img class="miniatura" src="${esc(v.foto)}" alt="" width="48" height="64">
+        <span><strong>${esc(nome)} · ${reais(v.valor_centavos)}</strong>${v.observacao ? `<span>${esc(v.observacao)}</span>` : ""}<span class="link-pequeno">Ver comprovante</span></span>
+      </summary>
+      <img class="foto-grande" src="${esc(v.foto)}" alt="Comprovante do vale de ${esc(nome)}, ${reais(v.valor_centavos)}">
+    </details></li>`;
+  }
+
+  function formVale() {
+    return `
+    <form id="form-vale" class="cartao" aria-labelledby="t-novo-vale" novalidate>
+      <h3 id="t-novo-vale">Lançar vale</h3>
+      <fieldset><legend>Tipo do vale</legend>
+        <div class="opcoes">${TIPOS_VALE.map((t) => `<label><input type="radio" name="tipo_vale" value="${t.id}"> ${t.nome}</label>`).join("")}</div>
+      </fieldset>
+      <div class="campo">
+        <label for="valor-vale">Valor (R$) <span aria-hidden="true">*</span></label>
+        <input id="valor-vale" name="valor_vale" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+      </div>
+      <div class="campo">
+        <label for="foto-vale">Foto do comprovante <span aria-hidden="true">*</span></label>
+        <input id="foto-vale" name="foto_vale" type="file" accept="image/*" capture="environment" required aria-describedby="ajuda-foto">
+        <span id="ajuda-foto" class="ajuda">Tire a foto do cupom ou da nota. O app diminui a foto antes de enviar.</span>
+        <img id="previa-vale" class="previa" alt="Prévia da foto do comprovante" hidden>
+      </div>
+      <div class="campo">
+        <label for="obs-vale">Observação</label>
+        <input id="obs-vale" name="obs_vale" maxlength="140" autocomplete="off" placeholder="Ex.: posto da saída da cidade">
+      </div>
+      <p id="erro-vale" class="erro" role="alert" hidden></p>
+      <button type="submit" class="botao primario">Lançar vale</button>
+    </form>`;
+  }
+
+  // a foto do celular tem vários MB: reduz num canvas pra um JPEG pequeno (lado maior 800px) antes de guardar
+  function reduzirFoto(arquivo) {
+    return new Promise((ok, falha) => {
+      const url = URL.createObjectURL(arquivo);
+      const img = new Image();
+      img.onload = () => {
+        const escala = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * escala));
+        c.height = Math.max(1, Math.round(img.naturalHeight * escala));
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL("image/jpeg", 0.6));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); falha(new Error("Não deu pra abrir essa foto: tire a foto de novo.")); };
+      img.src = url;
+    });
+  }
+
+  function ligarVale(d) {
+    const form = $("#form-vale");
+    const erro = $("#erro-vale"), previa = $("#previa-vale"), campoFoto = form.elements.foto_vale;
+    let foto = null;
+    const mostrar = (msg, campo) => { erro.textContent = msg; erro.hidden = false; if (campo) campo.focus(); };
+    form.addEventListener("input", () => { erro.hidden = true; });
+    campoFoto.addEventListener("change", async () => {
+      foto = null; previa.hidden = true;
+      const arq = campoFoto.files && campoFoto.files[0];
+      if (!arq) return;
+      try { foto = await reduzirFoto(arq); previa.src = foto; previa.hidden = false; }
+      catch (ex) { mostrar(ex.message, campoFoto); }
+    });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      erro.hidden = true;
+      const tipo = form.elements.tipo_vale.value;
+      const valor = centavos(form.elements.valor_vale.value);
+      if (!tipo) return mostrar("Escolha o tipo do vale: combustível, diária, almoço ou reparo mecânico.", form.querySelector("input[name=tipo_vale]"));
+      if (!(valor > 0)) return mostrar("Informe o valor do vale em reais, maior que zero.", form.elements.valor_vale);
+      if (!foto) return mostrar("Anexe a foto do comprovante: sem ela o vale não pode ser descontado.", campoFoto);
+      const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
+      try {
+        const r = await api("POST", `api/rotas/${d.rota.id}/vales`, { tipo, valor, foto, observacao: form.elements.obs_vale.value });
+        await diaMotorista(d.rota.id, `<p class="cartao sucesso">Vale de <strong>${esc(nomeVale(r.vale.tipo))}</strong> de <strong>${reais(r.vale.valor_centavos)}</strong> lançado. Dinheiro a entregar agora: <strong>${reais(r.dia.resumo.dinheiro_a_entregar_centavos)}</strong>.</p>`);
+        $("#aviso").focus();
+      } catch (ex) { mostrar(ex.message); botao.disabled = false; }
+    });
   }
 
   function formPedido(d) {
@@ -160,7 +261,7 @@
         vazios_crystal: num(form, "vazios_crystal"), vazios_iaia: num(form, "vazios_iaia"),
         pagamento: { tipo, forma: form.elements.forma.value },
       };
-      if (tipo === "parcial") corpo.pagamento.valor = Math.round(parseFloat(String(form.elements.valor.value).replace(/\./g, "").replace(",", ".")) * 100);
+      if (tipo === "parcial") corpo.pagamento.valor = centavos(form.elements.valor.value);
       if (!corpo.cliente_id) { erro.textContent = "Escolha o cliente do pedido."; erro.hidden = false; form.elements.cliente_id.focus(); return; }
       const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
       try {

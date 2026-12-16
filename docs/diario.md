@@ -2,6 +2,29 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-16 15:20 — Vales do motorista com foto do comprovante (Dev + Produto)
+
+- **Entrou:** no dia do motorista, o bloco "Vales do dia": tipo (Combustível, Diária, Almoço, Reparo mecânico),
+  valor em R$, foto do comprovante obrigatória (câmera do celular; a tela reduz pra JPEG de 800px antes de enviar) e
+  observação. A lista mostra a miniatura, que abre a foto. O resumo ganhou "Vales do dia" e **"Dinheiro a entregar"
+  = dinheiro recebido − vales** (pode ficar negativo: aí a empresa deve ao motorista). API `POST /api/rotas/:id/vales`
+  com recusa em frase inteira (sem foto, foto que não é imagem, acima de 500 KB, valor zero ou acima de R$ 5.000).
+  Demonstração: a Rota 1 já tem um vale de almoço de R$ 25,00 com foto.
+- **Decisão:** vale **ainda entra depois da conferência da volta** — a conferência é da carga; o vale é dinheiro, e
+  quem fecha o caixa é o financeiro (próximo item, que trava tudo na rota fechada). Teste: "vale ainda entra depois
+  da conferência da volta".
+- **Portão:** voltou 1 vez (alvos de toque pequenos 12 → 16: os 4 radios novos de 20px). Conserto: todo radio do
+  app virou alvo de 48px com o círculo de 20px desenhado no meio (com volta ao radio nativo em alto contraste).
+  Depois: PASSA, alvos pequenos 12 → 7.
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/#/motorista/1 — desça até "Vales do dia", escolha
+  Combustível, digite 20,00, anexe a foto e toque "Lançar vale": o "Dinheiro a entregar" cai de R$ 47,00 pra
+  R$ 27,00; toque na miniatura pra ver o comprovante.
+- **Apoio (produto):** `vale-com-foto` passou a "tem" (prova: "motorista lança vale com foto"); cobertura 41% → 44%.
+  A Prioridade alta ficou com 4 itens: estoque (a primeira das próximas, essencial, 8 de 8 apps) subiu da média.
+- Guia web: forms
+- **Prova** (`node loop/cli.js verificar`): `npm test` → `# fail 0` (12 testes) · `npm run e2e` → 30 conferências,
+  `tudo certo` · `repetir` → `IGUAL — pedido-com-vazios`, `nada mexeu` · `tudo verde`. Portão: PASSA. Commit desta entrada.
+
 ## 2026-12-16 15:10 — Montagem: Vai e Volta (pedido com garrafões + conferência de carga)
 
 - **Entrou:** o app mínimo. Motorista escolhe a rota (7), lança o pedido com cheias e vazios recolhidos de cada marca

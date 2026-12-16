@@ -34,6 +34,7 @@ function criarApp(opcoes = {}) {
   app.get("/api/rotas/:id/dia", atender);
   app.post("/api/rotas/:id/carga", atender);
   app.post("/api/rotas/:id/pedidos", atender);
+  app.post("/api/rotas/:id/vales", atender);
   app.post("/api/rotas/:id/conferencia", atender);
   app.get("/api/clientes/:id", atender);
   app.post("/api/clientes", atender);

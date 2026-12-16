@@ -131,3 +131,58 @@ test("endereço que não existe responde com frase, não com código", async () 
   assert.match(c.corpo.erro, /cliente não existe/);
   a.fechar();
 });
+
+const FOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mP4DwABAQEAG7buVgAAAABJRU5ErkJggg==";
+
+test("vale com foto abate do dinheiro a entregar", async () => {
+  const a = await subir();
+  // Rota 1 na demonstração: R$ 72,00 em dinheiro (pedido pago + parte do parcial) e um vale de almoço de R$ 25,00
+  const antes = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
+  assert.equal(antes.resumo.dinheiro_centavos, 7200);
+  assert.equal(antes.resumo.vales_centavos, 2500);
+  assert.equal(antes.resumo.dinheiro_a_entregar_centavos, 4700);
+  const r = await a.chamar("POST", "/api/rotas/1/vales", { data: DATA, tipo: "combustivel", valor: 15000, foto: FOTO, observacao: "Posto da saída" });
+  assert.equal(r.status, 201);
+  assert.equal(r.corpo.vale.tipo, "combustivel");
+  assert.equal(r.corpo.vale.foto, FOTO);
+  assert.equal(r.corpo.dia.resumo.vales_centavos, 17500);
+  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 7200 - 17500); // negativo: a empresa deve ao motorista
+  const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
+  assert.deepEqual(dia.vales.map((v) => v.tipo), ["combustivel", "almoco"]);
+  assert.equal(dia.vales[0].observacao, "Posto da saída");
+  // rota sem carga nem pedido: o vale abre o dia dela
+  const outra = await a.chamar("POST", "/api/rotas/5/vales", { data: DATA, tipo: "reparo", valor: 8000, foto: FOTO });
+  assert.equal(outra.status, 201);
+  assert.equal(outra.corpo.dia.resumo.dinheiro_a_entregar_centavos, -8000);
+  a.fechar();
+});
+
+test("vale sem foto, sem tipo, sem valor ou com foto que não é imagem é recusado com frase inteira", async () => {
+  const a = await subir();
+  const base = { data: DATA, tipo: "diaria", valor: 5000, foto: FOTO };
+  const semFoto = await a.chamar("POST", "/api/rotas/1/vales", { ...base, foto: "" });
+  assert.equal(semFoto.status, 400);
+  assert.match(semFoto.corpo.erro, /Anexe a foto do comprovante/);
+  const semTipo = await a.chamar("POST", "/api/rotas/1/vales", { ...base, tipo: "cerveja" });
+  assert.match(semTipo.corpo.erro, /tipo do vale/);
+  const zero = await a.chamar("POST", "/api/rotas/1/vales", { ...base, valor: 0 });
+  assert.match(zero.corpo.erro, /maior que zero/);
+  const alto = await a.chamar("POST", "/api/rotas/1/vales", { ...base, valor: 500001 });
+  assert.match(alto.corpo.erro, /passou de R\$ 5\.000,00/);
+  const naoImagem = await a.chamar("POST", "/api/rotas/1/vales", { ...base, foto: "data:text/html;base64,PHNjcmlwdD4=" });
+  assert.match(naoImagem.corpo.erro, /não é uma imagem/);
+  const grande = await a.chamar("POST", "/api/rotas/1/vales", { ...base, foto: "data:image/jpeg;base64," + "A".repeat(700000) });
+  assert.match(grande.corpo.erro, /grande demais/);
+  const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
+  assert.equal(dia.vales.length, 1); // só o vale da demonstração: nenhum recusado entrou
+  a.fechar();
+});
+
+test("vale ainda entra depois da conferência da volta: é dinheiro, quem fecha o caixa é o financeiro", async () => {
+  const a = await subir();
+  await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 33, cheias_iaia: 26, vazios_crystal: 5, vazios_iaia: 2 });
+  const r = await a.chamar("POST", "/api/rotas/1/vales", { data: DATA, tipo: "combustivel", valor: 10000, foto: FOTO });
+  assert.equal(r.status, 201);
+  assert.equal(r.corpo.dia.resumo.dinheiro_a_entregar_centavos, 7200 - 2500 - 10000);
+  a.fechar();
+});

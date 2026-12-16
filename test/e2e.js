@@ -13,6 +13,49 @@ function conferir(nome, ok) {
   console.log(`${ok ? "ok" : "FALHOU"} — ${nome}`);
   if (!ok) falhas++;
 }
+// um PNG de verdade (40×60, um "cupom" cinza) pra anexar como foto do comprovante
+function pngDeComprovante() {
+  const zlib = require("node:zlib");
+  const tabela = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b) => { let x = -1; for (const v of b) x = tabela[(x ^ v) & 255] ^ (x >>> 8); return (x ^ -1) >>> 0; };
+  const pedaco = (tipo, dados) => {
+    const tam = Buffer.alloc(4); tam.writeUInt32BE(dados.length);
+    const td = Buffer.concat([Buffer.from(tipo), dados]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
+    return Buffer.concat([tam, td, c]);
+  };
+  const w = 40, h = 60, cab = Buffer.alloc(13);
+  cab.writeUInt32BE(w, 0); cab.writeUInt32BE(h, 4); cab[8] = 8; cab[9] = 0;
+  const bruto = Buffer.alloc((w + 1) * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) bruto[y * (w + 1) + 1 + x] = y % 6 === 3 && x > 4 && x < 34 ? 80 : 245;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pedaco("IHDR", cab), pedaco("IDAT", zlib.deflateSync(bruto)), pedaco("IEND", Buffer.alloc(0))]);
+}
+
+// o motorista lança um vale de combustível de R$ 50,00 com foto na Rota 1 e devolve o que a tela mostrou
+async function lancarVale(pagina, base) {
+  await pagina.goto(base + "/#/motorista/1");
+  await pagina.waitForSelector("#form-vale");
+  const vista = { antes: await pagina.textContent("#r-entregar"), valesAntes: await pagina.locator(".vales li").count() };
+  await pagina.check("input[name=tipo_vale][value=combustivel]");
+  await pagina.fill("#valor-vale", "50,00");
+  await pagina.click("#form-vale button[type=submit]");
+  vista.semFoto = await pagina.textContent("#erro-vale");
+  await pagina.setInputFiles("#foto-vale", { name: "cupom.png", mimeType: "image/png", buffer: pngDeComprovante() });
+  await pagina.waitForSelector("#previa-vale:not([hidden])");
+  vista.previa = await pagina.$eval("#previa-vale", (i) => i.src.startsWith("data:image/jpeg"));
+  await pagina.fill("#obs-vale", "Posto da saída");
+  await pagina.click("#form-vale button[type=submit]");
+  await pagina.waitForSelector("#aviso .sucesso");
+  vista.aviso = await pagina.textContent("#aviso");
+  vista.depois = await pagina.textContent("#r-entregar");
+  vista.valesDepois = await pagina.locator(".vales li").count();
+  vista.primeiro = (await pagina.textContent(".vales li")).replace(/\s+/g, " ");
+  vista.miniatura = await pagina.$eval(".vales li .miniatura", (i) => i.complete && i.naturalWidth > 0 && i.src.startsWith("data:image/jpeg"));
+  await pagina.click(".vales li summary");
+  vista.fotoGrande = await pagina.isVisible(".vales li .foto-grande");
+  vista.semRolagem = await pagina.evaluate(() => document.documentElement.scrollWidth <= 327);
+  return vista;
+}
+
 const ouvir = (app) => new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
 
 async function tarefaPedido(pagina, base, rotulo) {
@@ -54,6 +97,15 @@ async function tarefaPedido(pagina, base, rotulo) {
     await pagina.goto(base + "/");
     conferir("início mostra os papéis motorista e conferente", (await pagina.locator(".papel").count()) === 2);
     await tarefaPedido(pagina, base, "servidor");
+
+    // vale do motorista: sem foto não entra; com foto abate do dinheiro a entregar (R$ 57,00 − R$ 50,00)
+    const vale = await lancarVale(pagina, base);
+    conferir("vale sem foto avisa que falta o comprovante", vale.semFoto.includes("Anexe a foto do comprovante"));
+    conferir("foto do comprovante é reduzida pra JPEG antes de enviar", vale.previa);
+    conferir("motorista lança vale com foto", vale.valesDepois === vale.valesAntes + 1 && vale.primeiro.includes("Combustível · R$ 50,00") && vale.miniatura);
+    conferir("vale abate do dinheiro a entregar", vale.antes.includes("57,00") && vale.depois.includes("7,00") && vale.aviso.replace(/\s/g, " ").includes("R$ 7,00"));
+    conferir("toque na miniatura abre a foto do comprovante", vale.fotoGrande);
+    conferir("vales sem rolagem lateral a 327px", vale.semRolagem);
 
     // pedido sem cliente: frase na tela
     await pagina.goto(base + "/#/motorista/1");
@@ -97,6 +149,8 @@ async function tarefaPedido(pagina, base, rotulo) {
   const srv2 = await ouvir(estatico);
   try {
     await tarefaPedido(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
+    const valeDemo = await lancarVale(pagina, `http://localhost:${srv2.address().port}/app`);
+    conferir("demonstração: vale com foto abate do dinheiro a entregar", valeDemo.valesDepois === 2 && valeDemo.depois.includes("7,00") && valeDemo.miniatura);
   } finally {
     srv2.close();
     require("node:fs").rmSync(pasta, { recursive: true, force: true });
