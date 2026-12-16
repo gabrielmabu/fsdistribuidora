@@ -1,6 +1,6 @@
 {
   "produto": {
-    "nome": "Vai e Volta",
+    "nome": "F.S. Distribuidora",
     "nicho": "ERP de distribuidora de água (garrafões retornáveis 20L, rotas, comodato, caixa)",
     "quem_usa": "dono, financeiro, motoristas (7 rotas) e conferente de carga da distribuidora de água",
     "decidido_pelo_dono": {
@@ -20,7 +20,9 @@
       },
       "pendencias": "pagamentos não confirmados ou pagos parcialmente caem em acompanhamento para o dono e financeiro",
       "despesas": "precisamos ter também despesas fixas, variáveis, e pagamento ou despesas futuras",
-      "volume": "Sai em média 700 águas em cada um dos 7 caminhões"
+      "volume": "Sai em média 700 águas em cada um dos 7 caminhões",
+      "nome": "F.S. Distribuidora",
+      "logo": "refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora (referência enviada pelo dono: docs/decisoes/referencias/logo-fs-distribuidora-original.jpg — gota de água com gota menor dentro, ondas azuis em círculo, gotinha ao lado, azul e prata)"
     }
   },
   "projeto": {

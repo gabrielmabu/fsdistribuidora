@@ -53,9 +53,17 @@
    "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/#/motorista/1",
    "tokens": 158563,
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-16T18:09:52.930Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "Escala real de ~700 águas por caminhão (pedido do dono)",
+   "rodada": 2
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T18:09:45.384Z"
+ "atualizado": "2026-12-16T18:09:52.930Z"
 }
