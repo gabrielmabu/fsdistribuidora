@@ -432,9 +432,17 @@
    "portao": "PASSA",
    "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/#/pendencias",
    "rodada": 9
+  },
+  {
+   "hora": "2026-12-16T22:19:29.710Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "produto",
+   "item": "Troca de água avariada no cliente (pedido do dono)",
+   "rodada": 10
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T22:19:23.964Z"
+ "atualizado": "2026-12-16T22:19:29.710Z"
 }
