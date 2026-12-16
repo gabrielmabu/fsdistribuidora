@@ -1,0 +1,12 @@
+{
+  "name": "loop-plug",
+  "version": "0.1.0",
+  "description": "Loop plug and play: um time de agentes que desenvolve o seu software sozinho, em corridas, até a meta — sem chave, sem cadastro",
+  "bin": { "loop": "cli.js" },
+  "main": "cli.js",
+  "scripts": { "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "axe-core": "^4.10.0" },
+  "devDependencies": { "express": "^4.22.3" },
+  "license": "MIT"
+}

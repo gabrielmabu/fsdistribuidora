@@ -1,0 +1,345 @@
+{
+  "produto": {
+    "nome": "Vai e Volta",
+    "nicho": "ERP de distribuidora de água (garrafões retornáveis 20L, rotas, comodato, caixa)",
+    "quem_usa": "dono, financeiro, motoristas (7 rotas) e conferente de carga da distribuidora de água",
+    "decidido_pelo_dono": {
+      "fonte": "pedido do dono no chat em 2026-12-16 (palavras dele)",
+      "objetivo": "controlar as vendas e despesas da empresa como um todo e de cada rota individualmente (hoje são 7)",
+      "rotas": 7,
+      "produtos": [
+        "Crystal 20L",
+        "Iaiá 20L"
+      ],
+      "garrafoes": "ambos com garrafão retornável: é preciso mensurar no pedido quantos garrafões vazios subiram no caminhão de cada marca (cada uma tem o seu garrafão), gerando uma conta corrente com cada cliente com a quantidade de garrafões que já estão de posse dele em comodato",
+      "papeis": {
+        "dono": "faz a cobrança de pagamentos pendentes ou parciais",
+        "financeiro": "faz o fechamento do caixa no fim de cada rota",
+        "motorista": "deve lançar também vale que é deduzido do pagamento em dinheiro, podendo ser combustível, diária, almoço, reparo mecânico, anexando evidência com foto",
+        "conferente": "deve preencher quantas águas cheias saiu naquela placa de manhã e validar quantas águas cheias tem no carro ou avariada (baixa ou verde) e quantos vazios, confrontando com o lançamento das vendas"
+      },
+      "pendencias": "pagamentos não confirmados ou pagos parcialmente caem em acompanhamento para o dono e financeiro",
+      "despesas": "precisamos ter também despesas fixas, variáveis, e pagamento ou despesas futuras"
+    }
+  },
+  "projeto": {
+    "repositorio": "gabrielmabu/fsdistribuidora",
+    "dono_github": "gabrielmabu",
+    "ramo": "main",
+    "publicado": {
+      "endereco": null,
+      "ver": [
+        {
+          "caminho": "/#/motorista/1",
+          "nome": "Pedido do motorista",
+          "faz": "lançar águas, vazios recolhidos e pagamento (tudo, parte ou fiado)"
+        },
+        {
+          "caminho": "/#/cliente/2",
+          "nome": "Garrafões do cliente",
+          "faz": "conta corrente de garrafões em comodato, por marca"
+        },
+        {
+          "caminho": "/#/conferente/2",
+          "nome": "Conferência da volta",
+          "faz": "contar cheias, avariadas (baixa/verde) e vazios"
+        },
+        {
+          "caminho": "/#/conferente/3",
+          "nome": "Carga da manhã",
+          "faz": "quantas águas cheias saíram na placa"
+        }
+      ],
+      "evolucao": "/evolucao",
+      "painel": "/corrida",
+      "demo": {
+        "comando": "npm run demo",
+        "pasta": "app"
+      },
+      "_demo": "o app de demonstração no Pages (sem servidor nem conta): a montagem escreve o comando que gera a versão estática em $DEMO_SAIDA",
+      "ver_texto": "Demonstração do Vai e Volta com 7 rotas e clientes de exemplo: tudo roda no seu navegador e volta ao começo quando a página recarrega."
+    },
+    "documentos": {
+      "instrucoes": "CLAUDE.md",
+      "visao": "docs/visao.md",
+      "regua": "docs/regua.md",
+      "diario": "docs/diario.md",
+      "backlog": "docs/backlog.md",
+      "decisoes": "docs/decisoes",
+      "placar": "docs/decisoes/placar.md",
+      "evolucao": "docs/evolucao"
+    },
+    "personas_de_teste": [
+      "Motorista com pressa, na porta do cliente, celular numa mão e garrafão na outra: toca duas vezes, erra o número.",
+      "Cliente que paga só uma parte ou paga no pix e o pix não cai.",
+      "Conferente no fim do dia: o caminhão volta com água verde, baixa e vazio de outra marca.",
+      "Dono que quer saber quem está devendo e quantos garrafões estão na rua."
+    ]
+  },
+  "ciclo": {
+    "max_rodadas_por_corrida": null,
+    "_max_rodadas_por_corrida": "sem teto: a corrida vai até a meta. Quer frear o crédito? Ponha um número (ex.: 3).",
+    "medir_a_cada": 3,
+    "arquiteto_a_cada": 6,
+    "apoio": [
+      "teste",
+      "produto"
+    ],
+    "travado_depois_de": 3,
+    "fila": [
+      "Prioridade alta",
+      "Prioridade média",
+      "Prioridade baixa"
+    ],
+    "parar_quando": {
+      "juiz_nao_atende_max": 4,
+      "fila_vazia": true
+    }
+  },
+  "painel": {
+    "rota": "/corrida",
+    "chave": "S8zFRRxtgqOXjIeSDlP67Se4",
+    "_chave": "não guarda dinheiro nem dado de ninguém: só impede que um estranho escreva no painel. LOOP_PAINEL_CHAVE no servidor ganha desta."
+  },
+  "escala": {
+    "fuso_horas": -3,
+    "entrega": "dev",
+    "apoio": {
+      "par": "teste",
+      "impar": "produto"
+    },
+    "no_lugar_do_apoio": {}
+  },
+  "verificar": [
+    {
+      "comando": "npm test",
+      "verde": "^# fail 0$"
+    },
+    {
+      "comando": "npm run e2e",
+      "verde": "tudo certo"
+    },
+    {
+      "comando": "node loop/cli.js repetir",
+      "verde": "^nada mexeu$"
+    }
+  ],
+  "app": {
+    "iniciar": {
+      "comando": "node --disable-warning=ExperimentalWarning server.js",
+      "ambiente": {
+        "PORT": "{porta}",
+        "DB_PATH": ":memory:",
+        "DEMO": "1"
+      },
+      "pronto": "/"
+    },
+    "fuso_horas": -3,
+    "aparelhos": {
+      "celular": {
+        "viewport": {
+          "width": 327,
+          "height": 740
+        },
+        "deviceScaleFactor": 2,
+        "isMobile": true,
+        "hasTouch": true
+      }
+    },
+    "telas": [
+      {
+        "arquivo": "1-inicio.jpg",
+        "nome": "Início",
+        "aparelho": "celular",
+        "passos": [
+          {
+            "ir": "/#/"
+          },
+          {
+            "esperar": ".papeis"
+          }
+        ]
+      },
+      {
+        "arquivo": "2-pedido.jpg",
+        "nome": "Pedido do motorista",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/motorista/1"
+          },
+          {
+            "esperar": "#form-pedido"
+          }
+        ]
+      },
+      {
+        "arquivo": "3-conta-cliente.jpg",
+        "nome": "Conta de garrafões do cliente",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/cliente/2"
+          },
+          {
+            "esperar": "#saldo-crystal"
+          }
+        ]
+      },
+      {
+        "arquivo": "4-rotas-conferente.jpg",
+        "nome": "Rotas do conferente",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/conferente"
+          },
+          {
+            "esperar": ".rotas li"
+          }
+        ]
+      },
+      {
+        "arquivo": "5-carga.jpg",
+        "nome": "Carga da manhã",
+        "aparelho": "celular",
+        "passos": [
+          {
+            "ir": "/#/conferente/3"
+          },
+          {
+            "esperar": "#form-carga"
+          }
+        ]
+      },
+      {
+        "arquivo": "6-volta.jpg",
+        "nome": "Conferência da volta",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/conferente/2"
+          },
+          {
+            "esperar": "#form-volta"
+          }
+        ]
+      },
+      {
+        "arquivo": "7-confronto.jpg",
+        "nome": "Confronto da volta com as vendas",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "api": {
+              "metodo": "POST",
+              "url": "/api/rotas/1/conferencia",
+              "corpo": {
+                "cheias_crystal": 31,
+                "baixa_crystal": 1,
+                "verde_crystal": 1,
+                "vazios_crystal": 5,
+                "cheias_iaia": 25,
+                "vazios_iaia": 1
+              }
+            }
+          },
+          {
+            "ir": "/#/conferente/1"
+          },
+          {
+            "esperar": "#t-conf"
+          }
+        ]
+      }
+    ]
+  },
+  "congelar": {
+    "pasta": "test/congelados",
+    "ignorar": [
+      "criada_em",
+      "atualizada_em",
+      "criado_em",
+      "atualizado_em"
+    ],
+    "_ignorar": "campos que mudam a cada execução (hora, código sorteado): o campo tem que existir, o valor não entra na comparação"
+  },
+  "saude": {
+    "arquivos": [
+      "server.js"
+    ],
+    "pastas": [
+      "public",
+      "public/js",
+      "public/shared",
+      "scripts"
+    ],
+    "rotas": {
+      "arquivo": "server.js",
+      "padrao": "app\\.(?:get|post|put|delete|patch)\\(\"([^\"]+)\"",
+      "prefixo": "/api/",
+      "pedacos_ignorados": [
+        "api"
+      ]
+    },
+    "extensoes": [
+      "js",
+      "ts",
+      "html",
+      "css"
+    ],
+    "ignorar": [
+      "sql-wasm.js"
+    ],
+    "limite_linhas": 600,
+    "testes": "test",
+    "contar": {
+      "testes_servidor": "^test\\(",
+      "conferencias_navegador": "^\\s*(await\\s+)?conferir\\("
+    }
+  },
+  "design": {
+    "preset": "material3",
+    "tokens": null,
+    "figma": null,
+    "visuais": [],
+    "busca": {
+      "quantas_por_tela": 1,
+      "telas": {
+        "Pedido do motorista": "delivery driver app order form returnable bottles mobile",
+        "Conferência da volta": "truck load check inventory count mobile app",
+        "Conta de garrafões do cliente": "customer account ledger mobile app",
+        "Confronto da volta com as vendas": "inventory reconciliation mobile screen"
+      },
+      "galerias": [
+        {
+          "modelo": "https://www.bing.com/images/search?q={q}",
+          "consulta": "water delivery distributor app ui"
+        },
+        {
+          "modelo": "https://www.bing.com/images/search?q={q}",
+          "consulta": "water delivery distributor app mobile design"
+        },
+        {
+          "modelo": "https://dribbble.com/search/{q-}",
+          "consulta": "water delivery distributor app"
+        }
+      ]
+    },
+    "telas": {
+      "Início": "pagina-inicial",
+      "Pedido do motorista": "ficha-editavel",
+      "Conta de garrafões do cliente": "linha-do-tempo",
+      "Rotas do conferente": "painel-operador",
+      "Carga da manhã": "formulario-curto",
+      "Conferência da volta": null,
+      "Confronto da volta com as vendas": null
+    },
+    "acabamento": "acabamento-visual"
+  }
+}

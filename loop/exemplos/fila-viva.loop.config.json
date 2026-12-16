@@ -1,0 +1,634 @@
+{
+  "produto": {
+    "nome": null,
+    "nicho": "barbearia e salão de beleza",
+    "quem_usa": "o dono do salão (painel) e o cliente dele (celular e TV)",
+    "decidido_pelo_dono": {}
+  },
+  "projeto": {
+    "repositorio": "gabrielmabu/fila-viva",
+    "dono_github": "gabrielmabu",
+    "ramo": "main",
+    "publicado": {
+      "endereco": "https://fila-viva.onrender.com",
+      "ver": [
+        "/painel/demo#k=demo",
+        "/tela/demo",
+        "/entrar/demo",
+        "/agendar/demo"
+      ],
+      "evolucao": "/evolucao",
+      "painel": "/corrida"
+    },
+    "documentos": {
+      "instrucoes": "CLAUDE.md",
+      "visao": "docs/visao.md",
+      "regua": "docs/regua.md",
+      "diario": "docs/diario.md",
+      "backlog": "docs/backlog.md",
+      "decisoes": "docs/decisoes",
+      "placar": "docs/decisoes/placar.md",
+      "evolucao": "docs/evolucao"
+    },
+    "personas_de_teste": [
+      "Cliente apressado (327px): entra, sai, entra de novo, fecha a aba, volta.",
+      "Prestador com a mão ocupada: toca duas vezes seguidas, usa dois aparelhos ao mesmo tempo.",
+      "A TV esquecida ligada: a rede cai e volta, o servidor reinicia.",
+      "Agenda no limite: fim do expediente, domingo, dia que passa da meia-noite, dois marcando o mesmo horário.",
+      "O curioso: nome com emoji, aspas, 40 letras, HTML no nome, link do painel de outro salão."
+    ]
+  },
+  "ciclo": {
+    "max_rodadas_por_corrida": 8,
+    "medir_a_cada": 3,
+    "arquiteto_a_cada": 6,
+    "apoio": [
+      "teste",
+      "produto"
+    ],
+    "travado_depois_de": 3,
+    "fila": [
+      "Prioridade alta",
+      "Prioridade média",
+      "Prioridade baixa"
+    ],
+    "parar_quando": {
+      "juiz_nao_atende_max": 4,
+      "fila_vazia": true
+    }
+  },
+  "painel": {
+    "rota": "/corrida",
+    "chave": "<gerada pelo init>",
+    "_chave": "não é segredo de dinheiro: só impede estranho de escrever no painel (repositório privado). LOOP_PAINEL_CHAVE no servidor ganha desta."
+  },
+  "escala": {
+    "fuso_horas": -3,
+    "entrega": "dev",
+    "apoio": {
+      "par": "teste",
+      "impar": "produto"
+    },
+    "no_lugar_do_apoio": {
+      "0": "arquiteto",
+      "3": "designer",
+      "6": "arquiteto",
+      "9": "designer",
+      "12": "arquiteto",
+      "15": "designer",
+      "18": "arquiteto",
+      "21": "designer"
+    }
+  },
+  "verificar": [
+    {
+      "comando": "npm test",
+      "verde": "^# fail 0$"
+    },
+    {
+      "comando": "npm run e2e",
+      "verde": "tudo certo"
+    }
+  ],
+  "app": {
+    "iniciar": {
+      "comando": "node --disable-warning=ExperimentalWarning server.js",
+      "ambiente": {
+        "PORT": "{porta}",
+        "DB_PATH": ":memory:",
+        "DEMO": "1"
+      },
+      "pronto": "/"
+    },
+    "variaveis": {
+      "slug": "demo",
+      "chave": "demo"
+    },
+    "aparelhos": {
+      "celular": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "deviceScaleFactor": 2,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "tv": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        }
+      }
+    },
+    "telas": [
+      {
+        "arquivo": "1-inicio.jpg",
+        "nome": "Início",
+        "aparelho": "celular",
+        "passos": [
+          {
+            "ir": "/"
+          }
+        ]
+      },
+      {
+        "arquivo": "2-painel.jpg",
+        "nome": "Painel do prestador",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/painel/{slug}#k={chave}"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          }
+        ]
+      },
+      {
+        "arquivo": "3-tv.jpg",
+        "nome": "Tela da fila (TV)",
+        "aparelho": "tv",
+        "passos": [
+          {
+            "ir": "/tela/{slug}"
+          },
+          {
+            "esperar_que": "document.querySelector('#qr')?.naturalWidth > 0"
+          },
+          {
+            "pausa": 3200
+          }
+        ]
+      },
+      {
+        "arquivo": "2a-painel-vazio.jpg",
+        "nome": "Painel — fila vazia",
+        "aparelho": "celular",
+        "momento_de": "Painel do prestador",
+        "passos": [
+          {
+            "api": {
+              "metodo": "POST",
+              "url": "/api/saloes",
+              "corpo": {
+                "nome": "Salão Novo"
+              }
+            },
+            "guardar": {
+              "variavel": "slug",
+              "onde": {},
+              "pegar": "slug",
+              "tambem": {
+                "chave": "chave"
+              }
+            }
+          },
+          {
+            "ir": "/painel/{slug}#k={chave}"
+          },
+          {
+            "esperar": "#fila li.vazio svg.ilustracao"
+          }
+        ],
+        "pagina_inteira": true
+      },
+      {
+        "arquivo": "3a-tv-vazia.jpg",
+        "nome": "TV — fila vazia",
+        "aparelho": "tv",
+        "momento_de": "Tela da fila (TV)",
+        "passos": [
+          {
+            "api": {
+              "metodo": "POST",
+              "url": "/api/saloes",
+              "corpo": {
+                "nome": "Salão Novo"
+              }
+            },
+            "guardar": {
+              "variavel": "slug",
+              "onde": {},
+              "pegar": "slug",
+              "tambem": {
+                "chave": "chave"
+              }
+            }
+          },
+          {
+            "ir": "/tela/{slug}"
+          },
+          {
+            "esperar": "#esperando li.vazio svg.ilustracao"
+          }
+        ]
+      },
+      {
+        "arquivo": "4-cliente.jpg",
+        "nome": "Cliente na fila",
+        "aparelho": "celular",
+        "passos": [
+          {
+            "ir": "/entrar/{slug}"
+          },
+          {
+            "esperar": "#nome"
+          },
+          {
+            "preencher": [
+              "#nome",
+              "Você Testando"
+            ]
+          },
+          {
+            "tocar": "#form-entrar button[type=submit]"
+          },
+          {
+            "esperar": "#status:not([hidden])"
+          }
+        ]
+      },
+      {
+        "arquivo": "4a-cliente-boasvindas.jpg",
+        "nome": "Cliente — boas-vindas, antes de entrar na fila",
+        "aparelho": "celular",
+        "momento_de": "Cliente na fila",
+        "passos": [
+          {
+            "ir": "/entrar/{slug}"
+          },
+          {
+            "esperar": "#nome"
+          }
+        ]
+      },
+      {
+        "arquivo": "5-agendar.jpg",
+        "nome": "Marcar horário",
+        "aparelho": "celular",
+        "passos": [
+          {
+            "ir": "/agendar/{slug}"
+          },
+          {
+            "esperar_que": "document.querySelector('#servico').options.length > 1"
+          },
+          {
+            "escolher": [
+              "#servico",
+              1
+            ]
+          },
+          {
+            "tentar_cada": {
+              "variavel": "d",
+              "valores": [
+                "{dia+1}",
+                "{dia+2}",
+                "{dia+3}",
+                "{dia+4}",
+                "{dia+5}",
+                "{dia+6}",
+                "{dia+7}"
+              ]
+            },
+            "passos": [
+              {
+                "preencher": [
+                  "#dia",
+                  "{d}"
+                ]
+              }
+            ],
+            "ate": "#horarios button"
+          }
+        ]
+      },
+      {
+        "arquivo": "6-painel-nao-veio.jpg",
+        "nome": "Painel — depois de tocar em Não veio",
+        "aparelho": "celular",
+        "momento_de": "Painel do prestador",
+        "recusar_janela": true,
+        "passos": [
+          {
+            "ir": "/painel/{slug}#k={chave}"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar_botao": "Não veio"
+          }
+        ]
+      },
+      {
+        "arquivo": "7-cliente-sair.jpg",
+        "nome": "Cliente — depois de tocar em Sair da fila",
+        "aparelho": "celular",
+        "momento_de": "Cliente na fila",
+        "recusar_janela": true,
+        "passos": [
+          {
+            "ir": "/entrar/{slug}"
+          },
+          {
+            "esperar": "#nome"
+          },
+          {
+            "preencher": [
+              "#nome",
+              "Você Saindo"
+            ]
+          },
+          {
+            "tocar": "#form-entrar button[type=submit]"
+          },
+          {
+            "esperar": "#status:not([hidden])"
+          },
+          {
+            "tocar": "#sair"
+          }
+        ]
+      },
+      {
+        "arquivo": "8-cliente-sua-vez.jpg",
+        "nome": "Cliente — quando chega a vez",
+        "aparelho": "celular",
+        "momento_de": "Cliente na fila",
+        "espera": 2000,
+        "passos": [
+          {
+            "ir": "/entrar/{slug}"
+          },
+          {
+            "esperar": "#nome"
+          },
+          {
+            "preencher": [
+              "#nome",
+              "Você Chamado"
+            ]
+          },
+          {
+            "tocar": "#form-entrar button[type=submit]"
+          },
+          {
+            "esperar": "#status:not([hidden])"
+          },
+          {
+            "api": {
+              "metodo": "GET",
+              "url": "/api/s/{slug}/painel",
+              "cabecalhos": {
+                "X-Chave": "{chave}"
+              }
+            },
+            "guardar": {
+              "variavel": "eu",
+              "lista": "fila",
+              "onde": {
+                "nome": "Você Chamado"
+              },
+              "pegar": "id"
+            }
+          },
+          {
+            "api": {
+              "metodo": "POST",
+              "url": "/api/s/{slug}/fila/{eu}/acao",
+              "cabecalhos": {
+                "X-Chave": "{chave}"
+              },
+              "corpo": {
+                "acao": "chamar"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "arquivo": "9a-agendar-escolhido.jpg",
+        "nome": "Marcar horário — com a hora escolhida, antes de confirmar",
+        "aparelho": "celular",
+        "momento_de": "Marcar horário",
+        "passos": [
+          {
+            "ir": "/agendar/{slug}"
+          },
+          {
+            "esperar_que": "document.querySelector('#servico').options.length > 1"
+          },
+          {
+            "escolher": [
+              "#servico",
+              1
+            ]
+          },
+          {
+            "tentar_cada": {
+              "variavel": "d",
+              "valores": [
+                "{dia+1}",
+                "{dia+2}",
+                "{dia+3}",
+                "{dia+4}",
+                "{dia+5}",
+                "{dia+6}",
+                "{dia+7}"
+              ]
+            },
+            "passos": [
+              {
+                "preencher": [
+                  "#dia",
+                  "{d}"
+                ]
+              }
+            ],
+            "ate": "#horarios button"
+          },
+          {
+            "tocar": "#horarios button"
+          },
+          {
+            "preencher": [
+              "#nome",
+              "Você Marcando"
+            ]
+          },
+          {
+            "preencher": [
+              "#telefone",
+              "81 99999-0000"
+            ]
+          }
+        ]
+      },
+      {
+        "arquivo": "9-agendar-marcado.jpg",
+        "nome": "Marcar horário — depois de confirmar",
+        "aparelho": "celular",
+        "momento_de": "Marcar horário",
+        "espera": 1500,
+        "passos": [
+          {
+            "ir": "/agendar/{slug}"
+          },
+          {
+            "esperar_que": "document.querySelector('#servico').options.length > 1"
+          },
+          {
+            "escolher": [
+              "#servico",
+              1
+            ]
+          },
+          {
+            "tentar_cada": {
+              "variavel": "d",
+              "valores": [
+                "{dia+1}",
+                "{dia+2}",
+                "{dia+3}",
+                "{dia+4}",
+                "{dia+5}",
+                "{dia+6}",
+                "{dia+7}"
+              ]
+            },
+            "passos": [
+              {
+                "preencher": [
+                  "#dia",
+                  "{d}"
+                ]
+              }
+            ],
+            "ate": "#horarios button"
+          },
+          {
+            "tocar": "#horarios button"
+          },
+          {
+            "preencher": [
+              "#nome",
+              "Você Marcando"
+            ]
+          },
+          {
+            "preencher": [
+              "#telefone",
+              "81 99999-0000"
+            ]
+          },
+          {
+            "tocar": "#marcar"
+          }
+        ],
+        "pagina_inteira": true
+      },
+      {
+        "arquivo": "10-tv-chamando.jpg",
+        "nome": "TV — no instante em que chama",
+        "aparelho": "tv",
+        "momento_de": "Tela da fila (TV)",
+        "espera": 700,
+        "passos": [
+          {
+            "ir": "/tela/{slug}"
+          },
+          {
+            "esperar_que": "document.querySelector('#qr')?.naturalWidth > 0"
+          },
+          {
+            "pausa": 800
+          },
+          {
+            "api": {
+              "metodo": "POST",
+              "url": "/api/s/{slug}/proximo",
+              "cabecalhos": {
+                "X-Chave": "{chave}"
+              },
+              "corpo": {}
+            }
+          }
+        ]
+      }
+    ],
+    "fuso_horas": -3
+  },
+  "saude": {
+    "arquivos": [
+      "server.js"
+    ],
+    "pastas": [
+      "lib",
+      "public",
+      "scripts"
+    ],
+    "extensoes": [
+      "js",
+      "html",
+      "css"
+    ],
+    "ignorar": [
+      "qrcode.js"
+    ],
+    "limite_linhas": 600,
+    "testes": "test",
+    "contar": {
+      "testes_servidor": "^test\\(",
+      "conferencias_navegador": "conferir\\("
+    },
+    "rotas": {
+      "arquivo": "server.js",
+      "padrao": "app\\.(?:get|post|put|delete|patch)\\(\"([^\"]+)\"",
+      "prefixo": "/api/",
+      "pedacos_ignorados": [
+        "api",
+        "s"
+      ]
+    }
+  },
+  "design": {
+    "preset": "material3",
+    "tokens": null,
+    "figma": null,
+    "visuais": [],
+    "busca": {
+      "quantas_por_tela": 1,
+      "telas": {
+        "Cliente na fila": "fila virtual acompanhar a vez pelo celular",
+        "Painel do prestador": "sistema de fila painel para chamar o próximo cliente",
+        "Marcar horário": "agendamento online escolher horário salão de beleza"
+      },
+      "galerias": [
+        {
+          "modelo": "https://www.bing.com/images/search?q={q}",
+          "consulta": "barbearia app ui"
+        },
+        {
+          "modelo": "https://www.bing.com/images/search?q={q}",
+          "consulta": "salon queue app ui dark"
+        },
+        {
+          "modelo": "https://dribbble.com/search/{q-}",
+          "consulta": "barber app"
+        }
+      ]
+    },
+    "telas": {
+      "Início": "pagina-inicial",
+      "Painel do prestador": "painel-operador",
+      "Tela da fila (TV)": "tela-publica",
+      "Cliente na fila": "acompanhar-status",
+      "Marcar horário": "escolher-horario"
+    },
+    "acabamento": "acabamento-visual"
+  }
+}

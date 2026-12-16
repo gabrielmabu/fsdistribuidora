@@ -1,0 +1,1259 @@
+[
+  {
+    "pasta": "2026-12-16-1502-montagem",
+    "diff": {
+      "mais": 12409,
+      "menos": 0,
+      "arquivos": [
+        {
+          "arquivo": ".claude/settings.json",
+          "mais": 5,
+          "menos": 0
+        },
+        {
+          "arquivo": ".gitignore",
+          "mais": 5,
+          "menos": 0
+        },
+        {
+          "arquivo": ".mcp.json",
+          "mais": 11,
+          "menos": 0
+        },
+        {
+          "arquivo": "CLAUDE.md",
+          "mais": 27,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/.nojekyll",
+          "mais": 1,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/404.html",
+          "mais": 3,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/app/404.html",
+          "mais": 3,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/app/app.css",
+          "mais": 83,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/app/index.html",
+          "mais": 23,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/app/js/api.js",
+          "mais": 49,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/app/js/app.js",
+          "mais": 340,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/app/js/modo.js",
+          "mais": 2,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/app/js/sql-wasm.js",
+          "mais": 213,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/app/js/sql-wasm.wasm",
+          "mais": 3881,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/app/shared/dominio.js",
+          "mais": 304,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/backlog.md",
+          "mais": 31,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/capacidades.json",
+          "mais": 35,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/decisoes/2026-12-16-montagem.md",
+          "mais": 51,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/decisoes/atritos-do-loop.md",
+          "mais": 11,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/decisoes/placar.md",
+          "mais": 36,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/diario.md",
+          "mais": 3,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/index.html",
+          "mais": 377,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/projeto.json",
+          "mais": 40,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/regua.md",
+          "mais": 7,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/rotina.md",
+          "mais": 3,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/visao.md",
+          "mais": 11,
+          "menos": 0
+        },
+        {
+          "arquivo": "docs/widget.js",
+          "mais": 164,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop.config.json",
+          "mais": 345,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/CONTRIBUINDO.md",
+          "mais": 35,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/PARTIDA.md",
+          "mais": 110,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/PROTOCOLO.md",
+          "mais": 49,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/README.md",
+          "mais": 87,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/REVISAO.md",
+          "mais": 18,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/capacidades.js",
+          "mais": 84,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/captura.js",
+          "mais": 127,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/ciclo.js",
+          "mais": 94,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/cli.js",
+          "mais": 83,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/congelar.js",
+          "mais": 163,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/contribuir.js",
+          "mais": 137,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/corrida.js",
+          "mais": 221,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/critico/busca.js",
+          "mais": 67,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/critico/design.js",
+          "mais": 67,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/critico/referencias.js",
+          "mais": 199,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/doutor.js",
+          "mais": 46,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/evolucao.html",
+          "mais": 376,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/evolucao.js",
+          "mais": 330,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/exemplos/fila-viva.loop.config.json",
+          "mais": 634,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/front.js",
+          "mais": 43,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/imagem.js",
+          "mais": 24,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/init.js",
+          "mais": 231,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/juiz.js",
+          "mais": 195,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/mcp.js",
+          "mais": 105,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/nichos/personal-trainer/capacidades.json",
+          "mais": 332,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/nichos/pet-shop/backlog.md",
+          "mais": 26,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/nichos/pet-shop/decisao.md",
+          "mais": 41,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/nichos/pet-shop/nicho.json",
+          "mais": 20,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/package.json",
+          "mais": 12,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/padroes.js",
+          "mais": 147,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/painel-widget.js",
+          "mais": 164,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/painel.html",
+          "mais": 17,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/painel.js",
+          "mais": 103,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/papeis/arquiteto.md",
+          "mais": 25,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/papeis/designer.md",
+          "mais": 26,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/papeis/dev.md",
+          "mais": 12,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/papeis/dono.md",
+          "mais": 4,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/papeis/juiz.md",
+          "mais": 14,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/papeis/montagem.md",
+          "mais": 64,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/papeis/produto.md",
+          "mais": 22,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/papeis/teste.md",
+          "mais": 14,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/portao.js",
+          "mais": 92,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/rotina.md",
+          "mais": 146,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/saude.js",
+          "mais": 41,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/site.js",
+          "mais": 90,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/verificar.js",
+          "mais": 47,
+          "menos": 0
+        },
+        {
+          "arquivo": "loop/vigia.js",
+          "mais": 68,
+          "menos": 0
+        },
+        {
+          "arquivo": "package.json",
+          "mais": 23,
+          "menos": 0
+        },
+        {
+          "arquivo": "public/app.css",
+          "mais": 83,
+          "menos": 0
+        },
+        {
+          "arquivo": "public/index.html",
+          "mais": 23,
+          "menos": 0
+        },
+        {
+          "arquivo": "public/js/api.js",
+          "mais": 49,
+          "menos": 0
+        },
+        {
+          "arquivo": "public/js/app.js",
+          "mais": 340,
+          "menos": 0
+        },
+        {
+          "arquivo": "public/js/modo.js",
+          "mais": 2,
+          "menos": 0
+        },
+        {
+          "arquivo": "public/shared/dominio.js",
+          "mais": 304,
+          "menos": 0
+        },
+        {
+          "arquivo": "scripts/demo.js",
+          "mais": 17,
+          "menos": 0
+        },
+        {
+          "arquivo": "server.js",
+          "mais": 52,
+          "menos": 0
+        },
+        {
+          "arquivo": "test/api.test.js",
+          "mais": 133,
+          "menos": 0
+        },
+        {
+          "arquivo": "test/congelados/pedido-com-vazios.json",
+          "mais": 157,
+          "menos": 0
+        },
+        {
+          "arquivo": "test/e2e.js",
+          "mais": 110,
+          "menos": 0
+        }
+      ],
+      "cortado": true,
+      "tem_patch": true
+    },
+    "data": "2026-12-16T18:02:59.653Z",
+    "papel": "Montagem",
+    "titulo": "Vai e Volta: pedido do motorista com garrafões em comodato e conferência de carga",
+    "commit": null,
+    "identificado": [
+      "o dono pediu controle de vendas e despesas por rota (7) com Crystal e Iaiá em garrafão retornável",
+      "estudo do ramo: 8 apps, 17 capacidades, comodato de vasilhame em só 3 deles"
+    ],
+    "implementado": [
+      "pedido na rota: cheias e vazios por marca, pagamento tudo/parte/fiado em dinheiro ou pix",
+      "conta corrente de garrafões do cliente",
+      "carga da manhã por placa e conferência da volta (cheias, baixa, verde, vazios) contra as vendas",
+      "demonstração no navegador pro Pages"
+    ],
+    "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/#/motorista/1 — lance um pedido com vazios; #/conferente/2 pra conferir a volta",
+    "prints": [
+      {
+        "arquivo": "1-inicio.jpg",
+        "tela": "Início",
+        "caminho": "2026-12-16-1502-montagem/1-inicio.jpg",
+        "mudou": "nova"
+      },
+      {
+        "arquivo": "2-pedido.jpg",
+        "tela": "Pedido do motorista",
+        "caminho": "2026-12-16-1502-montagem/2-pedido.jpg",
+        "mudou": "nova"
+      },
+      {
+        "arquivo": "3-conta-cliente.jpg",
+        "tela": "Conta de garrafões do cliente",
+        "caminho": "2026-12-16-1502-montagem/3-conta-cliente.jpg",
+        "mudou": "nova"
+      },
+      {
+        "arquivo": "4-rotas-conferente.jpg",
+        "tela": "Rotas do conferente",
+        "caminho": "2026-12-16-1502-montagem/4-rotas-conferente.jpg",
+        "mudou": "nova"
+      },
+      {
+        "arquivo": "5-carga.jpg",
+        "tela": "Carga da manhã",
+        "caminho": "2026-12-16-1502-montagem/5-carga.jpg",
+        "mudou": "nova"
+      },
+      {
+        "arquivo": "6-volta.jpg",
+        "tela": "Conferência da volta",
+        "caminho": "2026-12-16-1502-montagem/6-volta.jpg",
+        "mudou": "nova"
+      },
+      {
+        "arquivo": "7-confronto.jpg",
+        "tela": "Confronto da volta com as vendas",
+        "caminho": "2026-12-16-1502-montagem/7-confronto.jpg",
+        "mudou": "nova"
+      }
+    ],
+    "saude": {
+      "linhas_total": 878,
+      "maior_arquivo": "public/js/app.js (341)",
+      "arquivos_acima_600": [],
+      "testes_servidor": 9,
+      "conferencias_navegador": 16,
+      "rotas_api": 8,
+      "rotas_sem_teste_aparente": 0,
+      "quais_sem_teste": []
+    },
+    "produto": {
+      "arquivo": "docs/capacidades.json",
+      "apps": 8,
+      "capacidades": 17,
+      "pontos": 13,
+      "pontos_max": 32,
+      "cobertura": 41,
+      "essenciais_cobertas": 2,
+      "essenciais": 7,
+      "sem_prova": [],
+      "fora_da_conta": [
+        "nota-fiscal (bloqueado)",
+        "rota-gps (bloqueado)",
+        "pedido-do-cliente (fora)"
+      ],
+      "proximas": [
+        "estoque (essencial, 8 de 8)",
+        "vendas-por-rota (essencial, 7 de 8, reclamada 1x, parcial)",
+        "acesso-por-papel (essencial, 6 de 8, reclamada 1x)",
+        "contas-a-receber (essencial, 6 de 8, parcial)",
+        "despesas (essencial, 6 de 8)"
+      ],
+      "tabela": [
+        {
+          "id": "cadastro-cliente",
+          "nome": "Cadastro de clientes por rota",
+          "nivel": "essencial",
+          "apps_com": 8,
+          "reclamada": 0,
+          "declarado": "tem",
+          "estado": "tem",
+          "sem_prova": false
+        },
+        {
+          "id": "pedido-na-rota",
+          "nome": "Lançar o pedido na rua (motorista)",
+          "nivel": "essencial",
+          "apps_com": 7,
+          "reclamada": 0,
+          "declarado": "tem",
+          "estado": "tem",
+          "sem_prova": false
+        },
+        {
+          "id": "estoque",
+          "nome": "Estoque de águas cheias e vazios",
+          "nivel": "essencial",
+          "apps_com": 8,
+          "reclamada": 0,
+          "declarado": "falta",
+          "estado": "falta",
+          "sem_prova": false
+        },
+        {
+          "id": "nota-fiscal",
+          "nome": "Emissão de nota fiscal",
+          "nivel": "essencial",
+          "apps_com": 7,
+          "reclamada": 1,
+          "declarado": "bloqueado",
+          "estado": "bloqueado",
+          "sem_prova": false
+        },
+        {
+          "id": "vendas-por-rota",
+          "nome": "Vendas por rota e da empresa toda",
+          "nivel": "essencial",
+          "apps_com": 7,
+          "reclamada": 1,
+          "declarado": "parcial",
+          "estado": "parcial",
+          "sem_prova": false
+        },
+        {
+          "id": "contas-a-receber",
+          "nome": "Fiado e pagamento parcial a receber",
+          "nivel": "essencial",
+          "apps_com": 6,
+          "reclamada": 0,
+          "declarado": "parcial",
+          "estado": "parcial",
+          "sem_prova": false
+        },
+        {
+          "id": "despesas",
+          "nome": "Despesas fixas, variáveis e contas a pagar futuras",
+          "nivel": "essencial",
+          "apps_com": 6,
+          "reclamada": 0,
+          "declarado": "falta",
+          "estado": "falta",
+          "sem_prova": false
+        },
+        {
+          "id": "acesso-por-papel",
+          "nome": "Acesso por papel (motorista, conferente, financeiro, dono)",
+          "nivel": "essencial",
+          "apps_com": 6,
+          "reclamada": 1,
+          "declarado": "falta",
+          "estado": "falta",
+          "sem_prova": false
+        },
+        {
+          "id": "cobranca",
+          "nome": "Lista de cobrança dos pendentes e parciais",
+          "nivel": "comum",
+          "apps_com": 5,
+          "reclamada": 0,
+          "declarado": "falta",
+          "estado": "falta",
+          "sem_prova": false
+        },
+        {
+          "id": "fechamento-caixa",
+          "nome": "Fechamento de caixa por rota/entregador",
+          "nivel": "comum",
+          "apps_com": 4,
+          "reclamada": 0,
+          "declarado": "falta",
+          "estado": "falta",
+          "sem_prova": false
+        },
+        {
+          "id": "conferencia-carga",
+          "nome": "Conferência de carga e retorno do caminhão",
+          "nivel": "comum",
+          "apps_com": 4,
+          "reclamada": 0,
+          "declarado": "tem",
+          "estado": "tem",
+          "sem_prova": false
+        },
+        {
+          "id": "pix-a-confirmar",
+          "nome": "Confirmar pagamentos por pix",
+          "nivel": "comum",
+          "apps_com": 4,
+          "reclamada": 0,
+          "declarado": "parcial",
+          "estado": "parcial",
+          "sem_prova": false
+        },
+        {
+          "id": "rota-gps",
+          "nome": "Rota otimizada e GPS do caminhão",
+          "nivel": "comum",
+          "apps_com": 5,
+          "reclamada": 0,
+          "declarado": "bloqueado",
+          "estado": "bloqueado",
+          "sem_prova": false
+        },
+        {
+          "id": "comodato-vasilhame",
+          "nome": "Conta corrente de garrafões em comodato por cliente",
+          "nivel": "diferencial",
+          "apps_com": 3,
+          "reclamada": 0,
+          "declarado": "tem",
+          "estado": "tem",
+          "sem_prova": false
+        },
+        {
+          "id": "pedido-do-cliente",
+          "nome": "O cliente pede pelo app/WhatsApp",
+          "nivel": "comum",
+          "apps_com": 4,
+          "reclamada": 0,
+          "declarado": "fora",
+          "estado": "fora",
+          "sem_prova": false
+        },
+        {
+          "id": "funciona-offline",
+          "nome": "Lançar sem internet e enviar depois",
+          "nivel": "diferencial",
+          "apps_com": 3,
+          "reclamada": 0,
+          "declarado": "falta",
+          "estado": "falta",
+          "sem_prova": false
+        },
+        {
+          "id": "vale-com-foto",
+          "nome": "Despesa do motorista (vale) com foto do comprovante",
+          "nivel": "diferencial",
+          "apps_com": 2,
+          "reclamada": 0,
+          "declarado": "falta",
+          "estado": "falta",
+          "sem_prova": false
+        }
+      ]
+    },
+    "front": {
+      "pastas": [
+        "public",
+        "public/js",
+        "public/shared"
+      ],
+      "achados": 2,
+      "arquivos": 6,
+      "guias": [
+        {
+          "id": "js",
+          "achados": 0
+        }
+      ],
+      "regras": 52
+    },
+    "design": {
+      "referencia": {
+        "nome": "Material Design 3",
+        "alvo_toque_min": 48,
+        "grade_espaco": 4,
+        "escala_fonte": [
+          11,
+          12,
+          14,
+          16,
+          22,
+          24,
+          28,
+          32,
+          36,
+          45,
+          57
+        ],
+        "contraste_min": 4.5,
+        "fontes_consultadas": [
+          "material3"
+        ]
+      },
+      "por_tela": {
+        "Início": {
+          "acessibilidade": 0,
+          "acessibilidade_graves": 0,
+          "quais_acessibilidade": [],
+          "contraste_baixo": 0,
+          "rolagem_lateral": false,
+          "alvos_pequenos": 1,
+          "quais_alvos_pequenos": [
+            "a \"Vai e Volta\""
+          ],
+          "textos_cortados": 0,
+          "tamanhos_de_fonte": 5,
+          "fontes_fora_da_escala": [
+            20,
+            18.5
+          ],
+          "espacos_distintos": 4,
+          "espacos_fora_da_grade": 0,
+          "cores_distintas": 6,
+          "cores_fora_da_paleta": 0
+        },
+        "Pedido do motorista": {
+          "acessibilidade": 0,
+          "acessibilidade_graves": 0,
+          "quais_acessibilidade": [],
+          "contraste_baixo": 0,
+          "rolagem_lateral": false,
+          "alvos_pequenos": 6,
+          "quais_alvos_pequenos": [
+            "a \"Vai e Volta\"",
+            "input \"total\"",
+            "input \"parcial\"",
+            "input \"fiado\"",
+            "input \"dinheiro\"",
+            "input \"pix\""
+          ],
+          "textos_cortados": 0,
+          "tamanhos_de_fonte": 10,
+          "fontes_fora_da_escala": [
+            20,
+            17,
+            18.5,
+            17.5,
+            15
+          ],
+          "espacos_distintos": 11,
+          "espacos_fora_da_grade": 5,
+          "cores_distintas": 12,
+          "cores_fora_da_paleta": 0
+        },
+        "Conta de garrafões do cliente": {
+          "acessibilidade": 0,
+          "acessibilidade_graves": 0,
+          "quais_acessibilidade": [],
+          "contraste_baixo": 0,
+          "rolagem_lateral": false,
+          "alvos_pequenos": 1,
+          "quais_alvos_pequenos": [
+            "a \"Vai e Volta\""
+          ],
+          "textos_cortados": 0,
+          "tamanhos_de_fonte": 8,
+          "fontes_fora_da_escala": [
+            20,
+            17,
+            18.5,
+            15
+          ],
+          "espacos_distintos": 7,
+          "espacos_fora_da_grade": 1,
+          "cores_distintas": 4,
+          "cores_fora_da_paleta": 0
+        },
+        "Rotas do conferente": {
+          "acessibilidade": 0,
+          "acessibilidade_graves": 0,
+          "quais_acessibilidade": [],
+          "contraste_baixo": 0,
+          "rolagem_lateral": false,
+          "alvos_pequenos": 1,
+          "quais_alvos_pequenos": [
+            "a \"Vai e Volta\""
+          ],
+          "textos_cortados": 0,
+          "tamanhos_de_fonte": 5,
+          "fontes_fora_da_escala": [
+            20,
+            15
+          ],
+          "espacos_distintos": 5,
+          "espacos_fora_da_grade": 1,
+          "cores_distintas": 7,
+          "cores_fora_da_paleta": 0
+        },
+        "Carga da manhã": {
+          "acessibilidade": 0,
+          "acessibilidade_graves": 0,
+          "quais_acessibilidade": [],
+          "contraste_baixo": 0,
+          "rolagem_lateral": false,
+          "alvos_pequenos": 1,
+          "quais_alvos_pequenos": [
+            "a \"Vai e Volta\""
+          ],
+          "textos_cortados": 0,
+          "tamanhos_de_fonte": 6,
+          "fontes_fora_da_escala": [
+            20,
+            18.5
+          ],
+          "espacos_distintos": 7,
+          "espacos_fora_da_grade": 2,
+          "cores_distintas": 6,
+          "cores_fora_da_paleta": 0
+        },
+        "Conferência da volta": {
+          "acessibilidade": 0,
+          "acessibilidade_graves": 0,
+          "quais_acessibilidade": [],
+          "contraste_baixo": 0,
+          "rolagem_lateral": false,
+          "alvos_pequenos": 1,
+          "quais_alvos_pequenos": [
+            "a \"Vai e Volta\""
+          ],
+          "textos_cortados": 0,
+          "tamanhos_de_fonte": 8,
+          "fontes_fora_da_escala": [
+            20,
+            17,
+            18.5
+          ],
+          "espacos_distintos": 7,
+          "espacos_fora_da_grade": 2,
+          "cores_distintas": 6,
+          "cores_fora_da_paleta": 0
+        },
+        "Confronto da volta com as vendas": {
+          "acessibilidade": 0,
+          "acessibilidade_graves": 0,
+          "quais_acessibilidade": [],
+          "contraste_baixo": 0,
+          "rolagem_lateral": false,
+          "alvos_pequenos": 1,
+          "quais_alvos_pequenos": [
+            "a \"Vai e Volta\""
+          ],
+          "textos_cortados": 0,
+          "tamanhos_de_fonte": 6,
+          "fontes_fora_da_escala": [
+            20,
+            18.5
+          ],
+          "espacos_distintos": 6,
+          "espacos_fora_da_grade": 1,
+          "cores_distintas": 10,
+          "cores_fora_da_paleta": 0
+        }
+      },
+      "total": {
+        "acessibilidade": 0,
+        "acessibilidade_graves": 0,
+        "contraste_baixo": 0,
+        "alvos_pequenos": 12,
+        "textos_cortados": 0,
+        "telas_com_rolagem_lateral": 0,
+        "fontes_fora_da_escala": 5,
+        "espacos_fora_da_grade": 12,
+        "cores_fora_da_paleta": 0
+      },
+      "padroes": {
+        "Início": {
+          "nome": "Página inicial (o que é e por onde começar) + Acabamento visual (vale pra qualquer tela)",
+          "itens": [
+            [
+              "Diz em uma frase o que é e pra quem é, no topo",
+              "NN: primeira impressão"
+            ],
+            [
+              "Uma ação principal clara pra começar, sem rolar",
+              "M3: botão de ênfase alta"
+            ],
+            [
+              "Mostra o produto funcionando (exemplo, demonstração) antes de pedir cadastro",
+              "NN: reconhecer em vez de lembrar"
+            ],
+            [
+              "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "M3: cor de ênfase; HIG: cor de destaque"
+            ],
+            [
+              "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "M3: tema; NN: consistência"
+            ],
+            [
+              "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "M3: formas e elevação"
+            ],
+            [
+              "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "M3: escala tipográfica"
+            ],
+            [
+              "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "M3: ícones; HIG: SF Symbols"
+            ],
+            [
+              "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "M3: ilustração; NN: estados vazios"
+            ],
+            [
+              "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "comparação com as referências da rodada"
+            ]
+          ]
+        },
+        "Pedido do motorista": {
+          "nome": "Editar um registro com itens e total (ordem de serviço, orçamento, pedido, comanda) + Acabamento visual (vale pra qualquer tela)",
+          "itens": [
+            [
+              "O cabeçalho diz de quem é e em que etapa está (cliente, veículo ou mesa, e o status), no topo, sem rolar",
+              "NN: visibilidade do status"
+            ],
+            [
+              "Cada item da lista se lê numa linha: descrição, quantidade e valor alinhados à direita; peça e serviço se distinguem",
+              "M3: listas; GOVUK: summary list"
+            ],
+            [
+              "O total aparece sempre, perto da lista, e muda na hora quando um item entra ou sai",
+              "NN: visibilidade do status"
+            ],
+            [
+              "Tirar um item pede confirmação ou oferece desfazer, e o botão de tirar é menor que o de seguir",
+              "NN: prevenção de erro; M3: hierarquia de botões"
+            ],
+            [
+              "A ação que avança a etapa (enviar, aprovar, concluir) é UMA só, destacada, e diz pra qual etapa vai",
+              "M3: botão de ênfase alta; NN: correspondência com o mundo real"
+            ],
+            [
+              "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "M3: cor de ênfase; HIG: cor de destaque"
+            ],
+            [
+              "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "M3: tema; NN: consistência"
+            ],
+            [
+              "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "M3: formas e elevação"
+            ],
+            [
+              "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "M3: escala tipográfica"
+            ],
+            [
+              "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "M3: ícones; HIG: SF Symbols"
+            ],
+            [
+              "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "M3: ilustração; NN: estados vazios"
+            ],
+            [
+              "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "comparação com as referências da rodada"
+            ]
+          ]
+        },
+        "Conta de garrafões do cliente": {
+          "nome": "Linha do tempo de leitura (histórico de um veículo, de um cliente, de um pedido) + Acabamento visual (vale pra qualquer tela)",
+          "itens": [
+            [
+              "O mais novo vem primeiro, e cada registro diz QUANDO em data que se lê (\"12/03/2026\", \"há 3 meses\")",
+              "NN: correspondência com o mundo real"
+            ],
+            [
+              "Cada registro se lê de relance numa linha ou duas: o que foi feito e quanto custou, alinhados",
+              "M3: listas; escala tipográfica"
+            ],
+            [
+              "O resumo (quantas vezes, total gasto, a última visita) aparece no topo, antes da lista",
+              "NN: visibilidade do status"
+            ],
+            [
+              "Tocar num registro leva ao detalhe dele; a tela em si não tem botão de editar",
+              "NN: consistência"
+            ],
+            [
+              "Sem registro nenhum, a tela diz isso em frase e o que fazer, em vez de uma lista vazia",
+              "NN: estados vazios"
+            ],
+            [
+              "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "M3: cor de ênfase; HIG: cor de destaque"
+            ],
+            [
+              "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "M3: tema; NN: consistência"
+            ],
+            [
+              "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "M3: formas e elevação"
+            ],
+            [
+              "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "M3: escala tipográfica"
+            ],
+            [
+              "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "M3: ícones; HIG: SF Symbols"
+            ],
+            [
+              "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "M3: ilustração; NN: estados vazios"
+            ],
+            [
+              "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "comparação com as referências da rodada"
+            ]
+          ]
+        },
+        "Rotas do conferente": {
+          "nome": "Painel de quem opera (andar a fila, atender, dar baixa, uma lista de trabalho) + Acabamento visual (vale pra qualquer tela)",
+          "itens": [
+            [
+              "A ação mais frequente DESTA tela é a mais fácil de tocar: o maior botão, no alcance do polegar, sem rolar. Numa lista de trabalho sem ação de lote (pátio, estoque), vale abrir o item com um toque na linha inteira",
+              "M3: botão de ênfase alta; HIG: alcance"
+            ],
+            [
+              "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
+              "M3: hierarquia de botões"
+            ],
+            [
+              "Ação que não se desfaz pede confirmação ou oferece desfazer",
+              "NN: prevenção de erro; M3: snackbar com desfazer"
+            ],
+            [
+              "O estado atual (quem está sendo atendido, quantos esperam, quantos há em cada etapa) se lê de relance, no topo",
+              "NN: visibilidade do status"
+            ],
+            [
+              "A lista longa não empurra a ação principal pra fora da tela",
+              "M3: botão fixo / barra inferior"
+            ],
+            [
+              "Alvos de toque de pelo menos 48px e separados entre si",
+              "M3; WCAG 2.5.8"
+            ],
+            [
+              "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
+              "M3: listas e densidade; NN: divulgação progressiva"
+            ],
+            [
+              "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "M3: cor de ênfase; HIG: cor de destaque"
+            ],
+            [
+              "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "M3: tema; NN: consistência"
+            ],
+            [
+              "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "M3: formas e elevação"
+            ],
+            [
+              "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "M3: escala tipográfica"
+            ],
+            [
+              "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "M3: ícones; HIG: SF Symbols"
+            ],
+            [
+              "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "M3: ilustração; NN: estados vazios"
+            ],
+            [
+              "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "comparação com as referências da rodada"
+            ]
+          ]
+        },
+        "Carga da manhã": {
+          "nome": "Formulário curto (entrar numa lista, cadastro rápido) + Acabamento visual (vale pra qualquer tela)",
+          "itens": [
+            [
+              "Pede só o que é indispensável; o opcional diz que é opcional",
+              "GOVUK: pergunte só o necessário"
+            ],
+            [
+              "Cada campo tem rótulo visível em cima (não só o texto de exemplo dentro)",
+              "GOVUK; WCAG 3.3.2"
+            ],
+            [
+              "O teclado certo abre (número pra telefone) e o campo não fica atrás do teclado",
+              "HIG: tipos de teclado"
+            ],
+            [
+              "O erro aparece junto do campo, em frase que diz como corrigir",
+              "GOVUK: mensagens de erro; NN: ajudar a se recuperar"
+            ],
+            [
+              "Um botão principal só, com o verbo do que vai acontecer (\"Entrar na fila\")",
+              "GOVUK: botões; M3: botão de ênfase alta"
+            ],
+            [
+              "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "M3: cor de ênfase; HIG: cor de destaque"
+            ],
+            [
+              "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "M3: tema; NN: consistência"
+            ],
+            [
+              "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "M3: formas e elevação"
+            ],
+            [
+              "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "M3: escala tipográfica"
+            ],
+            [
+              "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "M3: ícones; HIG: SF Symbols"
+            ],
+            [
+              "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "M3: ilustração; NN: estados vazios"
+            ],
+            [
+              "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "comparação com as referências da rodada"
+            ]
+          ]
+        },
+        "Conferência da volta": {
+          "tipo": "acabamento-visual",
+          "nome": "Acabamento visual (vale pra qualquer tela)",
+          "itens": [
+            [
+              "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "M3: cor de ênfase; HIG: cor de destaque"
+            ],
+            [
+              "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "M3: tema; NN: consistência"
+            ],
+            [
+              "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "M3: formas e elevação"
+            ],
+            [
+              "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "M3: escala tipográfica"
+            ],
+            [
+              "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "M3: ícones; HIG: SF Symbols"
+            ],
+            [
+              "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "M3: ilustração; NN: estados vazios"
+            ],
+            [
+              "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "comparação com as referências da rodada"
+            ]
+          ]
+        },
+        "Confronto da volta com as vendas": {
+          "tipo": "acabamento-visual",
+          "nome": "Acabamento visual (vale pra qualquer tela)",
+          "itens": [
+            [
+              "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "M3: cor de ênfase; HIG: cor de destaque"
+            ],
+            [
+              "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "M3: tema; NN: consistência"
+            ],
+            [
+              "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "M3: formas e elevação"
+            ],
+            [
+              "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "M3: escala tipográfica"
+            ],
+            [
+              "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "M3: ícones; HIG: SF Symbols"
+            ],
+            [
+              "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "M3: ilustração; NN: estados vazios"
+            ],
+            [
+              "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "comparação com as referências da rodada"
+            ]
+          ]
+        }
+      },
+      "referencias_visuais": []
+    }
+  }
+]

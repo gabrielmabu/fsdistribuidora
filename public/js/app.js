@@ -1,0 +1,340 @@
+// As telas do Vai e Volta. Rotas por "#/…" pra abrir igual no servidor e na demonstração do Pages.
+(function () {
+  "use strict";
+  const $ = (s, el) => (el || document).querySelector(s);
+  const conteudo = $("#conteudo");
+  const MARCAS = [{ id: "crystal", nome: "Crystal 20L" }, { id: "iaia", nome: "Iaiá 20L" }];
+  const reais = (c) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const SITUACAO = { pago: "Pago", parcial: "Pago em parte", pendente: "Fiado — a receber", a_confirmar: "Pix a confirmar" };
+  const ETAPA = { sem_carga: "Sem carga lançada", na_rua: "Na rua", conferida: "Volta conferida" };
+  let clienteEscolhido = null; // o cliente recém-cadastrado já vem escolhido no pedido
+  const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
+
+  function sub(t) { $("#topo-sub").textContent = t; }
+  function erroNaTela(e) {
+    conteudo.innerHTML = `<section class="cartao aviso" role="alert"><h1>Não deu pra abrir</h1><p>${esc(e.message)}</p><p><a class="botao" href="#/">Voltar ao início</a></p></section>`;
+  }
+
+  // um contador com − e + (toque grande, sem teclado), que continua sendo um campo de número
+  function contador(nome, rotulo, valor) {
+    const id = "c-" + nome;
+    return `<div class="contador">
+      <label for="${id}">${esc(rotulo)}</label>
+      <div class="contador-linha">
+        <button type="button" class="menos" data-alvo="${id}" aria-label="Diminuir ${esc(rotulo)}">−</button>
+        <input id="${id}" name="${nome}" type="number" inputmode="numeric" min="0" max="999" value="${valor || 0}">
+        <button type="button" class="mais" data-alvo="${id}" aria-label="Aumentar ${esc(rotulo)}">+</button>
+      </div>
+    </div>`;
+  }
+  function ligarContadores(raiz, aoMudar) {
+    raiz.querySelectorAll(".menos, .mais").forEach((b) => b.addEventListener("click", () => {
+      const i = document.getElementById(b.dataset.alvo);
+      const n = Math.max(0, Math.min(999, (parseInt(i.value, 10) || 0) + (b.classList.contains("mais") ? 1 : -1)));
+      i.value = n; i.dispatchEvent(new Event("input", { bubbles: true }));
+    }));
+    if (aoMudar) raiz.addEventListener("input", aoMudar);
+  }
+  const num = (form, nome) => parseInt(form.elements[nome] && form.elements[nome].value, 10) || 0;
+
+  // ── início ──────────────────────────────────────────────────────────────────────
+  function inicio() {
+    sub("distribuidora de água");
+    conteudo.innerHTML = `
+      <h1>Quem está usando?</h1>
+      <p class="apoio">Escolha o seu papel pra ver só o que é seu.</p>
+      <nav class="papeis" aria-label="Papéis">
+        <a class="papel" href="#/motorista"><strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos e pagamento</span></a>
+        <a class="papel" href="#/conferente"><strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
+      </nav>
+      <p class="apoio">Financeiro e dono ganham as telas deles nas próximas versões: fechamento de caixa, cobrança e despesas.</p>`;
+  }
+
+  async function escolherRota(papel) {
+    sub(papel === "motorista" ? "motorista" : "conferente de carga");
+    const { rotas } = await api("GET", "api/rotas");
+    conteudo.innerHTML = `
+      <h1>${papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje"}</h1>
+      <ul class="lista rotas">${rotas.map((r) => `
+        <li><a href="#/${papel}/${r.id}">
+          <strong>${esc(r.nome)}</strong>
+          <span>${esc(r.motorista)} · ${esc(r.placa)}</span>
+          <span class="selo selo-${r.etapa}">${ETAPA[r.etapa]}${r.pedidos ? ` · ${r.pedidos} pedido${r.pedidos > 1 ? "s" : ""}` : ""}</span>
+        </a></li>`).join("")}</ul>`;
+  }
+
+  // ── motorista: o dia da rota e o pedido ─────────────────────────────────────────
+  async function diaMotorista(rotaId, aviso) {
+    const d = await api("GET", `api/rotas/${rotaId}/dia`);
+    sub(d.rota.nome);
+    const r = d.resumo;
+    const conferida = d.viagem && d.viagem.conferida_em;
+    conteudo.innerHTML = `
+      <h1>${esc(d.rota.nome)}</h1>
+      <p class="apoio">${esc(d.rota.motorista)} · placa ${esc(d.viagem ? d.viagem.placa : d.rota.placa)} · ${dataBR(d.data)}</p>
+      ${!d.viagem || !d.viagem.carga_conferida ? `<p class="cartao aviso">A carga da manhã ainda não foi lançada pelo conferente. Você já pode lançar pedidos.</p>` : ""}
+      <section class="resumo" aria-label="Resumo do dia">
+        <div><span>No caminhão</span><strong>${r ? `${r.na_carga_crystal} Crystal · ${r.na_carga_iaia} Iaiá` : "—"}</strong></div>
+        <div><span>Dinheiro recebido</span><strong>${reais(r ? r.dinheiro_centavos : 0)}</strong></div>
+        <div><span>Pix recebido</span><strong>${reais(r ? r.pix_centavos : 0)}</strong></div>
+        <div><span>A receber</span><strong>${reais(r ? r.a_receber_centavos : 0)}</strong></div>
+      </section>
+      <div id="aviso" role="status">${aviso || ""}</div>
+      ${conferida ? `<p class="cartao">A volta desta rota já foi conferida: os pedidos de hoje estão fechados.</p>` : formPedido(d)}
+      <section aria-labelledby="t-pedidos">
+        <h2 id="t-pedidos">Pedidos de hoje</h2>
+        ${d.pedidos.length ? `<ul class="lista pedidos">${d.pedidos.map(linhaPedido).join("")}</ul>` : `<p class="vazio">Nenhum pedido lançado ainda hoje.</p>`}
+      </section>`;
+    if (!conferida) ligarPedido(d);
+    clienteEscolhido = null;
+  }
+
+  function linhaPedido(p) {
+    const ent = [p.crystal && `${p.crystal} Crystal`, p.iaia && `${p.iaia} Iaiá`].filter(Boolean).join(" + ") || "Sem água";
+    const vaz = [p.vazios_crystal && `${p.vazios_crystal} Crystal`, p.vazios_iaia && `${p.vazios_iaia} Iaiá`].filter(Boolean).join(" + ") || "nenhum";
+    return `<li><a href="#/cliente/${p.cliente_id}">
+      <strong>${esc(p.cliente)}</strong>
+      <span>Entregou ${ent} · vazios: ${vaz}</span>
+      <span>${reais(p.total_centavos)} <span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
+    </a></li>`;
+  }
+
+  function formPedido(d) {
+    return `
+    <form id="form-pedido" class="cartao" aria-labelledby="t-novo" novalidate>
+      <h2 id="t-novo">Novo pedido</h2>
+      <div class="campo">
+        <label for="cliente">Cliente <span aria-hidden="true">*</span></label>
+        <select id="cliente" name="cliente_id" required>
+          <option value="">Escolha o cliente</option>
+          ${d.clientes.map((c) => `<option value="${c.id}"${c.id === clienteEscolhido ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}
+        </select>
+        <a class="link-pequeno" href="#/motorista/${d.rota.id}/cliente-novo">Cliente novo nesta rota</a>
+      </div>
+      <fieldset><legend>Águas cheias entregues</legend>
+        ${MARCAS.map((m) => contador(m.id, m.nome, 0)).join("")}
+      </fieldset>
+      <fieldset><legend>Garrafões vazios que subiram no caminhão</legend>
+        ${MARCAS.map((m) => contador("vazios_" + m.id, "Vazios " + m.nome.replace(" 20L", ""), 0)).join("")}
+      </fieldset>
+      <p class="total">Total do pedido: <strong id="total">${reais(0)}</strong></p>
+      <fieldset><legend>Pagamento</legend>
+        <div class="opcoes">
+          <label><input type="radio" name="tipo" value="total" checked> Pagou tudo</label>
+          <label><input type="radio" name="tipo" value="parcial"> Pagou uma parte</label>
+          <label><input type="radio" name="tipo" value="fiado"> Fiado (paga depois)</label>
+        </div>
+        <div class="opcoes" id="formas">
+          <label><input type="radio" name="forma" value="dinheiro" checked> Dinheiro</label>
+          <label><input type="radio" name="forma" value="pix"> Pix</label>
+        </div>
+        <div class="campo" id="campo-valor" hidden>
+          <label for="valor">Quanto pagou agora (R$)</label>
+          <input id="valor" name="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00">
+        </div>
+      </fieldset>
+      <p id="erro-pedido" class="erro" role="alert" hidden></p>
+      <button type="submit" class="botao primario">Lançar pedido</button>
+    </form>`;
+  }
+
+  function ligarPedido(d) {
+    const form = $("#form-pedido");
+    let precos = { crystal: 1400, iaia: 1200 };
+    api("GET", "api/produtos").then((p) => { p.produtos.forEach((x) => { precos[x.id] = x.preco_centavos; }); atualizar(); }).catch(() => {});
+    const atualizar = () => {
+      $("#total").textContent = reais(num(form, "crystal") * precos.crystal + num(form, "iaia") * precos.iaia);
+      const tipo = form.elements.tipo.value;
+      $("#formas").hidden = tipo === "fiado";
+      $("#campo-valor").hidden = tipo !== "parcial";
+    };
+    ligarContadores(form, atualizar);
+    form.addEventListener("change", atualizar);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const erro = $("#erro-pedido"); erro.hidden = true;
+      const tipo = form.elements.tipo.value;
+      const corpo = {
+        cliente_id: form.elements.cliente_id.value, crystal: num(form, "crystal"), iaia: num(form, "iaia"),
+        vazios_crystal: num(form, "vazios_crystal"), vazios_iaia: num(form, "vazios_iaia"),
+        pagamento: { tipo, forma: form.elements.forma.value },
+      };
+      if (tipo === "parcial") corpo.pagamento.valor = Math.round(parseFloat(String(form.elements.valor.value).replace(/\./g, "").replace(",", ".")) * 100);
+      if (!corpo.cliente_id) { erro.textContent = "Escolha o cliente do pedido."; erro.hidden = false; form.elements.cliente_id.focus(); return; }
+      const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
+      try {
+        const r = await api("POST", `api/rotas/${d.rota.id}/pedidos`, corpo);
+        const c = r.cliente;
+        await diaMotorista(d.rota.id, `<p class="cartao sucesso">Pedido lançado para <strong>${esc(c.nome)}</strong>. Garrafões com ele agora: <strong>${c.comodato.crystal} Crystal</strong> e <strong>${c.comodato.iaia} Iaiá</strong>. <a href="#/cliente/${c.id}">Ver conta do cliente</a></p>`);
+        $("#aviso").focus();
+      } catch (ex) { erro.textContent = ex.message; erro.hidden = false; botao.disabled = false; }
+    });
+    atualizar();
+  }
+
+  function clienteNovo(rotaId) {
+    sub("cliente novo");
+    conteudo.innerHTML = `
+      <h1>Cliente novo</h1>
+      <form id="form-cliente" class="cartao" novalidate>
+        <div class="campo"><label for="nome">Nome do cliente <span aria-hidden="true">*</span></label>
+          <input id="nome" name="nome" required maxlength="80" autocomplete="off"></div>
+        <div class="campo"><label for="endereco">Endereço</label>
+          <input id="endereco" name="endereco" maxlength="160" autocomplete="off"></div>
+        <fieldset><legend>Garrafões que já estão com ele</legend>
+          ${contador("comodato_crystal", "Crystal", 0)}${contador("comodato_iaia", "Iaiá", 0)}
+        </fieldset>
+        <p id="erro-cliente" class="erro" role="alert" hidden></p>
+        <button class="botao primario" type="submit">Cadastrar cliente</button>
+        <a class="botao" href="#/motorista/${rotaId}">Cancelar</a>
+      </form>`;
+    const form = $("#form-cliente");
+    ligarContadores(form);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const c = await api("POST", "api/clientes", { nome: form.elements.nome.value, endereco: form.elements.endereco.value, rota_id: rotaId,
+          comodato_crystal: num(form, "comodato_crystal"), comodato_iaia: num(form, "comodato_iaia") });
+        clienteEscolhido = c.id;
+        location.hash = `#/motorista/${rotaId}`;
+      } catch (ex) { const er = $("#erro-cliente"); er.textContent = ex.message; er.hidden = false; }
+    });
+  }
+
+  // ── conta corrente de garrafões do cliente ──────────────────────────────────────
+  async function contaCliente(id) {
+    const c = await api("GET", `api/clientes/${id}`);
+    sub("conta do cliente");
+    conteudo.innerHTML = `
+      <h1>${esc(c.nome)}</h1>
+      <p class="apoio">${esc(c.rota)}${c.endereco ? " · " + esc(c.endereco) : ""}</p>
+      <section class="resumo" aria-label="Garrafões em comodato">
+        <div><span>Crystal com o cliente</span><strong id="saldo-crystal">${c.comodato.crystal}</strong></div>
+        <div><span>Iaiá com o cliente</span><strong id="saldo-iaia">${c.comodato.iaia}</strong></div>
+        <div class="largo"><span>Devendo</span><strong>${reais(c.devendo_centavos)}</strong></div>
+      </section>
+      <h2>Movimento dos garrafões</h2>
+      <ul class="lista extrato">${c.extrato.slice().reverse().map((m) => `
+        <li><div>
+          <strong>${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
+          ${m.data ? `<span>Entregou ${m.entregue_crystal} Crystal e ${m.entregue_iaia} Iaiá · voltaram ${m.vazios_crystal} e ${m.vazios_iaia} vazios</span>` : ""}
+          <span>Ficou com ${m.saldo_crystal} Crystal e ${m.saldo_iaia} Iaiá</span>
+        </div></li>`).join("")}</ul>
+      <p><a class="botao" href="#/motorista/${c.rota_id}">Voltar à rota</a></p>`;
+  }
+
+  // ── conferente: carga da manhã e volta ──────────────────────────────────────────
+  async function diaConferente(rotaId, aviso) {
+    const d = await api("GET", `api/rotas/${rotaId}/dia`);
+    sub("conferência · " + d.rota.nome);
+    const v = d.viagem;
+    let corpo;
+    if (!v || !v.carga_conferida) corpo = formCarga(d);
+    else if (!v.conferida_em) corpo = formVolta(d);
+    else corpo = telaConfronto(d);
+    conteudo.innerHTML = `
+      <h1>${esc(d.rota.nome)}</h1>
+      <p class="apoio">${esc(d.rota.motorista)} · ${dataBR(d.data)}</p>
+      <div id="aviso" role="status">${aviso || ""}</div>
+      ${corpo}
+      <p><a class="botao" href="#/conferente">Outras rotas</a></p>`;
+    const fc = $("#form-carga"), fv = $("#form-volta");
+    if (fc) {
+      ligarContadores(fc);
+      fc.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await api("POST", `api/rotas/${rotaId}/carga`, { placa: fc.elements.placa.value, crystal: num(fc, "crystal"), iaia: num(fc, "iaia") });
+          await diaConferente(rotaId, `<p class="cartao sucesso">Carga da manhã registrada.</p>`);
+        } catch (ex) { mostrarErro("#erro-carga", ex); }
+      });
+    }
+    if (fv) {
+      ligarContadores(fv);
+      fv.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const c = {};
+        ["cheias", "baixa", "verde", "vazios"].forEach((t) => MARCAS.forEach((m) => { c[`${t}_${m.id}`] = num(fv, `${t}_${m.id}`); }));
+        try { await api("POST", `api/rotas/${rotaId}/conferencia`, c); await diaConferente(rotaId); }
+        catch (ex) { mostrarErro("#erro-volta", ex); }
+      });
+    }
+  }
+  function mostrarErro(sel, ex) { const er = $(sel); er.textContent = ex.message; er.hidden = false; }
+
+  function formCarga(d) {
+    return `
+    <form id="form-carga" class="cartao" novalidate aria-labelledby="t-carga">
+      <h2 id="t-carga">Carga da manhã</h2>
+      <div class="campo"><label for="placa">Placa do caminhão</label>
+        <input id="placa" name="placa" value="${esc(d.rota.placa)}" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="8"></div>
+      <fieldset><legend>Águas cheias que saíram</legend>
+        ${MARCAS.map((m) => contador(m.id, m.nome, 0)).join("")}
+      </fieldset>
+      <p id="erro-carga" class="erro" role="alert" hidden></p>
+      <button class="botao primario" type="submit">Registrar carga</button>
+    </form>`;
+  }
+
+  function formVolta(d) {
+    const v = d.viagem, r = d.resumo;
+    return `
+    <section class="resumo" aria-label="Carga e vendas">
+      <div><span>Saiu de manhã (${esc(v.placa)})</span><strong>${v.saida_crystal} Crystal · ${v.saida_iaia} Iaiá</strong></div>
+      <div><span>Vendido nos pedidos</span><strong>${r.crystal} Crystal · ${r.iaia} Iaiá</strong></div>
+    </section>
+    <form id="form-volta" class="cartao" novalidate aria-labelledby="t-volta">
+      <h2 id="t-volta">Conferência da volta</h2>
+      <p class="apoio">Conte o que está no caminhão agora. Avariada: água baixa ou verde.</p>
+      ${MARCAS.map((m) => `<fieldset><legend>${m.nome}</legend>
+        ${contador("cheias_" + m.id, "Cheias boas", 0)}
+        ${contador("baixa_" + m.id, "Avariadas — baixa", 0)}
+        ${contador("verde_" + m.id, "Avariadas — verde", 0)}
+        ${contador("vazios_" + m.id, "Vazios", 0)}
+      </fieldset>`).join("")}
+      <p id="erro-volta" class="erro" role="alert" hidden></p>
+      <button class="botao primario" type="submit">Conferir com as vendas</button>
+    </form>`;
+  }
+
+  function telaConfronto(d) {
+    const c = d.confronto;
+    const dif = (n) => n === 0 ? `<span class="selo selo-pago">Bate</span>` : `<span class="selo selo-diferenca">${n > 0 ? "Sobrando " + n : "Faltando " + -n}</span>`;
+    return `
+    <section class="cartao ${c.bate ? "sucesso" : "aviso"}" aria-labelledby="t-conf">
+      <h2 id="t-conf">${c.bate ? "A volta bate com as vendas" : "A volta não bate com as vendas"}</h2>
+      ${c.linhas.map((l) => `
+        <table class="confronto">
+          <caption>${esc(l.nome)}</caption>
+          <tbody>
+            <tr><th scope="row">Saiu cheia de manhã</th><td>${l.saiu}</td></tr>
+            <tr><th scope="row">Vendida nos pedidos</th><td>${l.vendido}</td></tr>
+            <tr><th scope="row">Devia voltar cheia</th><td>${l.esperado_cheias}</td></tr>
+            <tr><th scope="row">Voltou cheia (${l.boas} boas, ${l.baixa} baixa, ${l.verde} verde)</th><td>${l.contado_cheias} ${dif(l.diferenca_cheias)}</td></tr>
+            <tr><th scope="row">Vazios lançados nos pedidos</th><td>${l.esperado_vazios}</td></tr>
+            <tr><th scope="row">Vazios no caminhão</th><td>${l.contado_vazios} ${dif(l.diferenca_vazios)}</td></tr>
+          </tbody>
+        </table>`).join("")}
+    </section>`;
+  }
+
+  // ── roteador ────────────────────────────────────────────────────────────────────
+  async function rotear() {
+    const partes = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
+    try {
+      if (!partes.length) inicio();
+      else if (partes[0] === "motorista" && !partes[1]) await escolherRota("motorista");
+      else if (partes[0] === "motorista" && partes[2] === "cliente-novo") clienteNovo(Number(partes[1]));
+      else if (partes[0] === "motorista") await diaMotorista(Number(partes[1]));
+      else if (partes[0] === "conferente" && !partes[1]) await escolherRota("conferente");
+      else if (partes[0] === "conferente") await diaConferente(Number(partes[1]));
+      else if (partes[0] === "cliente") await contaCliente(Number(partes[1]));
+      else throw new Error("Essa tela não existe.");
+      document.body.dataset.pronto = location.hash || "#/";
+    } catch (e) { erroNaTela(e); }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", rotear);
+  rotear();
+})();

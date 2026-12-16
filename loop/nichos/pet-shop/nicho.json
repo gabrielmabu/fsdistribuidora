@@ -1,0 +1,20 @@
+{
+  "produto": {
+    "quem_usa": "a recepção do pet shop de bairro (celular do balcão) e o tutor do pet (link no celular dele)"
+  },
+  "design": {
+    "busca": {
+      "telas": {
+        "Painel do dia": "pet shop banho e tosa painel recepção lista do dia",
+        "Acompanhar o banho": "pet grooming status tracker app pronto para buscar",
+        "Marcar horário": "agendar banho e tosa pet shop escolher horário app"
+      }
+    },
+    "telas": {
+      "Início": "pagina-inicial",
+      "Painel do dia": "painel-operador",
+      "Acompanhar o banho": "acompanhar-status",
+      "Marcar horário": "escolher-horario"
+    }
+  }
+}

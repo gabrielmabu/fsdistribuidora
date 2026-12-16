@@ -1,0 +1,87 @@
+{
+  "atualizado": "2026-12-16T18:03:08.025Z",
+  "mesas": [
+    {
+      "papel": "Dono",
+      "faz": "O que o dono pediu, feito na conversa com ele (Montagem entra aqui).",
+      "rodadas": 1,
+      "pastas": [
+        "2026-12-16-1502-montagem"
+      ],
+      "ultima": {
+        "titulo": "Vai e Volta: pedido do motorista com garrafões em comodato e conferência de carga",
+        "data": "2026-12-16T18:02:59.653Z",
+        "pasta": "2026-12-16-1502-montagem",
+        "print": "1-inicio.jpg"
+      },
+      "placar": null
+    },
+    {
+      "papel": "Dev",
+      "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
+      "rodadas": 0,
+      "pastas": [],
+      "ultima": null,
+      "placar": null
+    },
+    {
+      "papel": "Teste",
+      "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
+      "rodadas": 0,
+      "pastas": [],
+      "ultima": null,
+      "placar": null
+    },
+    {
+      "papel": "Produto",
+      "faz": "Pesquisa o que falta no produto e põe no backlog com o critério de pronto.",
+      "rodadas": 0,
+      "pastas": [],
+      "ultima": null,
+      "placar": null
+    },
+    {
+      "papel": "Arquiteto",
+      "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
+      "rodadas": 0,
+      "pastas": [],
+      "ultima": null,
+      "placar": {
+        "rodadas": 0,
+        "propostas": 0,
+        "nada_a_propor": 0,
+        "acertou": 0,
+        "em_parte": 0,
+        "nao_mexeu": 0,
+        "piorou": 0,
+        "entregas_gastas": 0
+      }
+    },
+    {
+      "papel": "Juiz",
+      "faz": "Cego: responde a biblioteca de padrões só com os prints (sem saber o que foi proposto). É por ele que o placar julga o Designer.",
+      "rodadas": 0,
+      "pastas": [],
+      "ultima": null,
+      "historico": [],
+      "placar": null
+    },
+    {
+      "papel": "Designer",
+      "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
+      "rodadas": 0,
+      "pastas": [],
+      "ultima": null,
+      "placar": {
+        "rodadas": 0,
+        "propostas": 0,
+        "nada_a_propor": 0,
+        "acertou": 0,
+        "em_parte": 0,
+        "nao_mexeu": 0,
+        "piorou": 0,
+        "entregas_gastas": 0
+      }
+    }
+  ]
+}

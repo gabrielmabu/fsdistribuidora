@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolução</title>
+<style>
+  :root{--fundo:#f6f7f9;--cartao:#fff;--texto:#1d2433;--suave:#5f6b7a;--linha:#e3e6eb;--marca:#3b5bdb;--marca-escura:#2f4ac0;--aviso:#9a6700;--perigo:#b42318;--raio:14px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  h1{font-size:1.5rem;margin:.2em 0 .4em} h2{font-size:1.15rem;margin:1.2em 0 .5em} p{margin:.4em 0}
+  .suave{color:var(--suave)} .vazio{color:var(--suave);padding:12px 0} .erro{color:var(--perigo);font-weight:600}
+  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:16px;margin:12px 0}
+  button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;font:inherit;font-weight:700;border:0;border-radius:12px;background:var(--marca);color:#fff;cursor:pointer}
+  button.leve{background:#eef1f6;color:var(--texto)}
+  .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .linha > *{flex:1 1 auto}
+  .marca{font-weight:800;color:var(--marca)}
+
+  .rodada h2{margin:0 0 4px;font-size:1.1rem}
+  .rodada h3{font-size:.95rem;margin:12px 0 4px}
+  .rodada ul{margin:0;padding-left:20px}
+  .prints{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;scroll-snap-type:x mandatory}
+  .prints figure{margin:0;flex:0 0 auto;scroll-snap-align:start;text-align:center}
+  .prints img{height:220px;width:auto;border:1px solid var(--linha);border-radius:10px;display:block;background:#fff}
+  .prints figcaption{font-size:.8rem;color:var(--suave);margin-top:4px}
+  .papel{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef1f6;color:var(--marca)}
+  dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh}
+  dialog img{max-width:96vw;max-height:92vh;display:block;border-radius:10px}
+  dialog::backdrop{background:rgba(0,0,0,.8)}
+  .abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+  .abas button{background:#fff;color:var(--texto);border:1px solid var(--linha)}
+  .abas button[aria-pressed="true"]{background:var(--marca);color:#fff;border-color:var(--marca)}
+  .mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .mesa{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;color:var(--texto);border:1px solid var(--linha);border-radius:var(--raio);padding:12px;font-weight:400;min-height:48px;align-items:stretch;justify-content:flex-start}
+  .mesa:hover{background:#fff;border-color:var(--marca)}
+  .mesa strong{font-size:1.05rem;color:var(--marca)}
+  .mesa .n{font-size:.85rem;color:var(--suave)}
+  .mesa .ultima{font-size:.9rem;line-height:1.3}
+  .mesa .placar{font-size:.8rem;background:#eef1f6;border-radius:8px;padding:6px 8px}
+  .mesa.parada{opacity:.65}
+  .prints figure.ref img{border:2px dashed var(--aviso)}
+  .dossie-topo{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .dossie-topo button{flex:0 0 auto}
+  a.link{color:var(--marca);word-break:break-all}
+  .mais{color:#1a7f37;font-weight:800} .menos{color:#cf222e;font-weight:800}
+  .codigo summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700}
+  .codigo .arqs{list-style:none;padding:0;margin:4px 0;font-size:.85rem}
+  .codigo .arqs li{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid var(--linha);padding:4px 0}
+  .codigo .arqs code{word-break:break-all}
+  .patch{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:#f6f8fa;border:1px solid var(--linha);border-radius:10px;overflow-x:auto;max-height:420px;overflow-y:auto;padding:6px 0;margin:6px 0}
+  .patch div{white-space:pre;padding:0 8px}
+  .patch .l-mais{background:#e6ffec;color:#116329} .patch .l-menos{background:#ffebe9;color:#a40e26}
+  .patch .l-arq{font-weight:700;background:#eaeef2;margin-top:6px} .patch .l-trecho{color:#6f42c1}
+  .atalhos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+  .atalhos a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 12px;border:1px solid var(--linha);border-radius:12px;background:#fff;color:var(--texto);text-decoration:none;font-weight:700;line-height:1.2}
+  .atalhos a span{font-weight:400;font-size:.8rem;color:var(--suave)}
+  .atalhos a:hover{border-color:var(--marca)}
+  details.gestao summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+  #espiral svg{width:100%;height:auto;display:block;max-width:560px;margin:0 auto}
+  #espiral .volta{cursor:pointer}
+  .espiral-rodada{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--linha);padding-top:10px;margin-top:6px}
+  .espiral-legenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 12px;font-size:.85rem;margin-top:8px}
+  .espiral-legenda span.cor{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<main>
+  <h1><span class="marca" id="nome-projeto">O projeto</span> — evolução</h1>
+  <p class="suave">O time de agentes que desenvolve este app sozinho, em corridas: uma rodada atrás da outra até a
+    meta. No alto, o que ele está fazendo agora e o crédito que consome; embaixo, o app e o dossiê de cada mesa, com
+    cada rodada, o que foi identificado, o que foi implementado e as fotos das telas naquela versão.</p>
+  <section class="cartao">
+    <h2 style="margin-top:0">A corrida, ao vivo</h2>
+    <div data-corrida="/corrida"></div>
+  </section>
+  <section class="cartao" id="espiral-cartao" hidden>
+    <h2 style="margin-top:0">A corrida, volta a volta</h2>
+    <p class="suave">Uma linha só: cada volta é uma rodada, e quanto mais o app cobre do que o ramo faz, mais perto do centro. Na fatia de cada agente, a linha tem a cor dele nas rodadas em que ele trabalhou. Toque numa volta.</p>
+    <div id="espiral"></div>
+    <div class="espiral-rodada" id="espiral-rodada"></div>
+    <div class="espiral-legenda" id="espiral-legenda"></div>
+  </section>
+  <section class="cartao" id="atalhos-app" hidden>
+    <h2 style="margin-top:0">O app agora, na versão mais recente</h2>
+    <nav class="atalhos" aria-label="Telas do app" id="atalhos"></nav>
+    <details class="gestao" id="gestao" hidden>
+      <summary>Gestão do projeto (no GitHub)</summary>
+      <nav class="atalhos" aria-label="Documentos do projeto" id="docs"></nav>
+    </details>
+  </section>
+  <div class="abas" role="group" aria-label="Como ver">
+    <button type="button" id="aba-escritorio" aria-pressed="true">Escritório</button>
+    <button type="button" id="aba-tempo" aria-pressed="false">Linha do tempo</button>
+  </div>
+  <div id="vista"><p class="vazio">Carregando…</p></div>
+</main>
+<dialog id="zoom"><img alt=""></dialog>
+<script id="loop-espiral">
+// A CORRIDA EM ESPIRAL: uma linha só, do início (rodada 1, na borda) até agora (perto do centro). Cada volta é uma
+// rodada; o raio no fim dela é a distância até a meta (a cobertura do ramo, produto.cobertura). O círculo é dividido em
+// fatias, uma por agente: a linha tem a cor do agente nas rodadas em que ele trabalhou, e é um fio cinza nas outras.
+// A primeira fatia é a da Montagem: a rodada 1 ocupa só ela, e cada rodada seguinte vai do Dev até a Montagem da volta
+// seguinte. Entra: as rodadas da mais ANTIGA pra mais nova, { papel, titulo, data, cobertura }. Sai: o SVG em texto.
+(function (raiz) {
+  const CORES = { Montagem: "#6B665E", Dev: "#2457C5", Teste: "#D9680B", Produto: "#0B7A5C", Designer: "#B8327E", Arquiteto: "#5B43C9" };
+  const EXTRAS = ["#0E7490", "#A16207", "#BE123C", "#4D7C0F", "#7C3AED"];
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const nomeDoPapel = (x) => { const t = x.trim().split(/\s+/)[0] || ""; return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); };
+  const quem = (papel) => String(papel || "").split("+").map(nomeDoPapel).filter(Boolean);
+  function desenhar(rodadas) {
+    const N = rodadas.length;
+    if (!N) return null;
+    // as fatias: as seis de sempre e, depois, qualquer outro papel que apareceu (na ordem em que apareceu)
+    const papeis = Object.keys(CORES);
+    for (const r of rodadas) for (const q of quem(r.papel)) if (!papeis.includes(q)) papeis.push(q);
+    const cor = (q) => CORES[q] || EXTRAS[(papeis.indexOf(q) - 6) % EXTRAS.length];
+    // rodada sem a medida do ramo fica com a cobertura da anterior (não inventa distância)
+    let ultima = 0;
+    const cob = rodadas.map((r) => { const c = Number(r.cobertura); if (Number.isFinite(c)) ultima = Math.max(0, Math.min(100, c)); return ultima; });
+    const CX = 360, CY = 360, F = 1 / papeis.length, passo = Math.min(6, 110 / Math.max(1, N - 1));
+    const comeco = (i) => (i === 0 ? 0 : F + (i - 1)), fimDe = (i) => F + i;
+    const raioFim = (i) => 58 + (100 - cob[i]) * 1.4 + (N - 1 - i) * passo, raioIni = raioFim(0) + 4;
+    const raioEm = (t) => {
+      if (t <= F) return raioIni + (raioFim(0) - raioIni) * (t / F);
+      const i = Math.min(N - 1, Math.max(1, Math.ceil(t - F - 1e-9)));
+      return raioFim(i - 1) + (raioFim(i) - raioFim(i - 1)) * (t - comeco(i));
+    };
+    const ponto = (r, a) => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+    const fmt = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
+    const noT = (t) => ponto(raioEm(t), 2 * Math.PI * t);
+    const espaco = (t) => {
+      const e = Math.min(t >= 1 ? raioEm(t - 1) - raioEm(t) : Infinity, t + 1 <= fimDe(N - 1) ? raioEm(t) - raioEm(t + 1) : Infinity);
+      return Number.isFinite(e) ? e : 6;
+    };
+    const grossura = (i) => Math.max(1.4, Math.min(4.2, 0.72 * Math.min(espaco((comeco(i) + fimDe(i)) / 2), espaco(comeco(i) + 0.01), espaco(fimDe(i) - 0.01))));
+    const trecho = (t0, t1) => { const n = Math.max(6, Math.ceil((t1 - t0) / 0.008)), pts = []; for (let k = 0; k <= n; k++) pts.push(noT(t0 + (t1 - t0) * k / n)); return "M" + pts.map(fmt).join(" L"); };
+    let svg = `<svg viewBox="0 0 720 720" role="img" aria-label="Espiral das ${N} rodadas: cada volta passa pelas fatias dos agentes, colorida onde o agente trabalhou">`;
+    const fatia = 2 * Math.PI / papeis.length;
+    papeis.forEach((q, k) => {
+      const a0 = k * fatia, a1 = (k + 1) * fatia, arco = [];
+      for (let s = 0; s <= 12; s++) arco.push(ponto(352, a0 + (a1 - a0) * s / 12));
+      const m = ponto(raioIni + 30, (a0 + a1) / 2);
+      svg += `<path d="M${CX} ${CY} L${arco.map(fmt).join(" L")} Z" fill="${k % 2 ? "#FAF9F6" : "#FFFFFF"}"/>`;
+      svg += `<text x="${m[0].toFixed(1)}" y="${(m[1] + 4).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="${cor(q)}">${esc(q)}</text>`;
+    });
+    const trechos = [];
+    rodadas.forEach((r, i) => {
+      const fez = quem(r.papel);
+      let t = comeco(i);
+      while (t < fimDe(i) - 1e-9) {
+        const fim = Math.min(fimDe(i), (Math.floor(t / F + 1e-9) + 1) * F);
+        const q = papeis[Math.floor(((t + 1e-9) % 1) / F) % papeis.length], aceso = fez.includes(q);
+        trechos.push({ i, q, aceso });
+        svg += `<path d="${trecho(t, fim)}" fill="none" stroke="${aceso ? cor(q) : "#D9D5CC"}" stroke-width="${(aceso ? grossura(i) : 1.1).toFixed(1)}" data-rodada="${i}"/>`;
+        t = fim;
+      }
+    });
+    rodadas.forEach((r, i) => { svg += `<path class="volta" d="${trecho(comeco(i), fimDe(i))}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="${(2 * grossura(i) + 2).toFixed(1)}" pointer-events="stroke" data-rodada="${i}"><title>Rodada ${i + 1}: ${esc(r.titulo || "")}</title></path>`; });
+    // os números dentro da primeira fatia (Montagem), em cima da linha de cada rodada; muitas rodadas: de tantas em tantas
+    const cada = Math.ceil(N / 30);
+    rodadas.forEach((r, i) => {
+      if (i % cada && i !== N - 1) return;
+      const p = noT((i === 0 ? 0 : i) + F * (i % 2 ? 0.7 : 0.3));
+      svg += `<text x="${p[0].toFixed(1)}" y="${(p[1] + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#3F3B35" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">${i + 1}</text>`;
+    });
+    const p0 = noT(0), pf = noT(fimDe(N - 1));
+    svg += `<circle cx="${p0[0].toFixed(1)}" cy="${p0[1].toFixed(1)}" r="5" fill="#1C1C1A"/><text x="${(p0[0] - 9).toFixed(1)}" y="${(p0[1] - 8).toFixed(1)}" text-anchor="end" font-size="12" font-weight="600">início</text>`;
+    svg += `<circle cx="${pf[0].toFixed(1)}" cy="${pf[1].toFixed(1)}" r="5" fill="#1C1C1A"/><text x="${(pf[0] + 9).toFixed(1)}" y="${(pf[1] + 14).toFixed(1)}" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">agora</text>`;
+    svg += `<circle cx="${CX}" cy="${CY}" r="32" fill="#1C1C1A"/><text x="${CX}" y="${CY - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" letter-spacing="1">META</text><text x="${CX}" y="${CY + 11}" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">100%</text></svg>`;
+    const legenda = papeis.map((q) => ({ papel: q, cor: cor(q), voltas: rodadas.filter((r) => quem(r.papel).includes(q)).length })).filter((x) => x.voltas);
+    return { svg, papeis, legenda, trechos, cobertura: cob };
+  }
+  const api = { desenhar, quem };
+  if (typeof module === "object" && module.exports) module.exports = api; else raiz.LOOP_ESPIRAL = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script src="/corrida/widget.js"></script>
+<script>
+// onde moram os dados: servido pelo app (painel.js) ou estático (GitHub Pages, gerado por `loop site`)
+const EVO = window.LOOP_EVO || { arquivos: "/evolucao/arquivos", projeto: "/evolucao/projeto.json" };
+function el(tag, props = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v);
+  }
+  for (const f of filhos.flat()) if (f != null && f !== false) e.append(f.nodeType ? f : String(f));
+  return e;
+}
+// sem cache: o Pages manda guardar por 10 minutos, e o dono veria a versão de antes do último commit
+async function api(caminho) { const r = await fetch(caminho + (caminho.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); }
+// O cabeçalho vem da configuração do projeto (/evolucao/projeto.json): o nome, as telas pra ver e os documentos.
+const ROTULO_DOC = { backlog: ["Backlog", "o que vem a seguir"], diario: ["Diário", "uma entrada por rodada"], placar: ["Placar", "as propostas acertaram?"], decisoes: ["Decisões", "propostas e decisões em aberto"], visao: ["Visão", "a sua — os agentes não mudam"], regua: ["Régua", "o que é profissional, medido"] };
+let DEMO = null; // "app/" quando o Pages tem a demonstração: os caminhos do "Pra ver" abrem as telas dela
+const projetoPronto = (async () => {
+  let p; try { p = await api(EVO.projeto); } catch { return; }
+  DEMO = p.demo || null;
+  if (p.nome) { document.getElementById("nome-projeto").textContent = p.nome; document.title = `Evolução — ${p.nome}`; }
+  const ver = p.ver || [];
+  if (ver.length) {
+    // a frase de cima dos botões (projeto.publicado.ver_texto): o que é esse app de demonstração
+    if (p.ver_texto) document.getElementById("atalhos").before(el("p", { class: "suave" }, p.ver_texto));
+    document.getElementById("atalhos").replaceChildren(...ver.map((v) => { const x = typeof v === "string" ? { caminho: v } : v; return el("a", { href: x.caminho }, x.nome || x.caminho, x.faz ? el("span", {}, x.faz) : null); }));
+    document.getElementById("atalhos-app").hidden = false;
+  } else if ((p.ver_sem_endereco || []).length) {
+    // o app não está publicado em lugar nenhum: link pra cá cairia fora do site — diz onde estão as telas e como abrir
+    document.getElementById("atalhos").replaceWith(el("p", { class: "suave", id: "atalhos" }, "O app ainda não tem endereço publicado (projeto.publicado.endereco), então as telas não abrem daqui. No computador: ",
+      el("code", {}, "npm start"), " e abra ", ...p.ver_sem_endereco.flatMap((c, i) => [i ? ", " : "", el("code", {}, c)]), ". Os prints de cada rodada, embaixo, mostram o app naquela versão."));
+    document.getElementById("atalhos-app").hidden = false;
+  }
+  if (p.repositorio) {
+    const gh = `https://github.com/${p.repositorio}`;
+    const docs = Object.entries(p.documentos || {}).filter(([k]) => ROTULO_DOC[k]).map(([k, f]) => el("a", { href: `${gh}/${/\.\w+$/.test(f) ? "blob" : "tree"}/${p.ramo || "main"}/${f}` }, ROTULO_DOC[k][0], el("span", {}, ROTULO_DOC[k][1])));
+    docs.push(el("a", { href: `${gh}/commits/${p.ramo || "main"}` }, "Commits", el("span", {}, "tudo que subiu")), el("a", { href: `${gh}/issues` }, "Issues", el("span", {}, "defeitos, bloqueados e pedidos")));
+    document.getElementById("docs").replaceChildren(...docs);
+    document.getElementById("gestao").hidden = false;
+    document.getElementById("atalhos-app").hidden = false;
+  }
+})();
+
+const zoom = document.getElementById("zoom");
+zoom.addEventListener("click", () => zoom.close());
+const vista = document.getElementById("vista");
+const hora = (iso) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const bloco = (titulo, itens) => itens?.length ? [el("h3", {}, titulo), el("ul", {}, itens.map((x) => el("li", {}, x)))] : [];
+const arq = (pasta, a) => `${EVO.arquivos}/${encodeURIComponent(pasta)}/${encodeURIComponent(a)}`;
+// o print igual ao da rodada anterior não é guardado de novo: "caminho" aponta pra onde a imagem mora
+const img = (r, p) => p.caminho ? EVO.arquivos + "/" + p.caminho.split("/").map(encodeURIComponent).join("/") : arq(r.pasta, p.arquivo);
+
+// O código que mudou na rodada, no jeito do GitHub: +N verde / −N vermelho por arquivo, e as linhas num toque.
+function blocoCodigo(r) {
+  const d = r.diff;
+  if (!d) return null;
+  if (!d.arquivos.length) return el("p", { class: "suave" }, "Código: nada mudou nesta rodada.");
+  const caixa = el("div", { class: "patch" }, el("div", {}, "Carregando…"));
+  let carregado = false;
+  return el("details", { class: "codigo", ontoggle: async (e) => {
+      if (!e.currentTarget.open || carregado || !d.tem_patch) return;
+      carregado = true;
+      try {
+        const txt = await (await fetch(arq(r.pasta, "mudancas.diff"))).text();
+        caixa.replaceChildren(...txt.split("\n").filter((l) => !/^(index |new file|deleted file|similarity|rename |--- |\+\+\+ )/.test(l)).map((l) =>
+          el("div", { class: l.startsWith("diff --git") ? "l-arq" : l.startsWith("@@") ? "l-trecho" : l.startsWith("+") ? "l-mais" : l.startsWith("-") ? "l-menos" : "" },
+            l.startsWith("diff --git") ? l.replace(/^diff --git a\/(\S+) .*$/, "$1") : l.startsWith("@@") ? "⋯ " + (l.match(/@@[^@]*@@\s*(.*)$/)?.[1] || "") : l)));
+      } catch { caixa.replaceChildren(el("div", {}, "Não consegui abrir o que mudou.")); }
+    } },
+    el("summary", {}, "Código:", el("span", { class: "mais" }, `+${d.mais}`), el("span", { class: "menos" }, `−${d.menos}`), el("span", { class: "suave", style: "font-weight:400" }, `em ${d.arquivos.length} arquivo${d.arquivos.length === 1 ? "" : "s"}`)),
+    el("ul", { class: "arqs" }, d.arquivos.map((a) => el("li", {}, el("code", {}, a.arquivo), el("span", {}, el("span", { class: "mais" }, `+${a.mais}`), " ", el("span", { class: "menos" }, `−${a.menos}`))))),
+    d.tem_patch ? caixa : null,
+    d.cortado ? el("p", { class: "suave" }, "Mostrando o começo; o resto está no commit.") : null);
+}
+
+// Só as telas que MUDARAM desde a rodada anterior; as iguais ficam num toque. Rodada antiga, sem a marca, mostra tudo.
+function blocoTelas(r, refs) {
+  const todas = r.prints || [];
+  const mudaram = todas.filter((p) => p.mudou !== false);
+  const iguais = todas.filter((p) => p.mudou === false);
+  const fig = (p) => figura(img(r, p), p.tela + (p.mudou === "nova" ? " (tela nova)" : "") + (p.nota ? ` (${p.nota})` : ""));
+  const out = [];
+  if (mudaram.length || refs.length) out.push(el("div", { class: "prints" }, ...mudaram.map(fig), ...refs.map((p) => figura(arq(r.pasta, p.arquivo), "Referência: " + p.tela, true))));
+  else if (todas.length) out.push(el("p", { class: "suave" }, "Nenhuma tela mudou nesta rodada."));
+  if (iguais.length) out.push(el("details", {}, el("summary", { style: "min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--suave)" }, `Telas iguais à rodada anterior (${iguais.length})`), el("div", { class: "prints" }, iguais.map(fig))));
+  return out;
+}
+// texto com link de verdade (o "Pra ver no app" vinha como texto solto)
+const comLinks = (t) => (window.LOOP_PRA_VER ? window.LOOP_PRA_VER(t, !!window.LOOP_EVO, DEMO) : [{ texto: String(t) }]).map((p) => p.link ? el("a", { href: p.link, class: "link" }, p.texto) : p.texto);
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+function figura(src, legenda, ref) {
+  return el("figure", ref ? { class: "ref" } : {}, el("img", { src, alt: legenda, loading: "lazy", onclick: () => { zoom.querySelector("img").src = src; zoom.showModal(); } }), el("figcaption", {}, legenda));
+}
+
+function cartaoRodada(r) {
+  const t = r.design?.total;
+  const refs = r.design?.referencias_visuais || [];
+  return el("section", { class: "cartao rodada" },
+    el("div", { class: "linha" }, el("span", { class: "papel" }, r.papel), el("span", { class: "suave", style: "flex:0 0 auto" }, hora(r.data))),
+    el("h2", {}, r.titulo),
+    r.commit ? el("p", { class: "suave" }, "Commit " + r.commit) : null,
+    ...bloco("Identificado", r.identificado),
+    ...bloco("Implementado", r.implementado),
+    r.pra_ver ? el("p", {}, el("strong", {}, "Pra ver no app: "), ...comLinks(r.pra_ver)) : null,
+    r.saude ? el("p", { class: "suave" }, `Saúde do código: ${r.saude.linhas_total} linhas · maior arquivo ${r.saude.maior_arquivo} · ${r.saude.testes_servidor} testes do servidor · ${r.saude.conferencias_navegador} conferências no navegador · ${r.saude.rotas_sem_teste_aparente} de ${r.saude.rotas_api} rotas sem teste`) : null,
+    t ? el("p", { class: "suave" }, `Design (régua: ${r.design.referencia?.nome || "?"}): ${t.acessibilidade} problemas de acessibilidade (${t.acessibilidade_graves} graves) · ${t.alvos_pequenos} alvos de toque pequenos · ${t.textos_cortados} textos cortados · ${t.telas_com_rolagem_lateral} telas rolando de lado · ${t.fontes_fora_da_escala} tamanhos de letra fora da escala · ${t.espacos_fora_da_grade} espaços fora da grade`) : null,
+    r.design?.juiz ? el("p", {}, el("strong", {}, "Juiz cego: "), `${r.design.juiz.nao_atende} itens da biblioteca não atendem (` + Object.entries(r.design.juiz.por_tela).map(([t, x]) => `${t} ${x.nao_atende}`).join(" · ") + `)` + (r.design.juiz.nao_se_ve ? ` · ${r.design.juiz.nao_se_ve} não dá pra ver no print` : "") + (r.design.juiz.desempatados ? ` · ${r.design.juiz.desempatados} decidido(s) pelo tira-teima` : "") + (r.design.juiz.divergentes ? ` · ${r.design.juiz.divergentes} em que os juízes discordaram (fora da conta)` : "") + (r.design.juiz.juizes > 2 ? " — dois juízes e um tira-teima" : r.design.juiz.juizes > 1 ? " — dois juízes" : " — um juiz só")) : null,
+    r.design?.padroes_nao_atende ? el("p", { class: "suave" }, "Na conta do próprio Designer: " + Object.entries(r.design.padroes_nao_atende).map(([t, n]) => `${t} ${n}`).join(" · ")) : null,
+    ((/^designer/i.test(r.papel) || r.design?.juiz) && r.design?.padroes && Object.keys(r.design.padroes).length) ? el("details", {},
+      el("summary", { style: "min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer" }, "O que foi conferido (biblioteca de padrões)"),
+      ...Object.entries(r.design.padroes).map(([tela, pd]) => el("div", {}, el("h3", {}, `${tela} — ${pd.nome}`), el("ul", {}, pd.itens.map(([item, fonte], i) => {
+        const j = r.design.juiz?.por_tela?.[tela]?.itens?.[i];
+        const marca = !j ? "" : j.atende === true ? "✓ atende — " : j.atende === false ? "✗ não atende — " : j.atende === "divergente" ? "≠ os juízes discordaram — " : "? não dá pra ver no print — ";
+        return el("li", {}, marca + item, el("span", { class: "suave" }, ` (${fonte})`), j?.prova ? el("div", { class: "suave" }, "Juiz: " + j.prova) : null, j?.desempate ? el("div", { class: "suave" }, (j.decidido_por ? "Tira-teima decidiu (2 de 3): " : "Tira-teima deu uma terceira resposta, segue sem decisão: ") + j.desempate.prova) : null);
+      }))))) : null,
+    blocoCodigo(r),
+    ...blocoTelas(r, refs));
+}
+
+function linhaPlacar(p) {
+  if (!p) return null;
+  const julgadas = (p.acertou || 0) + (p.em_parte || 0) + (p.nao_mexeu || 0) + (p.piorou || 0);
+  const esperando = Math.max(0, (p.propostas || 0) - julgadas);
+  return el("div", { class: "placar" }, `Placar: ${plural(p.propostas || 0, "proposta", "propostas")} · ${p.acertou || 0} acertou` + (p.em_parte ? ` · ${p.em_parte} em parte` : "") + ` · ${p.nao_mexeu || 0} não mexeu · ${p.piorou || 0} piorou` + (esperando ? ` · ${esperando} esperando veredito` : ""));
+}
+
+let dados = { rodadas: [], escritorio: null };
+
+function mostrarEscritorio() {
+  const esc = dados.escritorio;
+  if (!esc) return vista.replaceChildren(el("p", { class: "erro" }, "O escritório ainda não foi montado. Rode node loop/cli.js registrar."));
+  vista.replaceChildren(el("div", { class: "mesas" }, esc.mesas.map((m) => el("button", { type: "button", class: "mesa" + (m.rodadas ? "" : " parada"), onclick: () => { location.hash = "mesa=" + encodeURIComponent(m.papel); } },
+    el("strong", {}, m.papel),
+    el("span", { class: "n" }, m.rodadas ? plural(m.rodadas, "rodada", "rodadas") : "ainda não rodou"),
+    m.ultima ? el("span", { class: "ultima" }, `Última, ${hora(m.ultima.data)}: ${m.ultima.titulo}`) : el("span", { class: "ultima suave" }, m.faz),
+    m.historico?.length > 1 ? el("div", { class: "placar" }, "Não atendem, rodada a rodada: " + m.historico.slice().reverse().map((h) => h.nao_atende).join(" → ")) : null,
+    linhaPlacar(m.placar)))));
+}
+
+function mostrarDossie(papel) {
+  const m = dados.escritorio?.mesas.find((x) => x.papel === papel);
+  const minhas = dados.rodadas.filter((r) => m?.pastas.includes(r.pasta));
+  vista.replaceChildren(...[
+    el("div", { class: "dossie-topo" }, el("button", { type: "button", class: "leve", onclick: () => { location.hash = ""; } }, "‹ Escritório"), el("h2", { style: "margin:0" }, "Dossiê: " + papel)),
+    el("p", { class: "suave" }, m?.faz || ""),
+    m?.placar ? linhaPlacar(m.placar) : null,
+    ...(minhas.length ? minhas.map(cartaoRodada) : [el("p", { class: "vazio" }, "Esta mesa ainda não rodou.")])].filter(Boolean));
+}
+
+// a espiral no alto: as rodadas vêm da mais nova pra mais antiga no índice, e ela desenha da mais antiga
+function mostrarEspiral() {
+  const rods = dados.rodadas.slice().reverse().map((r) => ({ papel: r.papel, titulo: r.titulo, data: r.data, cobertura: r.produto?.cobertura }));
+  const e = window.LOOP_ESPIRAL && window.LOOP_ESPIRAL.desenhar(rods);
+  if (!e) return;
+  const caixa = document.getElementById("espiral");
+  caixa.innerHTML = e.svg; // o SVG é montado aqui, com todo texto das rodadas escapado
+  const detalhe = document.getElementById("espiral-rodada");
+  const escolher = (i, destacar = true) => {
+    const r = rods[i], ganho = i ? e.cobertura[i] - e.cobertura[i - 1] : null;
+    detalhe.replaceChildren(el("strong", {}, `Rodada ${i + 1} · ${r.titulo || ""}`),
+      el("span", { class: "suave" }, `${hora(r.data)} · ${r.papel} · ${e.cobertura[i]}% do ramo` + (ganho === null ? "" : ganho > 0 ? ` (+${ganho})` : " (igual)")));
+    // ao abrir, tudo cheio; o toque numa volta apaga um pouco as outras, pra ela saltar
+    caixa.querySelectorAll("path[data-rodada]:not(.volta)").forEach((p) => p.setAttribute("stroke-opacity", !destacar || p.dataset.rodada === String(i) ? "1" : ".45"));
+  };
+  caixa.querySelectorAll("path.volta").forEach((p) => p.addEventListener("click", () => escolher(Number(p.dataset.rodada))));
+  escolher(rods.length - 1, false);
+  document.getElementById("espiral-legenda").replaceChildren(...e.legenda.map((x) => el("div", {}, el("span", { class: "cor", style: `background:${x.cor}` }), el("strong", {}, x.papel), " ", el("span", { class: "suave" }, plural(x.voltas, "volta", "voltas")))));
+  document.getElementById("espiral-cartao").hidden = false;
+}
+
+function mostrarTempo() { vista.replaceChildren(...(dados.rodadas.length ? dados.rodadas.map(cartaoRodada) : [el("p", { class: "erro" }, "Ainda não há rodadas registradas.")])); }
+
+function render() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const tempo = h === "tempo";
+  document.getElementById("aba-escritorio").setAttribute("aria-pressed", String(!tempo));
+  document.getElementById("aba-tempo").setAttribute("aria-pressed", String(tempo));
+  if (tempo) mostrarTempo();
+  else if (h.startsWith("mesa=")) mostrarDossie(h.slice(5));
+  else mostrarEscritorio();
+  window.scrollTo(0, 0);
+}
+document.getElementById("aba-escritorio").onclick = () => { location.hash = ""; };
+document.getElementById("aba-tempo").onclick = () => { location.hash = "tempo"; };
+window.addEventListener("hashchange", render);
+
+(async () => {
+  await projetoPronto;
+  try { dados.rodadas = await api(EVO.arquivos + "/indice.json"); } catch { dados.rodadas = []; }
+  try { dados.escritorio = await api(EVO.arquivos + "/escritorio.json"); } catch {}
+  mostrarEspiral();
+  render();
+})();
+</script>
+</body>
+</html>

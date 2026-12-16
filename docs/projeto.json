@@ -1,0 +1,40 @@
+{
+ "nome": "Vai e Volta",
+ "nicho": "ERP de distribuidora de água (garrafões retornáveis 20L, rotas, comodato, caixa)",
+ "ver": [
+  {
+   "caminho": "app/#/motorista/1",
+   "nome": "Pedido do motorista",
+   "faz": "lançar águas, vazios recolhidos e pagamento (tudo, parte ou fiado)"
+  },
+  {
+   "caminho": "app/#/cliente/2",
+   "nome": "Garrafões do cliente",
+   "faz": "conta corrente de garrafões em comodato, por marca"
+  },
+  {
+   "caminho": "app/#/conferente/2",
+   "nome": "Conferência da volta",
+   "faz": "contar cheias, avariadas (baixa/verde) e vazios"
+  },
+  {
+   "caminho": "app/#/conferente/3",
+   "nome": "Carga da manhã",
+   "faz": "quantas águas cheias saíram na placa"
+  }
+ ],
+ "demo": "app/",
+ "ver_texto": "Demonstração do Vai e Volta com 7 rotas e clientes de exemplo: tudo roda no seu navegador e volta ao começo quando a página recarrega.",
+ "repositorio": "gabrielmabu/fsdistribuidora",
+ "ramo": "main",
+ "documentos": {
+  "instrucoes": "CLAUDE.md",
+  "visao": "docs/visao.md",
+  "regua": "docs/regua.md",
+  "diario": "docs/diario.md",
+  "backlog": "docs/backlog.md",
+  "decisoes": "docs/decisoes",
+  "placar": "docs/decisoes/placar.md",
+  "evolucao": "docs/evolucao"
+ }
+}

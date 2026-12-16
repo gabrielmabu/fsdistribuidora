@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "loop": {
+      "command": "node",
+      "args": [
+        "loop/cli.js",
+        "mcp"
+      ]
+    }
+  }
+}

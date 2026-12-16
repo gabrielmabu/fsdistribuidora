@@ -1,0 +1,332 @@
+{
+  "nicho": "personal trainer",
+  "atualizado": "2026-12-15",
+  "apps": 10,
+  "_como": "10 apps do ramo: Trainerize, TrueCoach, Everfit, PT Distinction, My PT Hub, FitBudd, Hevy Coach, MFIT Personal, Nexur, Tecnofit Personal. apps_com junta o que as fontes confirmam com as páginas públicas de cada app (estimativa: conferir app a app numa rodada de produto). reclamada = fontes de avaliação que citam a falta. Só o PROBLEMA de cada capacidade é anotado: nada de marca, tela ou texto dos apps.",
+  "fontes": [
+    {
+      "id": "cap-tc-ev",
+      "nome": "Capterra: TrueCoach x Everfit",
+      "url": "https://www.capterra.com/compare/155784-202837/truecoach-vs-Everfit"
+    },
+    {
+      "id": "cap-tz-tc",
+      "nome": "Capterra: Trainerize x TrueCoach",
+      "url": "https://www.capterra.com/compare/140262-155784/Trainerize-vs-truecoach"
+    },
+    {
+      "id": "ptd-comp",
+      "nome": "PT Distinction: comparação de software de personal 2026",
+      "url": "https://www.ptdistinction.com/pt-distinction-trainerize-everfit-truecoach-comparison"
+    },
+    {
+      "id": "ptd-feat",
+      "nome": "PT Distinction: funcionalidades",
+      "url": "https://www.ptdistinction.com/features"
+    },
+    {
+      "id": "mfit",
+      "nome": "MFIT Personal (App Store)",
+      "url": "https://apps.apple.com/BR/app/id1283273690"
+    },
+    {
+      "id": "nexur",
+      "nome": "Nexur Trainer (App Store)",
+      "url": "https://apps.apple.com/us/app/-/id1167082332"
+    },
+    {
+      "id": "tecnofit",
+      "nome": "Tecnofit para Personal Trainer (App Store)",
+      "url": "https://apps.apple.com/app/id1456964677"
+    },
+    {
+      "id": "g2-hevy",
+      "nome": "G2: Hevy Coach (avaliações)",
+      "url": "https://www.g2.com/products/hevy-coach"
+    },
+    {
+      "id": "g2-everfit",
+      "nome": "G2: Everfit (avaliações)",
+      "url": "https://www.g2.com/products/Everfit/reviews"
+    },
+    {
+      "id": "g2-truecoach",
+      "nome": "G2: Xplor TrueCoach (avaliações)",
+      "url": "https://www.g2.com/products/xplor-truecoach/reviews"
+    },
+    {
+      "id": "cap-fitbudd",
+      "nome": "Capterra: FitBudd (avaliações)",
+      "url": "https://capterra.com/p/227564/FitBudd/reviews/"
+    },
+    {
+      "id": "cap-mypthub",
+      "nome": "Capterra: My PT Hub (avaliações)",
+      "url": "https://capterra.com/p/146651/My-PT-Hub/reviews/"
+    },
+    {
+      "id": "g2-westrive",
+      "nome": "G2: WeStrive (avaliações)",
+      "url": "https://www.g2.com/products/WeStrive/reviews"
+    },
+    {
+      "id": "tcc-ifpi",
+      "nome": "Estudo de requisitos de app de personal (TCC IFPI 2025)",
+      "url": "https://bia.ifpi.edu.br/jspui/bitstream/123456789/4561/1/2025_tcc_brlsantos.pdf"
+    }
+  ],
+  "capacidades": [
+    {
+      "id": "plano-de-treino",
+      "nome": "Plano de treinos montado pelo personal",
+      "problema": "o aluno sabe o que fazer em cada treino sem depender da folha de papel",
+      "apps_com": 10,
+      "reclamada": 0,
+      "serve": "tarefa 1",
+      "fontes": [
+        "mfit",
+        "nexur",
+        "tecnofit",
+        "cap-tz-tc"
+      ]
+    },
+    {
+      "id": "demonstracao-exercicio",
+      "nome": "Demonstração do exercício (vídeo ou animação)",
+      "problema": "o aluno sozinho não lembra como se faz o exercício e executa errado",
+      "apps_com": 10,
+      "reclamada": 1,
+      "serve": "tarefa 1",
+      "fontes": [
+        "mfit",
+        "nexur",
+        "g2-truecoach"
+      ]
+    },
+    {
+      "id": "registro-do-treino",
+      "nome": "Registro do treino feito (séries, repetições, carga)",
+      "problema": "o personal não sabe o que o aluno fez de fato quando treina sozinho",
+      "apps_com": 10,
+      "reclamada": 0,
+      "serve": "tarefa 1",
+      "fontes": [
+        "tecnofit",
+        "tcc-ifpi"
+      ]
+    },
+    {
+      "id": "mensagens",
+      "nome": "Conversa entre aluno e personal dentro do app",
+      "problema": "dúvida de exercício e recado se perdem no meio do grupo de WhatsApp",
+      "apps_com": 9,
+      "reclamada": 0,
+      "serve": "tarefa 1",
+      "fontes": [
+        "cap-tc-ev",
+        "ptd-comp",
+        "tcc-ifpi"
+      ]
+    },
+    {
+      "id": "progresso-em-grafico",
+      "nome": "Evolução ao longo do tempo (carga e frequência em gráfico)",
+      "problema": "o aluno não percebe que está evoluindo e desanima",
+      "apps_com": 9,
+      "reclamada": 0,
+      "serve": "tarefa 1",
+      "fontes": [
+        "tcc-ifpi",
+        "cap-tc-ev"
+      ]
+    },
+    {
+      "id": "frequencia",
+      "nome": "Presença (check-in) e frequência do aluno",
+      "problema": "o personal não sabe quem está faltando até o aluno sumir",
+      "apps_com": 8,
+      "reclamada": 0,
+      "serve": "tarefa 2",
+      "fontes": [
+        "tecnofit",
+        "cap-tc-ev"
+      ]
+    },
+    {
+      "id": "avaliacao-fisica",
+      "nome": "Avaliação física (peso e medidas ao longo do tempo)",
+      "problema": "sem números do corpo, o resultado do treino fica no achismo",
+      "apps_com": 8,
+      "reclamada": 0,
+      "serve": "tarefa 1",
+      "fontes": [
+        "mfit",
+        "nexur",
+        "tecnofit"
+      ]
+    },
+    {
+      "id": "modelos-de-plano",
+      "nome": "Reaproveitar um plano em outro aluno",
+      "problema": "o personal monta o mesmo treino do zero para cada aluno parecido",
+      "apps_com": 8,
+      "reclamada": 0,
+      "serve": "tarefa 1",
+      "fontes": [
+        "nexur",
+        "ptd-feat"
+      ]
+    },
+    {
+      "id": "cobranca",
+      "nome": "Cobrança da mensalidade pelo app",
+      "problema": "o personal cobra aluno por aluno e perde a conta de quem pagou",
+      "apps_com": 8,
+      "reclamada": 0,
+      "motivo": "precisa de serviço de pagamento com cadastro e taxa (Pix, cartão): decisão do dono",
+      "fontes": [
+        "mfit",
+        "nexur",
+        "ptd-feat"
+      ],
+      "estado": "bloqueado"
+    },
+    {
+      "id": "lembretes",
+      "nome": "Lembrete no celular (treino do dia, atividade marcada)",
+      "problema": "o aluno esquece e falta",
+      "apps_com": 8,
+      "reclamada": 1,
+      "motivo": "push no celular, WhatsApp Business ou SMS pedem serviço de fora (já é [!] no backlog)",
+      "fontes": [
+        "tcc-ifpi",
+        "cap-tz-tc"
+      ],
+      "estado": "bloqueado"
+    },
+    {
+      "id": "anamnese",
+      "nome": "Questionário de saúde e objetivo na entrada (anamnese)",
+      "problema": "o personal prescreve sem saber de lesão, doença ou objetivo do aluno",
+      "apps_com": 7,
+      "reclamada": 1,
+      "serve": "tarefa 1",
+      "fontes": [
+        "mfit",
+        "cap-mypthub",
+        "cap-fitbudd"
+      ]
+    },
+    {
+      "id": "fotos-de-progresso",
+      "nome": "Fotos de progresso lado a lado",
+      "problema": "a mudança no corpo é lenta e só aparece comparando fotos",
+      "apps_com": 6,
+      "reclamada": 0,
+      "serve": "tarefa 1",
+      "fontes": [
+        "cap-mypthub"
+      ]
+    },
+    {
+      "id": "nutricao",
+      "nome": "Plano alimentar e registro de refeições",
+      "problema": "o aluno treina e não vê resultado porque come mal",
+      "apps_com": 7,
+      "reclamada": 4,
+      "motivo": "no Brasil, prescrever dieta é do nutricionista (Lei 8.234/1991); o personal pode, no máximo, acompanhar hábitos — ver 'habitos'",
+      "fontes": [
+        "g2-hevy",
+        "g2-westrive",
+        "g2-everfit",
+        "cap-fitbudd"
+      ],
+      "estado": "fora"
+    },
+    {
+      "id": "feedback-do-treino",
+      "nome": "O aluno diz como foi o treino",
+      "problema": "o personal não sabe se o treino está leve ou pesado demais",
+      "apps_com": 6,
+      "reclamada": 0,
+      "serve": "tarefa 1",
+      "fontes": [
+        "mfit",
+        "cap-tc-ev"
+      ]
+    },
+    {
+      "id": "habitos",
+      "nome": "Hábitos do dia (água, sono, passos)",
+      "problema": "o resultado depende do que o aluno faz fora do treino",
+      "apps_com": 6,
+      "reclamada": 1,
+      "serve": "tarefa 1",
+      "fontes": [
+        "ptd-feat",
+        "cap-tc-ev",
+        "g2-truecoach"
+      ]
+    },
+    {
+      "id": "agenda",
+      "nome": "Agenda de sessões e aulas com confirmação",
+      "problema": "o personal não sabe quantos vêm e a sessão fica vazia ou lotada",
+      "apps_com": 6,
+      "reclamada": 0,
+      "serve": "tarefa 3",
+      "fontes": [
+        "tecnofit",
+        "ptd-feat"
+      ]
+    },
+    {
+      "id": "relogio-e-saude",
+      "nome": "Integração com relógio e app de saúde do celular",
+      "problema": "o aluno registra duas vezes o que o relógio já mediu",
+      "apps_com": 5,
+      "reclamada": 0,
+      "motivo": "precisa de app nativo publicado na loja (conta de desenvolvedor paga)",
+      "fontes": [
+        "cap-tz-tc",
+        "ptd-comp"
+      ],
+      "estado": "bloqueado"
+    },
+    {
+      "id": "app-com-a-marca",
+      "nome": "App com a marca do personal",
+      "problema": "o personal quer parecer profissional e não divulgar outra marca",
+      "apps_com": 5,
+      "reclamada": 1,
+      "motivo": "app na loja com a marca pede conta de desenvolvedor e publicação (pago); o link e o ícone na tela inicial já ajudam",
+      "fontes": [
+        "cap-tz-tc"
+      ],
+      "estado": "bloqueado"
+    },
+    {
+      "id": "desafios-e-ranking",
+      "nome": "Desafios e ranking da turma",
+      "problema": "treinar sozinho desanima; a turma puxa a turma",
+      "apps_com": 3,
+      "reclamada": 1,
+      "serve": "tarefa 2",
+      "fontes": [
+        "nexur",
+        "g2-everfit"
+      ]
+    },
+    {
+      "id": "comunidade",
+      "nome": "Espaço da turma (mural, conversa em grupo)",
+      "problema": "os alunos não se conhecem e o vínculo fica só com o personal",
+      "apps_com": 3,
+      "reclamada": 1,
+      "serve": "tarefa 2",
+      "fontes": [
+        "g2-everfit"
+      ]
+    }
+  ]
+}

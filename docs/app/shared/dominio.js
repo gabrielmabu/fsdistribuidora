@@ -1,0 +1,304 @@
+// O coração do Vai e Volta: o banco, as regras e a API — as MESMAS funções no servidor (node:sqlite) e na
+// demonstração do navegador (sql.js). Quem chama passa um "banco" com exec/run/all/get e recebe { status, corpo }.
+(function (raiz) {
+  "use strict";
+
+  const MARCAS = [
+    { id: "crystal", nome: "Crystal 20L" },
+    { id: "iaia", nome: "Iaiá 20L" },
+  ];
+  const FORMAS = ["dinheiro", "pix"];
+
+  const ESQUEMA = `
+  CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS rotas (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, placa TEXT NOT NULL, motorista TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS clientes (
+    id INTEGER PRIMARY KEY, nome TEXT NOT NULL, rota_id INTEGER NOT NULL REFERENCES rotas(id),
+    endereco TEXT NOT NULL DEFAULT '', telefone TEXT NOT NULL DEFAULT '',
+    comodato_inicial_crystal INTEGER NOT NULL DEFAULT 0, comodato_inicial_iaia INTEGER NOT NULL DEFAULT 0);
+  CREATE TABLE IF NOT EXISTS viagens (
+    id INTEGER PRIMARY KEY, rota_id INTEGER NOT NULL REFERENCES rotas(id), data TEXT NOT NULL, placa TEXT NOT NULL,
+    saida_crystal INTEGER NOT NULL DEFAULT 0, saida_iaia INTEGER NOT NULL DEFAULT 0, carga_conferida INTEGER NOT NULL DEFAULT 0,
+    volta_cheias_crystal INTEGER, volta_cheias_iaia INTEGER,
+    volta_baixa_crystal INTEGER, volta_baixa_iaia INTEGER, volta_verde_crystal INTEGER, volta_verde_iaia INTEGER,
+    volta_vazios_crystal INTEGER, volta_vazios_iaia INTEGER, conferida_em TEXT,
+    UNIQUE (rota_id, data));
+  CREATE TABLE IF NOT EXISTS pedidos (
+    id INTEGER PRIMARY KEY, viagem_id INTEGER NOT NULL REFERENCES viagens(id), cliente_id INTEGER NOT NULL REFERENCES clientes(id),
+    crystal INTEGER NOT NULL DEFAULT 0, iaia INTEGER NOT NULL DEFAULT 0,
+    vazios_crystal INTEGER NOT NULL DEFAULT 0, vazios_iaia INTEGER NOT NULL DEFAULT 0,
+    total_centavos INTEGER NOT NULL, recebido_centavos INTEGER NOT NULL DEFAULT 0,
+    forma TEXT NOT NULL, situacao TEXT NOT NULL, criado_em TEXT NOT NULL);
+  `;
+
+  // ── dados ──────────────────────────────────────────────────────────────────────────
+  function preparar(db) { db.exec(ESQUEMA); }
+
+  function hojeLocal(agora) {
+    const d = agora ? new Date(agora) : new Date();
+    const local = new Date(d.getTime() - 3 * 3600 * 1000); // horário de Brasília
+    return local.toISOString().slice(0, 10);
+  }
+
+  function semear(db, opcoes) {
+    const data = (opcoes && opcoes.data) || hojeLocal();
+    if (db.get("SELECT COUNT(*) AS n FROM rotas").n > 0) return;
+    db.run("INSERT INTO produtos (id, nome, preco_centavos) VALUES (?, ?, ?)", ["crystal", "Crystal 20L", 1400]);
+    db.run("INSERT INTO produtos (id, nome, preco_centavos) VALUES (?, ?, ?)", ["iaia", "Iaiá 20L", 1200]);
+    const rotas = [
+      ["Rota 1 — Centro", "QWE-1A23", "Josué"], ["Rota 2 — Bairro Novo", "RTY-4B56", "Marcos"],
+      ["Rota 3 — Vila Industrial", "UIO-7C89", "Pedro"], ["Rota 4 — Jardim das Flores", "ASD-0D12", "Renato"],
+      ["Rota 5 — Zona Rural", "FGH-3E45", "Cícero"], ["Rota 6 — Comércio", "JKL-6F78", "Anderson"],
+      ["Rota 7 — Condomínios", "ZXC-9G01", "Wellington"],
+    ];
+    rotas.forEach((r, i) => db.run("INSERT INTO rotas (id, nome, placa, motorista) VALUES (?, ?, ?, ?)", [i + 1, r[0], r[1], r[2]]));
+    const clientes = [
+      [1, "Padaria Pão Quente", "Rua Sete de Setembro, 120", 4, 2], [1, "Mercadinho São José", "Av. Brasil, 455", 6, 0],
+      [1, "Escritório Lima & Souza", "Rua XV, 88, sala 3", 0, 3], [1, "Dona Lourdes", "Rua das Palmeiras, 12", 2, 0],
+      [2, "Bar do Tião", "Rua A, 30", 3, 1], [2, "Igreja Nova Vida", "Rua C, 210", 0, 4],
+      [3, "Metalúrgica Forte", "Distrito Industrial, lote 7", 10, 0], [3, "Oficina do Beto", "Rua das Indústrias, 5", 2, 2],
+      [4, "Salão Bela Flor", "Rua Margarida, 40", 1, 1], [4, "Clínica Sorriso", "Av. das Rosas, 900", 0, 3],
+      [5, "Sítio Boa Esperança", "Estrada Municipal, km 4", 4, 0], [5, "Escola Rural Monteiro", "Estrada do Açude, s/n", 6, 0],
+      [6, "Loja Tudo Barato", "Rua do Comércio, 77", 2, 2], [6, "Farmácia Saúde", "Rua do Comércio, 101", 3, 0],
+      [7, "Condomínio Solar", "Av. Ipê, 1500", 12, 0], [7, "Condomínio Vista Verde", "Rua Jacarandá, 300", 0, 8],
+    ];
+    clientes.forEach((c) => db.run(
+      "INSERT INTO clientes (rota_id, nome, endereco, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (?, ?, ?, ?, ?)", c));
+    // o dia de hoje já começado na Rota 1: carga conferida de manhã e três pedidos lançados
+    carregar(db, 1, { data, placa: "QWE-1A23", crystal: 40, iaia: 30 });
+    carregar(db, 2, { data, placa: "RTY-4B56", crystal: 35, iaia: 25 });
+    lancarPedido(db, 1, { data, cliente_id: 1, crystal: 3, iaia: 0, vazios_crystal: 3, vazios_iaia: 0, pagamento: { tipo: "total", forma: "dinheiro" } });
+    lancarPedido(db, 1, { data, cliente_id: 2, crystal: 4, iaia: 2, vazios_crystal: 2, vazios_iaia: 0, pagamento: { tipo: "parcial", forma: "dinheiro", valor: 3000 } });
+    lancarPedido(db, 1, { data, cliente_id: 3, crystal: 0, iaia: 2, vazios_crystal: 0, vazios_iaia: 2, pagamento: { tipo: "fiado" } });
+  }
+
+  // ── regras ─────────────────────────────────────────────────────────────────────────
+  class Recusa extends Error { constructor(msg, status) { super(msg); this.status = status || 400; } }
+
+  const inteiro = (v, nome) => {
+    if (v === undefined || v === null || v === "") return 0;
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 0) throw new Recusa(`${nome} precisa ser um número inteiro de 0 pra cima.`);
+    if (n > 999) throw new Recusa(`${nome} passou de 999: confira o número digitado.`);
+    return n;
+  };
+  const dataValida = (d) => {
+    const s = d || hojeLocal();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Recusa("A data precisa estar no formato ano-mês-dia.");
+    return s;
+  };
+
+  function rotaOuRecusa(db, id) {
+    const r = db.get("SELECT * FROM rotas WHERE id = ?", [Number(id)]);
+    if (!r) throw new Recusa("Essa rota não existe.", 404);
+    return r;
+  }
+
+  function viagemDoDia(db, rotaId, data, criar) {
+    let v = db.get("SELECT * FROM viagens WHERE rota_id = ? AND data = ?", [rotaId, data]);
+    if (!v && criar) {
+      const r = rotaOuRecusa(db, rotaId);
+      db.run("INSERT INTO viagens (rota_id, data, placa) VALUES (?, ?, ?)", [rotaId, data, r.placa]);
+      v = db.get("SELECT * FROM viagens WHERE rota_id = ? AND data = ?", [rotaId, data]);
+    }
+    return v || null;
+  }
+
+  function carregar(db, rotaId, c) {
+    rotaOuRecusa(db, rotaId);
+    const data = dataValida(c.data);
+    const placa = String(c.placa || "").trim().toUpperCase();
+    if (!/^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/.test(placa)) throw new Recusa("Placa inválida: use o formato ABC-1234 ou ABC1D23.");
+    const crystal = inteiro(c.crystal, "Crystal cheias"), iaia = inteiro(c.iaia, "Iaiá cheias");
+    if (crystal + iaia === 0) throw new Recusa("Informe quantas águas cheias saíram no caminhão.");
+    const v = viagemDoDia(db, rotaId, data, true);
+    if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: a carga da manhã não pode mais mudar.", 409);
+    db.run("UPDATE viagens SET placa = ?, saida_crystal = ?, saida_iaia = ?, carga_conferida = 1 WHERE id = ?", [placa, crystal, iaia, v.id]);
+    return db.get("SELECT * FROM viagens WHERE id = ?", [v.id]);
+  }
+
+  function precos(db) {
+    const p = {};
+    db.all("SELECT id, preco_centavos FROM produtos").forEach((x) => { p[x.id] = x.preco_centavos; });
+    return p;
+  }
+
+  function lancarPedido(db, rotaId, c) {
+    rotaOuRecusa(db, rotaId);
+    const data = dataValida(c.data);
+    const cliente = db.get("SELECT * FROM clientes WHERE id = ?", [Number(c.cliente_id)]);
+    if (!cliente) throw new Recusa("Escolha o cliente do pedido.");
+    if (cliente.rota_id !== Number(rotaId)) throw new Recusa("Esse cliente é de outra rota.");
+    const q = {
+      crystal: inteiro(c.crystal, "Crystal cheias"), iaia: inteiro(c.iaia, "Iaiá cheias"),
+      vazios_crystal: inteiro(c.vazios_crystal, "Vazios Crystal"), vazios_iaia: inteiro(c.vazios_iaia, "Vazios Iaiá"),
+    };
+    if (q.crystal + q.iaia + q.vazios_crystal + q.vazios_iaia === 0) throw new Recusa("O pedido está vazio: informe as águas entregues ou os vazios recolhidos.");
+    const v = viagemDoDia(db, Number(rotaId), data, true);
+    if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: não dá mais pra lançar pedido nela hoje.", 409);
+    const p = precos(db);
+    const total = q.crystal * p.crystal + q.iaia * p.iaia;
+    const pg = c.pagamento || {};
+    let forma = pg.forma || "dinheiro", recebido = 0, situacao;
+    if (total === 0) { situacao = "pago"; forma = "sem_cobranca"; }
+    else if (pg.tipo === "fiado") { situacao = "pendente"; forma = "fiado"; }
+    else {
+      if (!FORMAS.includes(forma)) throw new Recusa("Forma de pagamento inválida: escolha dinheiro ou pix.");
+      if (pg.tipo === "parcial") {
+        recebido = Number(pg.valor);
+        if (!Number.isInteger(recebido) || recebido <= 0) throw new Recusa("Informe quanto o cliente pagou agora.");
+        if (recebido >= total) throw new Recusa("O valor pago cobre o pedido todo: marque como pago.");
+        situacao = "parcial";
+      } else if (pg.tipo === "total") {
+        recebido = total;
+        situacao = forma === "pix" ? "a_confirmar" : "pago";
+      } else throw new Recusa("Diga como o cliente pagou: tudo, uma parte ou fiado.");
+    }
+    const criado = new Date().toISOString();
+    db.run(`INSERT INTO pedidos (viagem_id, cliente_id, crystal, iaia, vazios_crystal, vazios_iaia, total_centavos, recebido_centavos, forma, situacao, criado_em)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [v.id, cliente.id, q.crystal, q.iaia, q.vazios_crystal, q.vazios_iaia, total, recebido, forma, situacao, criado]);
+    const id = db.get("SELECT MAX(id) AS id FROM pedidos").id;
+    return { pedido: pedidoPorId(db, id), cliente: contaDoCliente(db, cliente.id) };
+  }
+
+  function pedidoPorId(db, id) {
+    return db.get(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id WHERE p.id = ?`, [id]);
+  }
+
+  // a conta corrente de garrafões: o que já estava com o cliente + o que entrou cheio − o vazio que voltou
+  function contaDoCliente(db, id) {
+    const c = db.get("SELECT c.*, r.nome AS rota FROM clientes c JOIN rotas r ON r.id = c.rota_id WHERE c.id = ?", [Number(id)]);
+    if (!c) throw new Recusa("Esse cliente não existe.", 404);
+    const mov = db.all(`SELECT p.id, v.data, p.crystal, p.iaia, p.vazios_crystal, p.vazios_iaia, p.total_centavos, p.recebido_centavos, p.situacao, p.forma
+      FROM pedidos p JOIN viagens v ON v.id = p.viagem_id WHERE p.cliente_id = ? ORDER BY v.data, p.id`, [c.id]);
+    const saldo = { crystal: c.comodato_inicial_crystal, iaia: c.comodato_inicial_iaia };
+    const extrato = [{ data: null, descricao: "Saldo anterior ao sistema", crystal: saldo.crystal, iaia: saldo.iaia, saldo_crystal: saldo.crystal, saldo_iaia: saldo.iaia }];
+    let devendo = 0;
+    mov.forEach((m) => {
+      saldo.crystal += m.crystal - m.vazios_crystal;
+      saldo.iaia += m.iaia - m.vazios_iaia;
+      devendo += m.total_centavos - m.recebido_centavos;
+      extrato.push({ data: m.data, pedido_id: m.id, descricao: "Pedido", crystal: m.crystal - m.vazios_crystal, iaia: m.iaia - m.vazios_iaia,
+        entregue_crystal: m.crystal, entregue_iaia: m.iaia, vazios_crystal: m.vazios_crystal, vazios_iaia: m.vazios_iaia,
+        saldo_crystal: saldo.crystal, saldo_iaia: saldo.iaia, situacao: m.situacao });
+    });
+    return { id: c.id, nome: c.nome, endereco: c.endereco, rota_id: c.rota_id, rota: c.rota, comodato: saldo, devendo_centavos: devendo, extrato };
+  }
+
+  function somaVendas(db, viagemId) {
+    return db.get(`SELECT COALESCE(SUM(crystal),0) AS crystal, COALESCE(SUM(iaia),0) AS iaia,
+      COALESCE(SUM(vazios_crystal),0) AS vazios_crystal, COALESCE(SUM(vazios_iaia),0) AS vazios_iaia,
+      COALESCE(SUM(total_centavos),0) AS total_centavos,
+      COALESCE(SUM(CASE WHEN forma = 'dinheiro' THEN recebido_centavos ELSE 0 END),0) AS dinheiro_centavos,
+      COALESCE(SUM(CASE WHEN forma = 'pix' THEN recebido_centavos ELSE 0 END),0) AS pix_centavos,
+      COALESCE(SUM(total_centavos - recebido_centavos),0) AS a_receber_centavos,
+      COUNT(*) AS pedidos FROM pedidos WHERE viagem_id = ?`, [viagemId]);
+  }
+
+  // o confronto do conferente: o que devia voltar (carga − vendido; vazios lançados) contra o que está no caminhão
+  function confronto(v, s) {
+    if (v.conferida_em == null) return null;
+    const linhas = MARCAS.map((m) => {
+      const k = m.id;
+      const esperado_cheias = v["saida_" + k] - s[k];
+      const contado_cheias = v["volta_cheias_" + k] + v["volta_baixa_" + k] + v["volta_verde_" + k];
+      return {
+        marca: k, nome: m.nome,
+        saiu: v["saida_" + k], vendido: s[k],
+        esperado_cheias, contado_cheias, boas: v["volta_cheias_" + k],
+        baixa: v["volta_baixa_" + k], verde: v["volta_verde_" + k],
+        diferenca_cheias: contado_cheias - esperado_cheias,
+        esperado_vazios: s["vazios_" + k], contado_vazios: v["volta_vazios_" + k],
+        diferenca_vazios: v["volta_vazios_" + k] - s["vazios_" + k],
+      };
+    });
+    return { linhas, bate: linhas.every((l) => l.diferenca_cheias === 0 && l.diferenca_vazios === 0) };
+  }
+
+  function conferirVolta(db, rotaId, c) {
+    rotaOuRecusa(db, rotaId);
+    const data = dataValida(c.data);
+    const v = viagemDoDia(db, Number(rotaId), data, false);
+    if (!v || !v.carga_conferida) throw new Recusa("Lance primeiro a carga da manhã dessa rota.", 409);
+    if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta.", 409);
+    const n = {};
+    ["cheias", "baixa", "verde", "vazios"].forEach((t) => MARCAS.forEach((m) => {
+      const rot = { cheias: "Cheias boas", baixa: "Avariadas (baixa)", verde: "Avariadas (verde)", vazios: "Vazios" }[t];
+      n[`volta_${t}_${m.id}`] = inteiro(c[`${t}_${m.id}`], `${rot} ${m.nome}`);
+    }));
+    db.run(`UPDATE viagens SET volta_cheias_crystal = ?, volta_cheias_iaia = ?, volta_baixa_crystal = ?, volta_baixa_iaia = ?,
+      volta_verde_crystal = ?, volta_verde_iaia = ?, volta_vazios_crystal = ?, volta_vazios_iaia = ?, conferida_em = ? WHERE id = ?`,
+      [n.volta_cheias_crystal, n.volta_cheias_iaia, n.volta_baixa_crystal, n.volta_baixa_iaia, n.volta_verde_crystal, n.volta_verde_iaia,
+        n.volta_vazios_crystal, n.volta_vazios_iaia, new Date().toISOString(), v.id]);
+    return diaDaRota(db, rotaId, data);
+  }
+
+  function diaDaRota(db, rotaId, dataPedida) {
+    const rota = rotaOuRecusa(db, rotaId);
+    const data = dataValida(dataPedida);
+    const v = viagemDoDia(db, rota.id, data, false);
+    const clientes = db.all("SELECT id, nome, endereco FROM clientes WHERE rota_id = ? ORDER BY nome", [rota.id]);
+    if (!v) return { rota, data, viagem: null, pedidos: [], clientes, resumo: null, confronto: null };
+    const pedidos = db.all(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
+      WHERE p.viagem_id = ? ORDER BY p.id DESC`, [v.id]);
+    const s = somaVendas(db, v.id);
+    const resumo = Object.assign({}, s, {
+      na_carga_crystal: v.saida_crystal - s.crystal, na_carga_iaia: v.saida_iaia - s.iaia,
+    });
+    return { rota, data, viagem: v, pedidos, clientes, resumo, confronto: confronto(v, s) };
+  }
+
+  function listarRotas(db, dataPedida) {
+    const data = dataValida(dataPedida);
+    return db.all("SELECT * FROM rotas ORDER BY id").map((r) => {
+      const v = viagemDoDia(db, r.id, data, false);
+      const s = v ? somaVendas(db, v.id) : null;
+      const etapa = !v || !v.carga_conferida ? "sem_carga" : v.conferida_em ? "conferida" : "na_rua";
+      return Object.assign({}, r, { data, etapa, pedidos: s ? s.pedidos : 0, vendido_centavos: s ? s.total_centavos : 0 });
+    });
+  }
+
+  function novoCliente(db, c) {
+    const nome = String(c.nome || "").trim();
+    if (nome.length < 2) throw new Recusa("Escreva o nome do cliente (pelo menos 2 letras).");
+    if (nome.length > 80) throw new Recusa("O nome do cliente passou de 80 letras: abrevie.");
+    rotaOuRecusa(db, c.rota_id);
+    db.run("INSERT INTO clientes (nome, rota_id, endereco, telefone, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (?, ?, ?, ?, ?, ?)",
+      [nome, Number(c.rota_id), String(c.endereco || "").trim().slice(0, 160), String(c.telefone || "").trim().slice(0, 30),
+        inteiro(c.comodato_crystal, "Garrafões Crystal com o cliente"), inteiro(c.comodato_iaia, "Garrafões Iaiá com o cliente")]);
+    const id = db.get("SELECT MAX(id) AS id FROM clientes").id;
+    return contaDoCliente(db, id);
+  }
+
+  // ── a API ──────────────────────────────────────────────────────────────────────────
+  const ROTAS_API = [
+    ["GET", /^\/api\/produtos$/, (db) => ({ marcas: MARCAS, produtos: db.all("SELECT * FROM produtos ORDER BY id") })],
+    ["GET", /^\/api\/rotas$/, (db, m, q) => ({ rotas: listarRotas(db, q.data) })],
+    ["GET", /^\/api\/rotas\/(\d+)\/dia$/, (db, m, q) => diaDaRota(db, m[1], q.data)],
+    ["POST", /^\/api\/rotas\/(\d+)\/carga$/, (db, m, q, c) => ({ viagem: carregar(db, Number(m[1]), c) })],
+    ["POST", /^\/api\/rotas\/(\d+)\/pedidos$/, (db, m, q, c) => lancarPedido(db, Number(m[1]), c), 201],
+    ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, (db, m, q, c) => conferirVolta(db, Number(m[1]), c)],
+    ["GET", /^\/api\/clientes\/(\d+)$/, (db, m) => contaDoCliente(db, m[1])],
+    ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
+  ];
+
+  function atender(db, metodo, url, corpo) {
+    const [caminho, busca] = String(url).split("?");
+    const q = {};
+    new URLSearchParams(busca || "").forEach((v, k) => { q[k] = v; });
+    for (const [met, padrao, fazer, status] of ROTAS_API) {
+      const m = caminho.match(padrao);
+      if (!m || met !== metodo) continue;
+      try { return { status: status || 200, corpo: fazer(db, m, q, corpo || {}) }; }
+      catch (e) {
+        if (e instanceof Recusa) return { status: e.status, corpo: { erro: e.message } };
+        return { status: 500, corpo: { erro: "Algo deu errado do nosso lado. Tente de novo em instantes." } };
+      }
+    }
+    return { status: 404, corpo: { erro: "Esse endereço não existe no Vai e Volta." } };
+  }
+
+  const Dominio = { MARCAS, ESQUEMA, preparar, semear, atender, hojeLocal, rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source) };
+  if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
+})(typeof self !== "undefined" ? self : this);

@@ -1,0 +1,157 @@
+{
+  "porque": "o pedido do motorista com vazios recolhidos e pagamento parcial muda a conta de garrafões do cliente, por marca, e fica a receber",
+  "passos": [
+    {
+      "api": {
+        "metodo": "GET",
+        "url": "/api/clientes/4"
+      },
+      "resposta": {
+        "status": 200,
+        "corpo": {
+          "id": 4,
+          "nome": "Dona Lourdes",
+          "endereco": "Rua das Palmeiras, 12",
+          "rota_id": 1,
+          "rota": "Rota 1 — Centro",
+          "comodato": {
+            "crystal": 2,
+            "iaia": 0
+          },
+          "devendo_centavos": 0,
+          "extrato": [
+            {
+              "data": null,
+              "descricao": "Saldo anterior ao sistema",
+              "crystal": 2,
+              "iaia": 0,
+              "saldo_crystal": 2,
+              "saldo_iaia": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "api": {
+        "metodo": "POST",
+        "url": "/api/rotas/1/pedidos",
+        "corpo": {
+          "data": "2026-03-10",
+          "cliente_id": 4,
+          "crystal": 2,
+          "iaia": 1,
+          "vazios_crystal": 1,
+          "vazios_iaia": 0,
+          "pagamento": {
+            "tipo": "parcial",
+            "forma": "dinheiro",
+            "valor": 2000
+          }
+        }
+      },
+      "resposta": {
+        "status": 201,
+        "corpo": {
+          "pedido": {
+            "id": 4,
+            "viagem_id": 3,
+            "cliente_id": 4,
+            "crystal": 2,
+            "iaia": 1,
+            "vazios_crystal": 1,
+            "vazios_iaia": 0,
+            "total_centavos": 4000,
+            "recebido_centavos": 2000,
+            "forma": "dinheiro",
+            "situacao": "parcial",
+            "criado_em": "‹ignorado›",
+            "cliente": "Dona Lourdes"
+          },
+          "cliente": {
+            "id": 4,
+            "nome": "Dona Lourdes",
+            "endereco": "Rua das Palmeiras, 12",
+            "rota_id": 1,
+            "rota": "Rota 1 — Centro",
+            "comodato": {
+              "crystal": 3,
+              "iaia": 1
+            },
+            "devendo_centavos": 2000,
+            "extrato": [
+              {
+                "data": null,
+                "descricao": "Saldo anterior ao sistema",
+                "crystal": 2,
+                "iaia": 0,
+                "saldo_crystal": 2,
+                "saldo_iaia": 0
+              },
+              {
+                "data": "2026-03-10",
+                "pedido_id": 4,
+                "descricao": "Pedido",
+                "crystal": 1,
+                "iaia": 1,
+                "entregue_crystal": 2,
+                "entregue_iaia": 1,
+                "vazios_crystal": 1,
+                "vazios_iaia": 0,
+                "saldo_crystal": 3,
+                "saldo_iaia": 1,
+                "situacao": "parcial"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "api": {
+        "metodo": "GET",
+        "url": "/api/clientes/4"
+      },
+      "resposta": {
+        "status": 200,
+        "corpo": {
+          "id": 4,
+          "nome": "Dona Lourdes",
+          "endereco": "Rua das Palmeiras, 12",
+          "rota_id": 1,
+          "rota": "Rota 1 — Centro",
+          "comodato": {
+            "crystal": 3,
+            "iaia": 1
+          },
+          "devendo_centavos": 2000,
+          "extrato": [
+            {
+              "data": null,
+              "descricao": "Saldo anterior ao sistema",
+              "crystal": 2,
+              "iaia": 0,
+              "saldo_crystal": 2,
+              "saldo_iaia": 0
+            },
+            {
+              "data": "2026-03-10",
+              "pedido_id": 4,
+              "descricao": "Pedido",
+              "crystal": 1,
+              "iaia": 1,
+              "entregue_crystal": 2,
+              "entregue_iaia": 1,
+              "vazios_crystal": 1,
+              "vazios_iaia": 0,
+              "saldo_crystal": 3,
+              "saldo_iaia": 1,
+              "situacao": "parcial"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "congelado_em": "2026-12-16"
+}
