@@ -423,9 +423,18 @@
    "tipo": "passo",
    "texto": "Fechando: verificar, registrar e portão",
    "rodada": 9
+  },
+  {
+   "hora": "2026-12-16T22:19:23.964Z",
+   "tipo": "fim_rodada",
+   "texto": "padrões comuns de tela (cabeçalho, lista em linhas, etiqueta neutra) e Quem cobrar compacto",
+   "commit": "7c9c100",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/fsdistribuidora/app/#/pendencias",
+   "rodada": 9
   }
  ],
  "anteriores": [],
  "id": "2026-12-16T17:55:32.629Z",
- "atualizado": "2026-12-16T22:17:10.554Z"
+ "atualizado": "2026-12-16T22:19:23.964Z"
 }
