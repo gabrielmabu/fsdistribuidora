@@ -400,7 +400,8 @@
       "criada_em",
       "atualizada_em",
       "criado_em",
-      "atualizado_em"
+      "atualizado_em",
+      "token"
     ],
     "_ignorar": "campos que mudam a cada execução (hora, código sorteado): o campo tem que existir, o valor não entra na comparação"
   },

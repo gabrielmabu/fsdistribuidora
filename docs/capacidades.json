@@ -219,7 +219,7 @@
       "problema": "motorista vendo o caixa da empresa; ninguém sabe quem lançou o quê",
       "apps_com": 6,
       "reclamada": 1,
-      "estado": "falta",
+      "estado": "tem",
       "fontes": [
         "actana-gas",
         "actana-bebidas",
@@ -228,7 +228,8 @@
         "maxima",
         "senior",
         "ra-rede-agua"
-      ]
+      ],
+      "prova": "motorista não abre o caixa da empresa"
     },
     {
       "id": "cobranca",

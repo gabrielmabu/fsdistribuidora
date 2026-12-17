@@ -48,6 +48,35 @@
     });
   }
 
+  // o modo planilha (GitHub Pages + planilha Google): cada aparelho é ligado uma vez ao endereço do app da planilha.
+  // O dono manda o link "…/sistema/#/conectar/<endereço>" pelo WhatsApp e o aparelho já fica ligado.
+  function conectar(fs, endereco) {
+    fs.sub("ligar à planilha");
+    if (endereco) {
+      try { window.Planilha.conectar(decodeURIComponent(endereco)); location.replace("#/"); return; }
+      catch (e) { /* mostra o formulário com a frase */ }
+    }
+    fs.conteudo.innerHTML = `
+      <section class="capa capa-entrada" aria-label="F.S. Distribuidora">
+        <img src="logo.svg" alt="F.S. Distribuidora" width="360" height="266">
+        <p id="o-que-e">${FRASE}</p>
+      </section>
+      <form id="form-conectar" class="cartao" novalidate aria-labelledby="t-conectar">
+        <h1 id="t-conectar">Ligar este aparelho à planilha</h1>
+        <p class="apoio">Uma vez só em cada celular. Peça ao dono o link do sistema (ele já liga sozinho) ou cole aqui o endereço do app da planilha.</p>
+        <div class="campo"><label for="url-planilha">Endereço do app da planilha</label>
+          <input id="url-planilha" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${fs.esc(window.Planilha.url())}" required></div>
+        <p id="erro-conectar" class="erro" role="alert" ${endereco ? "" : "hidden"}>${endereco ? "Esse endereço não é o do app da planilha: ele começa com https://script.google.com/ e termina com /exec." : ""}</p>
+        <button type="submit" class="botao primario">Ligar</button>
+      </form>`;
+    const form = fs.$("#form-conectar");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      try { window.Planilha.conectar(form.elements.url.value); window.sessao.gravar(null); location.hash = "#/"; }
+      catch (ex) { const er = fs.$("#erro-conectar"); er.textContent = ex.message; er.hidden = false; }
+    });
+  }
+
   // o início do dono: o que é no topo e os 4 papéis logo abaixo (o dono vê e faz tudo)
   function inicio(fs) {
     const p = window.sessao.pessoa();
@@ -66,7 +95,8 @@
         <a class="papel" href="#/conferente">${fs.bola("prancheta")}<strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
         <a class="papel" href="#/motorista">${fs.bola("caminhao")}<strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
       </nav>
-      <p><a class="botao" id="ir-pessoas" href="#/pessoas">${fs.ic("cliente")}Pessoas e PINs</a></p>`;
+      <nav class="atalhos" aria-label="Cadastros"><a class="botao pequeno" id="ir-clientes" href="#/clientes">${fs.ic("cliente")}Clientes e preços</a>
+        <a class="botao pequeno" id="ir-pessoas" href="#/pessoas">${fs.ic("dono")}Pessoas e PINs</a></nav>`;
     return true;
   }
 
@@ -107,6 +137,9 @@
         <p id="erro-pessoa" class="erro" role="alert" hidden></p>
         <button type="submit" class="botao primario">Cadastrar</button>
       </form>
+      ${window.MODO === "planilha" ? `<section class="cartao" aria-labelledby="t-link"><h2 id="t-link">Link pra mandar à equipe</h2>
+        <p class="apoio">Quem abrir este link no celular já fica ligado à planilha e só precisa do PIN.</p>
+        <p class="link-equipe" id="link-equipe">${fs.esc(location.href.split("#")[0] + "#/conectar/" + encodeURIComponent(window.Planilha.url()))}</p></section>` : ""}
       <p><a class="botao" href="#/">Voltar ao início</a></p>`;
     const form = fs.$("#form-pessoa");
     const rotaVisivel = () => { fs.$("#campo-rota").hidden = form.elements.papel.value !== "motorista"; };
@@ -135,5 +168,5 @@
     }));
   }
 
-  window.TelasEntrada = { entrar, inicio, pessoas, casa, PAPEL };
+  window.TelasEntrada = { entrar, inicio, pessoas, conectar, casa, PAPEL };
 })();

@@ -1,0 +1,365 @@
+/* F.S. Distribuidora — celular primeiro (327px), toque de 48px, Material 3 em tons de água */
+:root {
+  --primaria: #0a56bd; --na-primaria: #fff; --primaria-cont: #d6e6fb; --na-primaria-cont: #0b2545;
+  --superficie: #f8f9ff; --cartao: #fff; --texto: #191c20; --texto-2: #41474d; --borda: #72787e;
+  --sucesso: #e3f4e5; --sucesso-texto: #13501f; --aviso: #fff4d6; --aviso-texto: #5c4300; --erro: #ba1a1a;
+  --raio: 16px; color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--superficie); }
+.topo { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+  padding: .5rem 1rem; background: var(--primaria); color: var(--na-primaria); }
+.marca { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; color: inherit; font-weight: 800; font-size: 1.2rem;
+  text-decoration: none; letter-spacing: .01em; }
+/* o símbolo num selo claro: as ondas azuis somem no azul do topo sem ele */
+.marca-selo { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff; }
+.marca-selo img { display: block; width: 22px; height: 32px; }
+.capa { display: grid; justify-items: center; gap: .25rem; margin: .5rem 0 1.5rem; text-align: center; }
+.capa img { width: min(15rem, 70%); height: auto; }
+.capa p { margin: 0; color: var(--texto-2); max-width: 30rem; }
+.topo-sub { opacity: .9; font-size: .9rem; overflow-wrap: anywhere; }
+main { max-width: 40rem; margin: 0 auto; padding: 1rem; outline: none; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: .5rem 0 .25rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; }
+.cartao h2 { margin-top: 0; }
+.apoio { color: var(--texto-2); margin: 0 0 1rem; }
+a { color: var(--primaria); }
+:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+.carregando, .vazio { color: var(--texto-2); }
+
+.papeis { display: grid; gap: .75rem; margin-bottom: 1rem; }
+.papel { display: grid; gap: .25rem; padding: 1rem; min-height: 48px; border-radius: var(--raio); background: var(--primaria-cont);
+  color: var(--na-primaria-cont); text-decoration: none; }
+.papel strong { font-size: 1.15rem; }
+
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.lista li > a, .lista li > div { display: grid; gap: .15rem; padding: .75rem 1rem; min-height: 48px; border-radius: 12px;
+  background: var(--cartao); border: 1px solid #c1c7ce; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.lista span { color: var(--texto-2); font-size: .95rem; }
+
+/* a etiqueta de situação (padrão comum): o ícone e a palavra, sem faixa colorida — a cor de destaque é só o azul;
+   só a diferença de dinheiro ou de garrafão sai na cor de erro, porque pede ação */
+.selo { display: inline; padding: 0; font-size: .875rem; font-weight: 600; background: none; color: var(--texto-2); }
+.lista .selo { color: var(--texto-2); }
+.selo-diferenca, .lista .selo-diferenca { color: var(--erro); }
+
+.resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .5rem; margin: 0 0 1rem; }
+.resumo > div { background: var(--cartao); border-radius: 12px; padding: .5rem .75rem; border: 1px solid #c1c7ce; }
+.resumo span { display: block; font-size: .85rem; color: var(--texto-2); }
+.resumo strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+
+.cartao { background: var(--cartao); border-radius: var(--raio); padding: 1rem; margin: 0 0 1rem; border: 1px solid #c1c7ce; }
+.cartao.sucesso { background: var(--sucesso); color: var(--sucesso-texto); border-color: #9ccfa3; }
+.cartao.aviso { background: var(--aviso); color: var(--aviso-texto); border-color: #e9c46a; }
+.sucesso a, .aviso a { color: inherit; font-weight: 600; }
+
+fieldset { border: 1px solid #c1c7ce; border-radius: 12px; margin: 0 0 1rem; padding: .5rem .75rem .75rem; min-width: 0; }
+legend { font-weight: 600; padding: 0 .25rem; }
+.campo { display: flex; flex-direction: column; gap: .25rem; margin-bottom: 1rem; }
+.campo label { font-weight: 600; }
+input, select { font: inherit; font-size: max(1rem, 1em); min-height: 48px; padding: .5rem .75rem; border: 1px solid var(--borda);
+  border-radius: 8px; background: #fff; color: var(--texto); width: 100%; }
+input:user-invalid { border-color: var(--erro); }
+.link-pequeno { display: inline-block; padding-block: .75rem; }
+
+.contador { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .25rem; flex-wrap: wrap; }
+.contador label { flex: 1 1 7rem; }
+.contador-linha { display: flex; align-items: center; gap: .25rem; }
+.contador input { width: 4rem; text-align: center; padding: .5rem .25rem; -moz-appearance: textfield; }
+.contador input::-webkit-inner-spin-button, .contador input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.menos, .mais { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--borda); background: var(--primaria-cont);
+  color: var(--na-primaria-cont); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+
+.opcoes { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: .5rem; }
+.opcoes label { display: flex; align-items: center; gap: .5rem; min-height: 48px; }
+/* o radio inteiro é o alvo de toque (48px); o desenho é o círculo de 20px no meio */
+.opcoes input { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 48px; min-height: 48px; margin: 0 -.25rem 0 -.75rem;
+  padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle, transparent 0 8px, var(--borda) 8px 10px, transparent 10.5px); }
+.opcoes input:checked { background: radial-gradient(circle, var(--primaria) 0 5px, transparent 5.5px 8px, var(--primaria) 8px 10px, transparent 10.5px); }
+@media (forced-colors: active) { .opcoes input { appearance: auto; -webkit-appearance: auto; width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; } }
+.total { font-size: 1.1rem; }
+
+.botao { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .5rem 1.25rem; border-radius: 999px;
+  border: 1px solid var(--borda); background: transparent; color: var(--primaria); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.botao.primario { background: var(--primaria); color: var(--na-primaria); border-color: var(--primaria); width: 100%; margin-bottom: .5rem; }
+.botao:disabled { opacity: .6; }
+.erro { color: var(--erro); font-weight: 600; }
+
+.confronto { width: 100%; border-collapse: collapse; margin-bottom: 1rem; background: #fff; color: var(--texto); border-radius: 8px; }
+.confronto caption { text-align: left; font-weight: 700; padding: .25rem 0; }
+.confronto th, .confronto td { padding: .4rem .5rem; border-bottom: 1px solid #e1e2e8; text-align: left; font-weight: 400; vertical-align: top; }
+.confronto td { text-align: right; white-space: nowrap; font-weight: 600; }
+
+.resumo .largo { grid-column: 1 / -1; }
+.resumo .destaque { background: var(--primaria-cont); border-color: var(--primaria); color: var(--na-primaria-cont); }
+.resumo .destaque span { color: var(--na-primaria-cont); }
+.resumo .destaque strong { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.ajuda { color: var(--texto-2); font-size: .9rem; }
+input[type=file] { padding: .6rem .5rem; font-size: .95rem; }
+/* o botão do arquivo no estilo do app (guia web: browser-ui-theming, ::file-selector-button), não o cinza do sistema */
+input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem; padding: .5rem 1rem; border-radius: 999px;
+  border: 1px solid var(--primaria); background: var(--primaria-cont); color: var(--na-primaria-cont); font: inherit; font-weight: 600; cursor: pointer; }
+.previa { max-width: 100%; max-height: 12rem; width: auto; border-radius: 8px; border: 1px solid #c1c7ce; justify-self: start; }
+
+/* vales: a miniatura abre a foto do comprovante */
+.lista .vale { background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; overflow-wrap: anywhere; }
+.vale summary { display: flex; gap: .75rem; align-items: center; padding: .5rem 1rem; min-height: 48px; cursor: pointer; list-style: none; }
+.vale summary::-webkit-details-marker { display: none; }
+.vale summary > span { display: grid; gap: .1rem; min-width: 0; }
+.vale .link-pequeno { padding-block: 0; color: var(--primaria); text-decoration: underline; }
+.miniatura { width: 48px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid #c1c7ce; flex: none; background: #fff; }
+.foto-grande { display: block; width: calc(100% - 2rem); height: auto; margin: 0 1rem 1rem; max-width: calc(100% - 2rem); border-radius: 8px; image-rendering: auto; }
+[hidden] { display: none !important; }
+.lista.vales { margin-bottom: 1rem; }
+/* dezenas de pedidos num dia: os recentes à vista, o resto num "ver os outros" de toque grande */
+.mais-pedidos { margin-top: .5rem; }
+.mais-pedidos summary { display: flex; align-items: center; min-height: 48px; padding: 0 1rem; border-radius: 999px;
+  border: 1px solid var(--borda); color: var(--primaria); font-weight: 600; cursor: pointer; margin-bottom: .5rem; }
+.mais-pedidos[open] summary { margin-bottom: .5rem; }
+.contador input { width: 4.5rem; font-variant-numeric: tabular-nums; }
+/* financeiro: a rota com o caixa fechado */
+#previa-dif { font-weight: 600; color: var(--texto); }
+/* cobrança: os filtros lado a lado quando cabem; cada pendência com o valor e a ação a um toque */
+.pendencia .cliente { display: inline-flex; align-items: center; min-height: 48px; margin: -.5rem 0 -.25rem; }
+.pendencia .valor { color: var(--texto); }
+.receber summary { display: flex; align-items: center; min-height: 48px; padding: 0 1.25rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; width: fit-content; }
+.receber[open] summary { margin-bottom: .75rem; }
+.form-receber { display: grid; }
+#ir-pendencias { width: 100%; }
+.botoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* os ícones do conjunto (public/icones.svg): traço na cor do texto em volta, azul da marca nos rótulos;
+   decorativos (aria-hidden) e nunca menores que o texto; o alvo de toque continua sendo o botão inteiro (48px) */
+.ic { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; margin-right: .4em; color: var(--primaria); }
+.botao .ic, .selo .ic, .sucesso .ic, .aviso .ic { color: currentColor; }
+.selo .ic { width: 1.05em; height: 1.05em; margin-right: .25em; vertical-align: -.2em; }
+.ic-bola { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--primaria-cont); color: var(--primaria); }
+.ic-bola .ic { margin: 0; width: 24px; height: 24px; color: inherit; }
+.papel { grid-template-columns: 44px 1fr; column-gap: .875rem; align-items: center; }
+.papel .ic-bola { grid-row: 1 / span 2; background: #fff; }
+.papel > :not(.ic-bola) { grid-column: 2; }
+.lista.com-ic > li > a, .lista.com-ic > li > div { grid-template-columns: 44px 1fr; column-gap: .75rem; }
+.lista.com-ic .ic-bola { grid-row: 1 / span 3; align-self: start; }
+.lista.com-ic > li > * > :not(.ic-bola) { grid-column: 2; }
+.resumo span .ic { margin-right: .3em; }
+.contador label { display: inline-flex; align-items: center; }
+.opcoes label .ic { margin-right: .1em; }
+.confronto caption .ic { margin-right: .3em; }
+.lista .ic-bola, .papel .ic-bola { color: var(--primaria); align-self: start; }
+.confronto th { min-width: 6.5rem; } .confronto td .selo { display: block; white-space: nowrap; font-size: .8125rem; }
+/* a ilustração do ramo (public/ramo.svg): decorativa, no tamanho dela (nunca esticada), nos respiros */
+.ramo { display: block; width: 100%; max-width: 20rem; height: auto; margin-inline: auto; }
+.capa .ramo { width: 100%; margin-top: .25rem; }
+.capa img:first-child { width: min(9rem, 45%); }
+.ramo.pequeno { max-width: 10rem; margin-bottom: .25rem; }
+.vazio-ramo { display: grid; justify-items: center; gap: .25rem; padding: 1rem; margin-bottom: 1rem; text-align: center;
+  border: 1px dashed #c1c7ce; border-radius: 12px; background: var(--cartao); }
+.vazio-ramo .vazio { margin: 0; }
+.respiro { text-align: center; }
+.respiro p { margin: .25rem 0 0; }
+/* listas com valor: o ícone da situação na frente, o nome e o valor na mesma linha, o valor alinhado à direita
+   em algarismos de largura igual; a situação vai em palavras, sem faixa colorida (a cor de destaque é só o azul) */
+.lista.com-valor > li > a, .lista.com-valor > li > div { grid-template-columns: 44px 1fr auto; }
+.lista.com-valor > li > * > :not(.ic-bola) { grid-column: 2 / -1; }
+.lista.com-valor > li > * > .nome { grid-column: 2; grid-row: 1; align-self: center; }
+.lista.com-valor > li > * > .valor { grid-column: 3; grid-row: 1; justify-self: end; text-align: right; max-width: 8.5rem;
+  color: var(--texto); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.lista.com-valor .valor small { display: block; font-size: .8rem; font-weight: 400; color: var(--texto-2); }
+.lista.com-valor .valor strong { white-space: nowrap; }
+.lista.com-valor .selo + .selo, .rotas .selo + .selo { margin-left: .5rem; }
+
+/* ── padrões comuns de tela (proposta 2026-12-16-1925-padroes-comuns-de-tela) ─────────────────────────────── */
+/* o cabeçalho: título e apoio à esquerda, o caminhão do ramo pequeno à direita (decorativo) */
+.cab-tela { display: flex; align-items: center; gap: .75rem; margin: .25rem 0 1rem; }
+.cab-tela > div { flex: 1; min-width: 0; }
+.cab-tela h1 { margin: 0; }
+.cab-tela .apoio { margin: .15rem 0 0; }
+.ramo.mini { flex: none; width: 5.5rem; max-width: 5.5rem; margin: 0; }
+/* a lista em linhas: um cartão só, as linhas divididas por um fio; o nome quebra entre palavras, nunca no meio */
+.lista.com-valor { gap: 0; background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; }
+.lista.com-valor > li + li { border-top: 1px solid #e1e2e8; }
+.lista.com-valor > li > a, .lista.com-valor > li > div, .lista :is(.pendencia, .despesa) > div { border: 0; border-radius: 0; background: none;
+  padding: .5rem .75rem; grid-template-columns: 36px 1fr auto; column-gap: .625rem; row-gap: 0; overflow-wrap: break-word; }
+.lista.com-valor .ic-bola { width: 36px; height: 36px; grid-row: 1 / span 2; }
+.lista.com-valor .ic-bola .ic { width: 20px; height: 20px; }
+.lista.com-valor > li > * > span:not(.valor):not(.ic-bola) { font-size: .875rem; line-height: 1.35; }
+.mais-pedidos .lista.com-valor { margin-top: .25rem; }
+.so-leitor { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* a faixa do resumo: o número que importa grande, os contadores numa linha só */
+.faixa { display: grid; gap: 0; padding: .5rem .75rem; margin: 0 0 .75rem; border-radius: 12px; background: var(--primaria-cont); color: var(--na-primaria-cont); }
+.faixa-total { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; }
+.faixa-total span { font-size: .875rem; }
+.faixa-total strong { font-size: 1.6rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.faixa p { margin: 0; font-size: .875rem; }
+.faixa .ic { color: inherit; }
+/* filtros: o tipo em pílulas numa fileira (radio de verdade, rótulo de 48px), a rota num select ao lado do rótulo */
+.filtros { display: grid; gap: .5rem; margin-bottom: .5rem; grid-template-columns: none; }
+.pilulas { display: flex; gap: .375rem; border: 0; padding: 0; margin: 0; overflow-x: auto; }
+.pilulas input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; min-height: 0; }
+.pilulas label { display: inline-flex; align-items: center; flex: none; min-height: 48px; padding: 0 .75rem; font-size: .9375rem; border-radius: 999px;
+  border: 1px solid var(--borda); color: var(--texto); font-weight: 600; cursor: pointer; }
+.pilulas input:checked + label { background: var(--primaria); border-color: var(--primaria); color: var(--na-primaria); }
+.pilulas input:focus-visible + label { outline: 3px solid #0b57d0; outline-offset: 2px; }
+.filtro-rota { display: flex; align-items: center; gap: .75rem; }
+.filtro-rota label { font-weight: 600; }
+.filtro-rota select { flex: 1; min-width: 0; }
+.t-lista { font-size: 1rem; margin: .75rem 0 .5rem; }
+/* a pendência: o nome e o valor na 1ª linha; o resto do valor e a situação, a rota e há quanto tempo embaixo do nome;
+   a ação, pequena (48px de altura), à direita das duas linhas de baixo */
+.lista.com-valor > li:is(.pendencia, .despesa) > div { grid-template-columns: 1fr auto; column-gap: .5rem; }
+.lista.com-valor > li:is(.pendencia, .despesa) > div > * { grid-column: 1; }
+.lista.com-valor > li:is(.pendencia, .despesa) > div > .nome { grid-row: 1; align-self: start; margin: -.5rem 0; }
+.sem-quebra { white-space: nowrap; }
+.t-lista .ajuda { font-weight: 400; }
+.lista.com-valor > li:is(.pendencia, .despesa) > div > .valor { grid-column: 2; grid-row: 1; white-space: nowrap; font-weight: 400; }
+.lista.com-valor > li:is(.pendencia, .despesa) > div > .de { grid-row: 2; color: var(--texto-2); font-size: .875rem; }
+.lista.com-valor > li:is(.pendencia, .despesa) > div > .detalhe { grid-row: 3; }
+.lista.com-valor > li:is(.pendencia, .despesa) > div > .receber, .lista.com-valor > li:is(.pendencia, .despesa) > div > .confirmar-pix { grid-column: 2; grid-row: 2 / span 2;
+  justify-self: end; align-self: end; margin: 0; }
+.lista.com-valor > li:is(.pendencia, .despesa) > div > .receber[open] { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; }
+.botao.pequeno, .receber summary { min-height: 48px; padding: 0 .875rem; width: auto; }
+.receber[open] summary { margin: .25rem 0 .5rem auto; }
+.faixa p .ic { margin-right: .3em; }
+.botao.pequeno { border-color: var(--primaria); }
+/* a troca de água avariada no pedido: atrás de um toque, pra não alongar o pedido comum */
+.troca { margin: 0 0 1rem; }
+.troca summary { display: flex; align-items: center; min-height: 48px; padding: 0 1rem; border-radius: 12px;
+  border: 1px solid var(--borda); color: var(--primaria); font-weight: 600; cursor: pointer; }
+.troca[open] summary { margin-bottom: .5rem; }
+/* despesas a pagar: o título de cada faixa com o total à direita; a linha no mesmo desenho da pendência */
+.t-faixa { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-top: 1rem; }
+.t-faixa strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#ir-lancar { margin-bottom: .25rem; }
+/* "repete todo mês": a caixa nativa na cor da marca (guia web: forms, accent-color), o rótulo inteiro é o alvo de 48px */
+.marcar { display: flex; align-items: center; gap: .75rem; min-height: 48px; margin: -.5rem 0 .75rem; font-weight: 600; cursor: pointer; }
+.marcar input { width: 1.5rem; height: 1.5rem; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--primaria); }
+#form-despesa .botao:not(.primario) { width: 100%; }
+.lista.com-valor > li.despesa > div > .nome { margin: 0; align-self: start; }
+/* atalhos do topo (dono e financeiro): a DRE e as despesas, dois botões pequenos numa fileira, sem empurrar a lista */
+.atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: -.5rem 0 .75rem; }
+.atalhos .botao { flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; font-size: .875rem; padding: 0 .625rem; }
+.atalhos .ic { margin-right: .3em; }
+/* a DRE: uma linha por conta, valor à direita; o subtotal em negrito com fundo; o resultado em destaque */
+.lista.dre > li > div { grid-template-columns: 1fr auto; column-gap: .5rem; }
+.lista.dre > li > div > * { grid-column: 1; }
+.lista.dre > li > div > .nome { grid-column: 1; grid-row: 1; font-weight: 400; align-self: start; }
+.lista.dre > li > div > .valor { grid-column: 2; grid-row: 1; max-width: none; white-space: nowrap; font-weight: 600; }
+.lista.dre > li > div > .de { grid-column: 1 / -1; grid-row: 2; color: var(--texto-2); }
+.lista.dre > li.subtotal > div { background: #eef2f8; }
+.lista.dre > li.subtotal .nome { font-weight: 700; }
+.lista.dre > li.resultado > div { background: var(--sucesso); color: var(--sucesso-texto); }
+.lista.dre > li.resultado .nome, .lista.dre > li.resultado .valor { font-weight: 700; font-size: 1.1rem; color: inherit; }
+.lista.dre > li.resultado .de { color: inherit; }
+.lista.dre > li.resultado.prejuizo > div { background: #fde7e7; color: var(--erro); }
+.faixa.prejuizo { background: #fde7e7; color: #7a1010; }
+#filtro-dre .filtro-rota label { min-width: 4.5rem; }
+/* o confronto da volta: o resultado na faixa do topo (verde quando bate, vermelho quando não), a tabela lado a lado */
+.faixa.bate { background: var(--sucesso); color: var(--sucesso-texto); }
+.faixa.nao-bate { background: #fde7e7; color: #7a1010; }
+.faixa h2.faixa-total { margin: 0; font-size: 1.125rem; display: block; }
+.lado-a-lado { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0 0 1rem; background: var(--cartao); font-size: .875rem; font-variant-numeric: tabular-nums;
+  border: 1px solid #c1c7ce; border-radius: 12px; }
+.lado-a-lado th, .lado-a-lado td { padding: .5rem .25rem; border-bottom: 1px solid #e1e2e8; text-align: right; }
+.lado-a-lado thead th { font-weight: 600; color: var(--texto-2); font-size: .75rem; }
+.lado-a-lado th[scope=row], .lado-a-lado thead th:first-child { text-align: left; font-weight: 600; }
+.lado-a-lado th:first-child { width: 26%; overflow-wrap: anywhere; }
+.lado-a-lado thead th:nth-child(2), .lado-a-lado thead th:nth-child(3) { width: 23%; }
+.lado-a-lado th:last-child, .lado-a-lado td:last-child { width: 28%; }
+.lado-a-lado tr.nao-bate { background: #fde7e7; }
+.lado-a-lado .selo .ic { margin-right: .2em; }
+.de-onde .t-lista { margin-top: 0; }
+.lado-a-lado td small { display: block; font-size: .75rem; color: var(--texto-2); }
+/* rotas do conferente e do motorista: uma ação por rota, pequena, à direita da linha */
+.lista.com-acao > li > a > :not(.ic-bola):not(.acao):not(.nome):not(.valor) { grid-column: 2; }
+.lista.com-acao > li > a > .nome { grid-column: 2 / -1; }
+.lista.com-acao > li > a > .acao { grid-column: 3; grid-row: 2 / span 2; align-self: center; justify-self: end; display: inline-flex; align-items: center; min-height: 40px;
+  padding: 0 .75rem; border-radius: 999px; border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; font-size: .875rem; white-space: nowrap; }
+.lista.com-acao .nome { font-weight: 700; }
+.faixa-total strong span { font-size: inherit; }
+.lista.com-acao.fin > li > a > .nome { grid-column: 2; }
+.lista.com-acao > li > a > .acao.principal { background: var(--primaria); color: var(--na-primaria); }
+/* conferência da volta: o número contado grande; o botão de gravar fica no alcance do polegar enquanto se conta */
+.contador input { font-size: 1.375rem; font-weight: 700; }
+#form-volta > button[type=submit] { position: sticky; bottom: .5rem; z-index: 1; box-shadow: 0 2px 8px rgb(0 0 0 / .2); }
+
+.atalhos .botao:nth-child(3) { grid-column: 1 / -1; }
+/* desempenho: as abas (links com endereço), os avisos em frase e o ranking em linhas (o toque abre o detalhe da rota
+   ou a conta do cliente); a 327px cada linha tem posição, nome, valor à direita e os números-chave embaixo */
+.abas { display: flex; gap: 0; margin: 0 0 .75rem; border-bottom: 1px solid #c1c7ce; }
+.abas a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; text-decoration: none; color: var(--texto-2);
+  font-weight: 600; border-bottom: 3px solid transparent; }
+.abas a[aria-current="page"] { color: var(--primaria); border-bottom-color: var(--primaria); }
+.avisos-desempenho { margin: 0 0 .75rem; padding: .5rem .75rem; border-radius: 12px; background: var(--aviso); color: var(--aviso-texto); font-size: .9375rem; }
+.avisos-desempenho ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .375rem; }
+.avisos-desempenho li { display: grid; grid-template-columns: 1.25rem 1fr; gap: .375rem; align-items: start; overflow-wrap: anywhere; }
+.avisos-desempenho a { color: inherit; display: inline-block; min-height: 24px; }
+.avisos-desempenho .ic, .sem-aviso .ic { width: 20px; height: 20px; color: inherit; }
+.avisos-desempenho details summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.sem-aviso { display: flex; gap: .375rem; align-items: center; color: var(--texto-2); }
+.lista.ranking { list-style: none; padding: 0; gap: 0; background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; }
+.lista.ranking > li + li { border-top: 1px solid #e1e2e8; }
+.ranking > li > details > summary, .ranking > li > a { display: grid; grid-template-columns: 2rem 1fr auto; gap: .125rem .5rem; align-items: baseline;
+  padding: .625rem .75rem; min-height: 48px; cursor: pointer; list-style: none; color: inherit; text-decoration: none; }
+.ranking summary::-webkit-details-marker { display: none; }
+.ranking .pos { grid-row: 1; font-weight: 700; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.ranking .nome { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
+.ranking .valor { grid-column: 3; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ranking .chaves { grid-column: 2 / -1; font-size: .875rem; line-height: 1.35; color: var(--texto-2); }
+.ranking .chaves .ic { width: 16px; height: 16px; vertical-align: -3px; color: var(--aviso-texto); }
+.ranking details[open] summary { background: var(--superficie); }
+.ranking dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; margin: 0; padding: .25rem .75rem .75rem 3.25rem; font-size: .875rem; }
+.ranking dt { color: var(--texto-2); }
+.ranking dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+/* ── acesso por PIN: a entrada, quem está no topo, as pessoas ── */
+.quem { display: inline-flex; align-items: center; gap: .5rem; margin-left: auto; font-size: .875rem; }
+.sair { min-height: 44px; padding: 0 .875rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.7); background: transparent;
+  color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.capa-entrada { grid-template-columns: 5.5rem 1fr; justify-items: start; align-items: center; column-gap: .75rem; text-align: left; margin: .25rem 0 1rem; }
+.capa-entrada img:first-child, .capa-inicio img:first-child { width: 100%; }
+.capa-entrada p { font-size: .9375rem; }
+.capa-inicio { grid-template-columns: 5.5rem 1fr; justify-items: start; align-items: center; column-gap: .75rem; text-align: left; margin: .25rem 0 .75rem; }
+.capa-inicio .ramo { grid-column: 1 / -1; max-height: 5.5rem; width: auto; justify-self: center; }
+.capa-inicio p, .capa-entrada p { font-size: .9375rem; }
+#form-entrar h1 { font-size: 1.25rem; margin-top: 0; }
+#pin, [name=pin] { font-size: 1.5rem; letter-spacing: .35em; font-variant-numeric: tabular-nums; }
+.pins-demo { margin: 0 0 1rem; color: var(--texto-2); font-size: .9375rem; }
+.pins-demo summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; color: var(--primaria); font-weight: 600; }
+.lista.pessoas > li > div { grid-template-columns: 1fr auto; padding: .5rem .75rem; }
+.lista.pessoas > li > div > .nome { grid-column: 1; }
+.lista.pessoas > li > div > :not(.nome):not(.valor) { grid-column: 1 / -1; }
+.lista.pessoas .inativa { opacity: .7; }
+.mudar summary { min-height: 48px; display: inline-flex; align-items: center; cursor: pointer; color: var(--primaria); font-weight: 600; }
+.marcar { display: flex; align-items: center; gap: .5rem; min-height: 48px; }
+.marcar input { width: 22px; height: 22px; }
+/* ── polimento: o pedido com o vale como ação secundária, a foto sem o botão nativo, uma cor de destaque só ── */
+.etapa { margin: -.25rem 0 .75rem; font-size: .9375rem; }
+.lancar-vale > summary { list-style: none; width: 100%; margin-bottom: .75rem; }
+.lancar-vale > summary::-webkit-details-marker { display: none; }
+.lancar-vale[open] > summary { display: none; }
+.botao.secundario { width: 100%; margin-bottom: .5rem; border-color: var(--primaria); }
+.arquivo-oculto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.campo .rotulo { font-weight: 600; }
+.botao.foto { width: 100%; gap: .5rem; border-style: dashed; border-color: var(--primaria); }
+.arquivo-oculto:focus-visible + .botao.foto { outline: 3px solid var(--primaria); outline-offset: 2px; }
+.cartao.fechado { background: var(--cartao); }
+.faixa.bate, .faixa.nao-bate { background: var(--cartao); color: var(--texto); border: 1px solid #c1c7ce; }
+.faixa.nao-bate h2 { color: var(--erro); }
+.lista .selo-pago, .selo-pago { color: var(--texto-2); }
+/* quem cobrar: receber é a ação mais frequente, o maior alvo da linha */
+.receber summary { background: var(--primaria); color: var(--na-primaria); border-color: var(--primaria); min-height: 52px; padding: 0 1.25rem; font-size: 1rem; }
+.receber summary .ic { color: currentColor; }
+/* com alguém no sistema, o topo fica em duas linhas a 327px: a marca e quem está (o título da tela já diz onde) */
+.topo:has(.quem:not([hidden])) .topo-sub { display: none; }
+.quem { margin-left: 0; }
+@media (min-width: 30rem) { .quem { margin-left: auto; } }
+/* clientes e preços */
+#preco-cliente { display: block; font-size: .875rem; }
+.lista.clientes-lista > li > div { grid-template-columns: 1fr auto; padding: .5rem .75rem; }
+.lista.clientes-lista > li > div > .nome { grid-column: 1; min-height: 44px; display: inline-flex; align-items: center; }
+.lista.clientes-lista > li > div > .valor { grid-column: 2; font-size: .875rem; }
+.lista.clientes-lista > li > div > :not(.nome):not(.valor) { grid-column: 1 / -1; }
+.link-equipe { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .8125rem; user-select: all; }

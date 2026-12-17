@@ -3,6 +3,27 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-17 16:40 — Acesso por PIN, resto do polimento e o banco na planilha do Google (Dev + Teste)
+
+- **Pedido do dono:** "termina só o desenvolvimento do app e vamos colocar o banco de dados no google sheets, servindo o
+  mesmo site gratuito do github"; e "apaga os dados fictícios e preenche o máximo que puder com essas bases antigas".
+- **Entrou:**
+  - **Acesso por PIN** (`public/shared/acesso.js`): dono, financeiro, conferente e motorista; PIN de 4 a 6 números (sem
+    1111 nem 1234), 5 erros seguram 1 minuto; o motorista só vê e lança na rota dele; cada lançamento guarda quem fez
+    (`quem_id`) e as telas mostram o nome. Tela de entrar, primeiro acesso (o dono cria o PIN dele), cadastro da equipe.
+  - **Polimento** da lista do juiz cego: início com a frase do que é e os 4 papéis; pedido numa linha, "Novo vale"
+    secundário, botão de foto em português; saldo anterior com a data; caixa fechado e confronto com uma cor só.
+  - **Clientes e preços** (`public/shared/clientes.js`, `public/js/clientes.js`): busca, sem rota primeiro, rota e preço
+    combinado por cliente; o pedido usa o preço do cliente.
+  - **Banco na planilha** (`planilha/Codigo.gs`, `public/js/planilha.js`, `npm run sistema` → `docs/sistema/`): o
+    passo a passo do dono em `docs/planilha.md`. `docs/app/` continua a demonstração.
+  - **Migração** (`scripts/migrar_bases.py`): 3 bases → 247 clientes (7 grafias juntadas), preço mais recente de
+    cada um, 5.434 vendas no histórico (2026-05-02 a 2026-07-31). As bases não têm rota: todos entram sem rota.
+- **Prova:** `node loop/cli.js verificar` verde; testes "motorista não abre o caixa da empresa", "planilha: dois
+  celulares gravando não apagam um ao outro", e2e "a tela inicial diz o que é no topo e tem uma ação principal sem
+  rolar". O caso congelado `pedido-com-vazios` agora entra com o PIN do motorista (congelado de novo: o corpo ganhou
+  telefone e preços).
+
 ## 2026-12-17 10:52 — Desempenho das rotas e dos clientes (Dev + Teste)
 
 - **Pedido do dono** (`produto.decidido_pelo_dono.gestao` e `.desempenho`): "uma visão de performance pra entender os

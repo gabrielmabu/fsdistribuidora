@@ -11,6 +11,7 @@ const despesas = require("./e2e-despesas.js");
 const resultado = require("./e2e-resultado.js");
 const desempenho = require("./e2e-desempenho.js");
 const acesso = require("./e2e-acesso.js");
+const planilha = require("./e2e-planilha.js");
 
 let falhas = 0;
 function conferir(nome, ok) {
@@ -467,6 +468,9 @@ async function tarefaPedido(pagina, base, rotulo) {
     srv2.close();
     require("node:fs").rmSync(pasta, { recursive: true, force: true });
   }
+
+  // 5. o sistema de verdade no Pages, com o banco na planilha Google
+  await planilha(navegador, ouvir, conferir);
 
   conferir("nenhum erro de JavaScript na página", errosJs.length === 0);
   if (errosJs.length) console.log(errosJs);

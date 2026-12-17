@@ -356,3 +356,10 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .topo:has(.quem:not([hidden])) .topo-sub { display: none; }
 .quem { margin-left: 0; }
 @media (min-width: 30rem) { .quem { margin-left: auto; } }
+/* clientes e preços */
+#preco-cliente { display: block; font-size: .875rem; }
+.lista.clientes-lista > li > div { grid-template-columns: 1fr auto; padding: .5rem .75rem; }
+.lista.clientes-lista > li > div > .nome { grid-column: 1; min-height: 44px; display: inline-flex; align-items: center; }
+.lista.clientes-lista > li > div > .valor { grid-column: 2; font-size: .875rem; }
+.lista.clientes-lista > li > div > :not(.nome):not(.valor) { grid-column: 1 / -1; }
+.link-equipe { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .8125rem; user-select: all; }

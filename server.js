@@ -10,6 +10,7 @@ require("./public/shared/cobranca.js");
 require("./public/shared/despesas.js");
 require("./public/shared/resultado.js");
 require("./public/shared/desempenho.js");
+require("./public/shared/clientes.js");
 require("./public/shared/acesso.js");
 const { randomBytes } = require("node:crypto");
 

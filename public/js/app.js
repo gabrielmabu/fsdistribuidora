@@ -264,7 +264,7 @@
           ${TROCAS.map(([k, nome]) => contador(k, nome, 0, MAX.pedido, "alerta")).join("")}
         </fieldset>
       </details>
-      <p class="total">Total do pedido: <strong id="total">${reais(0)}</strong></p>
+      <p class="total">Total do pedido: <strong id="total">${reais(0)}</strong><span class="ajuda" id="preco-cliente"></span></p>
       <fieldset><legend>Pagamento</legend>
         <div class="opcoes">
           <label><input type="radio" name="tipo" value="total" checked> Pagou tudo</label>
@@ -287,10 +287,12 @@
 
   function ligarPedido(d) {
     const form = $("#form-pedido");
-    let precos = { crystal: 1400, iaia: 1200 };
-    api("GET", "api/produtos").then((p) => { p.produtos.forEach((x) => { precos[x.id] = x.preco_centavos; }); atualizar(); }).catch(() => {});
+    // o preço de cada cliente (o combinado com ele ou o da tabela) vem junto da lista de clientes da rota
+    const precoDe = () => { const c = d.clientes.find((x) => String(x.id) === form.elements.cliente_id.value); return c ? c.precos : null; };
     const atualizar = () => {
-      $("#total").textContent = reais(num(form, "crystal") * precos.crystal + num(form, "iaia") * precos.iaia);
+      const p = precoDe();
+      $("#total").textContent = p ? reais(num(form, "crystal") * p.crystal + num(form, "iaia") * p.iaia) : reais(0);
+      $("#preco-cliente").textContent = p ? `Preço deste cliente: Crystal ${reais(p.crystal)} · Iaiá ${reais(p.iaia)}` : "";
       const tipo = form.elements.tipo.value;
       $("#formas").hidden = tipo === "fiado";
       $("#campo-valor").hidden = tipo !== "parcial";
@@ -522,13 +524,16 @@
 
   // quem abre cada tela (a API confere de novo: public/shared/acesso.js); o motorista só a própria rota
   const GESTAO = ["dono", "financeiro"];
-  const PODE = { financeiro: GESTAO, pendencias: GESTAO, despesas: GESTAO, dre: GESTAO, desempenho: GESTAO, pessoas: ["dono"],
+  const PODE = { clientes: GESTAO, financeiro: GESTAO, pendencias: GESTAO, despesas: GESTAO, dre: GESTAO, desempenho: GESTAO, pessoas: ["dono"],
     conferente: ["dono", "financeiro", "conferente"], motorista: ["dono", "motorista"] };
 
   // ── roteador ────────────────────────────────────────────────────────────────────
   async function rotear() {
     const partes = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
     try {
+      if (window.MODO === "planilha" && (partes[0] === "conectar" || !window.Planilha.url())) {
+        mostrarQuem(null); window.TelasEntrada.conectar(FS, partes[0] === "conectar" ? partes.slice(1).join("/") : ""); document.body.dataset.pronto = "#/conectar"; return;
+      }
       const eu = window.sessao.pessoa();
       mostrarQuem(eu);
       if (!eu || partes[0] === "entrar") { await window.TelasEntrada.entrar(FS, partes[0] === "entrar" ? "#/" : location.hash || "#/"); document.body.dataset.pronto = "#/entrar"; return; }
@@ -539,6 +544,7 @@
       }
       if (!partes.length) { if (!window.TelasEntrada.inicio(FS)) return; }
       else if (partes[0] === "pessoas") await window.TelasEntrada.pessoas(FS);
+      else if (partes[0] === "clientes") await window.TelasClientes.lista(FS);
       else if (eu.papel === "motorista" && partes[0] === "motorista" && !partes[1]) { location.replace(`#/motorista/${eu.rota_id}`); return; }
       else if (partes[0] === "motorista" && !partes[1]) await escolherRota("motorista");
       else if (partes[0] === "motorista" && partes[2] === "cliente-novo") clienteNovo(Number(partes[1]));

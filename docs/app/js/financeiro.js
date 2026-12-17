@@ -73,7 +73,7 @@
     const dif = diferenca(fs, f.diferenca_centavos);
     const hora = new Date(f.fechado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     return `
-    <section class="cartao ${f.diferenca_centavos === 0 ? "sucesso" : "aviso"}" aria-labelledby="t-fechado">
+    <section class="cartao fechado" aria-labelledby="t-fechado">
       ${fs.ramo("pequeno")}
       <h2 id="t-fechado">${fs.ic(dif.icone)}Caixa fechado${f.diferenca_centavos === 0 ? ": bate" : ""}</h2>
       <table class="confronto">
@@ -85,7 +85,7 @@
       </table>
       ${f.observacao ? `<p><strong>Observação:</strong> ${fs.esc(f.observacao)}</p>` : ""}
       <p id="proximo-passo"><strong>${f.diferenca_centavos === 0 ? "Nada a fazer: o caixa bateu." : `Agora: acertar ${f.diferenca_centavos < 0 ? "a falta" : "a sobra"} de ${fs.reais(Math.abs(f.diferenca_centavos))} com ${fs.esc(motorista)} antes da rota de amanhã.`}</strong></p>
-      <p>Fechado às ${hora}. A rota não aceita mais pedido nem vale hoje.</p>
+      <p>Fechado às ${hora}${f.quem ? ` por ${fs.esc(f.quem)}` : ""}. A rota não aceita mais pedido nem vale hoje.</p>
     </section>`;
   }
 

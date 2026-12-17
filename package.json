@@ -8,7 +8,8 @@
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
     "e2e": "node --disable-warning=ExperimentalWarning test/e2e.js",
     "demo": "node scripts/demo.js",
-    "loop": "node loop/cli.js"
+    "loop": "node loop/cli.js",
+    "sistema": "node scripts/sistema.js"
   },
   "engines": {
     "node": ">=22.5"

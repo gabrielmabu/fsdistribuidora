@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Os ícones da F.S. Distribuidora: desenhados no projeto (sem biblioteca de terceiros), 24x24, traço 2px de
+       cantos redondos e currentColor (o azul #0a56bd da logo vem do CSS). As telas usam cada um pelo id, com caminho
+       relativo e da mesma origem (servidor e demonstração no Pages), sempre decorativo (aria-hidden) ao lado do texto. -->
+  <!-- garrafão retornável de 20L: tampa, gargalo, ombro e o corpo com os anéis -->
+  <symbol id="ic-garrafao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 2h4v3h-4z"/>
+    <path d="M10 5v1.5C7 7.5 5.5 9.5 5.5 12v7A3 3 0 0 0 8.5 22h7a3 3 0 0 0 3-3v-7c0-2.5-1.5-4.5-4.5-5.5V5"/>
+    <path d="M5.5 13.5h13M5.5 18h13"/>
+  </symbol>
+  <!-- caminhão da rota: baú, cabine e as duas rodas -->
+  <symbol id="ic-caminhao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 17V5H2v12h2.5"/>
+    <path d="M14 9h4l4 4.5V17h-2.5M9.5 17h5"/>
+    <circle cx="7" cy="17.5" r="2.5"/>
+    <circle cx="17" cy="17.5" r="2.5"/>
+  </symbol>
+  <!-- prancheta do conferente, com o visto -->
+  <symbol id="ic-prancheta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/>
+    <rect x="9" y="2" width="6" height="4" rx="1"/>
+    <path d="m9 14 2 2 4-4.5"/>
+  </symbol>
+  <!-- dinheiro: a cédula (o caixa do financeiro) -->
+  <symbol id="ic-dinheiro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="6" width="20" height="12" rx="2"/>
+    <circle cx="12" cy="12" r="2.5"/>
+    <path d="M6 12h.01M18 12h.01"/>
+  </symbol>
+  <!-- o dono: pessoa com a pasta de cobrança -->
+  <symbol id="ic-dono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="10" cy="7" r="4"/>
+    <path d="M3 21v-1a6 6 0 0 1 9.5-4.9"/>
+    <rect x="15" y="15" width="7" height="6" rx="1"/>
+    <path d="M17 15v-1.5h3V15"/>
+  </symbol>
+  <!-- pix: pagamento instantâneo (losango com a seta de ida e volta, sem a marca oficial) -->
+  <symbol id="ic-pix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.5 21.5 12 12 21.5 2.5 12Z"/>
+    <path d="M8.5 10.5h6l-2-2M15.5 13.5h-6l2 2"/>
+  </symbol>
+  <!-- recibo: o vale do motorista -->
+  <symbol id="ic-recibo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 2.5h14v19l-2.5-1.5-2.3 1.5-2.2-1.5-2.2 1.5L7.5 20 5 21.5Z"/>
+    <path d="M9 7.5h6M9 11.5h6M9 15.5h3.5"/>
+  </symbol>
+  <!-- câmera: a foto do comprovante -->
+  <symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
+    <circle cx="12" cy="13" r="3.5"/>
+  </symbol>
+  <!-- cliente: a casa (o ponto de entrega) -->
+  <symbol id="ic-cliente" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 11 12 3.5l9 7.5"/>
+    <path d="M5 9.5V21h14V9.5"/>
+    <path d="M10 21v-6h4v6"/>
+  </symbol>
+  <!-- alerta: diferença, faltando, avariada -->
+  <symbol id="ic-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.3 3.8 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/>
+    <path d="M12 9v4.5M12 17.5h.01"/>
+  </symbol>
+  <!-- certo: bate, pago, confirmado -->
+  <symbol id="ic-certo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9.5"/>
+    <path d="m8 12.5 2.8 2.8L16.5 9"/>
+  </symbol>
+  <!-- relógio: a receber, desde quando -->
+  <symbol id="ic-relogio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9.5"/>
+    <path d="M12 7v5l3.5 2"/>
+  </symbol>
+  <!-- os tipos de vale: combustível, diária, almoço e reparo mecânico -->
+  <symbol id="ic-combustivel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/>
+    <path d="M14 8h1.5a2 2 0 0 1 2 2v5.5a1.5 1.5 0 0 0 3 0V8.5L18 6"/>
+  </symbol>
+  <symbol id="ic-diaria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="5" width="18" height="16" rx="2"/>
+    <path d="M3 10h18M8 3v4M16 3v4M8 14.5h3"/>
+  </symbol>
+  <symbol id="ic-almoco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18"/>
+    <path d="M19 21V3c-2.5 1.5-4 4.5-4 9h4"/>
+  </symbol>
+  <symbol id="ic-reparo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.5 3.5a5 5 0 0 0-5.3 6.8L3 16.5V21h4.5l6.2-6.2a5 5 0 0 0 6.8-5.3l-3 3-3.5-1-1-3.5Z"/>
+  </symbol>
+  <!-- resultado: as barras do mês e a linha que sobe (a DRE) -->
+  <symbol id="ic-resultado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 21h18"/>
+    <path d="M6 17v-4M11 17v-7M16 17v-5"/>
+    <path d="M4 9l5-4 4 3 7-5"/>
+  </symbol>
+</svg>

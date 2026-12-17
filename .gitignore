@@ -3,3 +3,4 @@ node_modules/
 *.db-*
 demo/
 demo-e2e/
+sistema-e2e/

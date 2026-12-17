@@ -314,3 +314,52 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .ranking dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; margin: 0; padding: .25rem .75rem .75rem 3.25rem; font-size: .875rem; }
 .ranking dt { color: var(--texto-2); }
 .ranking dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+/* ── acesso por PIN: a entrada, quem está no topo, as pessoas ── */
+.quem { display: inline-flex; align-items: center; gap: .5rem; margin-left: auto; font-size: .875rem; }
+.sair { min-height: 44px; padding: 0 .875rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.7); background: transparent;
+  color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.capa-entrada { grid-template-columns: 5.5rem 1fr; justify-items: start; align-items: center; column-gap: .75rem; text-align: left; margin: .25rem 0 1rem; }
+.capa-entrada img:first-child, .capa-inicio img:first-child { width: 100%; }
+.capa-entrada p { font-size: .9375rem; }
+.capa-inicio { grid-template-columns: 5.5rem 1fr; justify-items: start; align-items: center; column-gap: .75rem; text-align: left; margin: .25rem 0 .75rem; }
+.capa-inicio .ramo { grid-column: 1 / -1; max-height: 5.5rem; width: auto; justify-self: center; }
+.capa-inicio p, .capa-entrada p { font-size: .9375rem; }
+#form-entrar h1 { font-size: 1.25rem; margin-top: 0; }
+#pin, [name=pin] { font-size: 1.5rem; letter-spacing: .35em; font-variant-numeric: tabular-nums; }
+.pins-demo { margin: 0 0 1rem; color: var(--texto-2); font-size: .9375rem; }
+.pins-demo summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; color: var(--primaria); font-weight: 600; }
+.lista.pessoas > li > div { grid-template-columns: 1fr auto; padding: .5rem .75rem; }
+.lista.pessoas > li > div > .nome { grid-column: 1; }
+.lista.pessoas > li > div > :not(.nome):not(.valor) { grid-column: 1 / -1; }
+.lista.pessoas .inativa { opacity: .7; }
+.mudar summary { min-height: 48px; display: inline-flex; align-items: center; cursor: pointer; color: var(--primaria); font-weight: 600; }
+.marcar { display: flex; align-items: center; gap: .5rem; min-height: 48px; }
+.marcar input { width: 22px; height: 22px; }
+/* ── polimento: o pedido com o vale como ação secundária, a foto sem o botão nativo, uma cor de destaque só ── */
+.etapa { margin: -.25rem 0 .75rem; font-size: .9375rem; }
+.lancar-vale > summary { list-style: none; width: 100%; margin-bottom: .75rem; }
+.lancar-vale > summary::-webkit-details-marker { display: none; }
+.lancar-vale[open] > summary { display: none; }
+.botao.secundario { width: 100%; margin-bottom: .5rem; border-color: var(--primaria); }
+.arquivo-oculto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.campo .rotulo { font-weight: 600; }
+.botao.foto { width: 100%; gap: .5rem; border-style: dashed; border-color: var(--primaria); }
+.arquivo-oculto:focus-visible + .botao.foto { outline: 3px solid var(--primaria); outline-offset: 2px; }
+.cartao.fechado { background: var(--cartao); }
+.faixa.bate, .faixa.nao-bate { background: var(--cartao); color: var(--texto); border: 1px solid #c1c7ce; }
+.faixa.nao-bate h2 { color: var(--erro); }
+.lista .selo-pago, .selo-pago { color: var(--texto-2); }
+/* quem cobrar: receber é a ação mais frequente, o maior alvo da linha */
+.receber summary { background: var(--primaria); color: var(--na-primaria); border-color: var(--primaria); min-height: 52px; padding: 0 1.25rem; font-size: 1rem; }
+.receber summary .ic { color: currentColor; }
+/* com alguém no sistema, o topo fica em duas linhas a 327px: a marca e quem está (o título da tela já diz onde) */
+.topo:has(.quem:not([hidden])) .topo-sub { display: none; }
+.quem { margin-left: 0; }
+@media (min-width: 30rem) { .quem { margin-left: auto; } }
+/* clientes e preços */
+#preco-cliente { display: block; font-size: .875rem; }
+.lista.clientes-lista > li > div { grid-template-columns: 1fr auto; padding: .5rem .75rem; }
+.lista.clientes-lista > li > div > .nome { grid-column: 1; min-height: 44px; display: inline-flex; align-items: center; }
+.lista.clientes-lista > li > div > .valor { grid-column: 2; font-size: .875rem; }
+.lista.clientes-lista > li > div > :not(.nome):not(.valor) { grid-column: 1 / -1; }
+.link-equipe { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .8125rem; user-select: all; }

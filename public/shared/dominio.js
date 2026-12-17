@@ -19,7 +19,7 @@
   CREATE TABLE IF NOT EXISTS produtos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco_centavos INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS rotas (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, placa TEXT NOT NULL, motorista TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS clientes (
-    id INTEGER PRIMARY KEY, nome TEXT NOT NULL, rota_id INTEGER NOT NULL REFERENCES rotas(id),
+    id INTEGER PRIMARY KEY, nome TEXT NOT NULL, rota_id INTEGER REFERENCES rotas(id),
     endereco TEXT NOT NULL DEFAULT '', telefone TEXT NOT NULL DEFAULT '',
     comodato_inicial_crystal INTEGER NOT NULL DEFAULT 0, comodato_inicial_iaia INTEGER NOT NULL DEFAULT 0);
   CREATE TABLE IF NOT EXISTS viagens (
@@ -62,6 +62,8 @@
     EXTENSOES.forEach((x) => { if (x.esquema) db.exec(x.esquema); });
     // as colunas que entraram depois (a troca de avariada, quem lançou…): o banco que já existia ganha aqui
     const colunas = TROCAS.map((col) => ["pedidos", col, "INTEGER NOT NULL DEFAULT 0"]);
+    // o preço combinado com cada cliente (vazio: o preço da tabela de produtos)
+    colunas.push(["clientes", "preco_crystal_centavos", "INTEGER"], ["clientes", "preco_iaia_centavos", "INTEGER"]);
     EXTENSOES.forEach((x) => (x.colunas || []).forEach((c) => colunas.push(c)));
     const tem = {};
     colunas.forEach(([tabela, col, tipo]) => {
@@ -216,6 +218,13 @@
     return p;
   }
 
+  // o preço de cada marca pra esse cliente: o combinado com ele ou, sem combinado, o da tabela
+  function precosDoCliente(db, cliente) {
+    const p = precos(db);
+    MARCAS.forEach((m) => { const x = cliente[`preco_${m.id}_centavos`]; if (x != null && x !== "") p[m.id] = Number(x); });
+    return p;
+  }
+
   function lancarPedido(db, rotaId, c) {
     rotaOuRecusa(db, rotaId);
     const data = dataValida(c.data);
@@ -235,7 +244,7 @@
     const v = viagemDoDia(db, Number(rotaId), data, true);
     caixaAberto(db, v, "pedido");
     if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: não dá mais pra lançar pedido nela hoje.", 409);
-    const p = precos(db);
+    const p = precosDoCliente(db, cliente);
     const total = q.crystal * p.crystal + q.iaia * p.iaia;
     const pg = c.pagamento || {};
     let forma = pg.forma || "dinheiro", recebido = 0, situacao;
@@ -273,7 +282,7 @@
 
   // a conta corrente de garrafões: o que já estava com o cliente + o que entrou cheio − o vazio que voltou
   function contaDoCliente(db, id) {
-    const c = db.get("SELECT c.*, r.nome AS rota FROM clientes c JOIN rotas r ON r.id = c.rota_id WHERE c.id = ?", [Number(id)]);
+    const c = db.get("SELECT c.*, COALESCE(r.nome, 'Sem rota') AS rota FROM clientes c LEFT JOIN rotas r ON r.id = c.rota_id WHERE c.id = ?", [Number(id)]);
     if (!c) throw new Recusa("Esse cliente não existe.", 404);
     // recebido_centavos é o que entrou na porta; o que o dono ou o financeiro receberam depois mora em recebimentos
     const mov = db.all(`SELECT p.id, v.data, p.crystal, p.iaia, p.vazios_crystal, p.vazios_iaia, p.total_centavos, p.situacao, p.forma,
@@ -290,7 +299,8 @@
         entregue_crystal: m.crystal, entregue_iaia: m.iaia, vazios_crystal: m.vazios_crystal, vazios_iaia: m.vazios_iaia,
         saldo_crystal: saldo.crystal, saldo_iaia: saldo.iaia, situacao: m.situacao });
     });
-    return { id: c.id, nome: c.nome, endereco: c.endereco, rota_id: c.rota_id, rota: c.rota, comodato: saldo, devendo_centavos: devendo, extrato };
+    return { id: c.id, nome: c.nome, endereco: c.endereco, telefone: c.telefone, rota_id: c.rota_id, rota: c.rota, comodato: saldo, devendo_centavos: devendo, extrato,
+      precos: precosDoCliente(db, c), preco_combinado: { crystal: c.preco_crystal_centavos, iaia: c.preco_iaia_centavos } };
   }
 
   // o nome de quem lançou (as regras das pessoas e do PIN moram em public/shared/acesso.js)
@@ -367,7 +377,10 @@
     const rota = rotaOuRecusa(db, rotaId);
     const data = dataValida(dataPedida);
     const v = viagemDoDia(db, rota.id, data, false);
-    const clientes = db.all("SELECT id, nome, endereco FROM clientes WHERE rota_id = ? ORDER BY nome", [rota.id]);
+    const tabela = precos(db);
+    const clientes = db.all("SELECT id, nome, endereco, preco_crystal_centavos, preco_iaia_centavos FROM clientes WHERE rota_id = ? ORDER BY nome", [rota.id])
+      .map((c) => ({ id: c.id, nome: c.nome, endereco: c.endereco,
+        precos: { crystal: c.preco_crystal_centavos != null ? c.preco_crystal_centavos : tabela.crystal, iaia: c.preco_iaia_centavos != null ? c.preco_iaia_centavos : tabela.iaia } }));
     if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, confronto: null, fechamento: null };
     const pedidos = db.all(`SELECT p.*, c.nome AS cliente, ${QUEM_NOME("p.quem_id")} AS quem FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
       WHERE p.viagem_id = ? ORDER BY p.id DESC`, [v.id]);
@@ -455,6 +468,6 @@
   const Dominio = { MARCAS, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, estender,
     rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source),
     // as peças que os módulos usam: as mesmas regras, sem copiar
-    interno: { Recusa, autor, QUEM_NOME, nomeDe, dataValida, rotaOuRecusa, viagemDoDia, lancarPedido, pedidoPorId, contaDoCliente, diaDaRota, caixaAberto, fechamentoDa } };
+    interno: { Recusa, autor, precos, precosDoCliente, inteiro, MAX_COMODATO, QUEM_NOME, nomeDe, dataValida, rotaOuRecusa, viagemDoDia, lancarPedido, pedidoPorId, contaDoCliente, diaDaRota, caixaAberto, fechamentoDa } };
   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
 })(typeof self !== "undefined" ? self : this);

@@ -1,10 +1,39 @@
 {
-  "porque": "o pedido do motorista com vazios recolhidos e pagamento parcial muda a conta de garrafões do cliente, por marca, e fica a receber",
+  "porque": "o pedido do motorista com vazios recolhidos e pagamento parcial muda a conta de garrafões do cliente, por marca, e fica a receber (o motorista da Rota 1 entra com o PIN dele)",
   "passos": [
     {
       "api": {
+        "metodo": "POST",
+        "url": "/api/entrar",
+        "corpo": {
+          "pin": "4001"
+        }
+      },
+      "guardar": {
+        "token": "token"
+      },
+      "resposta": {
+        "status": 200,
+        "corpo": {
+          "token": "‹ignorado›",
+          "pessoa": {
+            "id": 4,
+            "nome": "Josué",
+            "papel": "motorista",
+            "rota_id": 1,
+            "ativo": 1,
+            "rota": "Rota 1 — Centro"
+          }
+        }
+      }
+    },
+    {
+      "api": {
         "metodo": "GET",
-        "url": "/api/clientes/4"
+        "url": "/api/clientes/4",
+        "cabecalhos": {
+          "authorization": "Bearer {token}"
+        }
       },
       "resposta": {
         "status": 200,
@@ -12,6 +41,7 @@
           "id": 4,
           "nome": "Dona Lourdes",
           "endereco": "Rua das Palmeiras, 12",
+          "telefone": "",
           "rota_id": 1,
           "rota": "Rota 1 — Centro",
           "comodato": {
@@ -28,7 +58,15 @@
               "saldo_crystal": 2,
               "saldo_iaia": 0
             }
-          ]
+          ],
+          "precos": {
+            "crystal": 1400,
+            "iaia": 1200
+          },
+          "preco_combinado": {
+            "crystal": null,
+            "iaia": null
+          }
         }
       }
     },
@@ -48,6 +86,9 @@
             "forma": "dinheiro",
             "valor": 2000
           }
+        },
+        "cabecalhos": {
+          "authorization": "Bearer {token}"
         }
       },
       "resposta": {
@@ -70,12 +111,14 @@
             "forma": "dinheiro",
             "situacao": "parcial",
             "criado_em": "‹ignorado›",
+            "quem_id": 4,
             "cliente": "Dona Lourdes"
           },
           "cliente": {
             "id": 4,
             "nome": "Dona Lourdes",
             "endereco": "Rua das Palmeiras, 12",
+            "telefone": "",
             "rota_id": 1,
             "rota": "Rota 1 — Centro",
             "comodato": {
@@ -106,7 +149,15 @@
                 "saldo_iaia": 1,
                 "situacao": "parcial"
               }
-            ]
+            ],
+            "precos": {
+              "crystal": 1400,
+              "iaia": 1200
+            },
+            "preco_combinado": {
+              "crystal": null,
+              "iaia": null
+            }
           }
         }
       }
@@ -114,7 +165,10 @@
     {
       "api": {
         "metodo": "GET",
-        "url": "/api/clientes/4"
+        "url": "/api/clientes/4",
+        "cabecalhos": {
+          "authorization": "Bearer {token}"
+        }
       },
       "resposta": {
         "status": 200,
@@ -122,6 +176,7 @@
           "id": 4,
           "nome": "Dona Lourdes",
           "endereco": "Rua das Palmeiras, 12",
+          "telefone": "",
           "rota_id": 1,
           "rota": "Rota 1 — Centro",
           "comodato": {
@@ -152,7 +207,15 @@
               "saldo_iaia": 1,
               "situacao": "parcial"
             }
-          ]
+          ],
+          "precos": {
+            "crystal": 1400,
+            "iaia": 1200
+          },
+          "preco_combinado": {
+            "crystal": null,
+            "iaia": null
+          }
         }
       }
     }

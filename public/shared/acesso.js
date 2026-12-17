@@ -154,6 +154,7 @@
     ["GET", /^\/api\/clientes\/(\d+)$/, ["dono", "financeiro", "conferente"], (db, q, m) => doCliente(db, q, m[1])],
     ["POST", /^\/api\/clientes$/, GESTAO, (db, q, m, c) => daRota(q, c.rota_id)],
     // a gestão (o caixa da empresa): só o dono e o financeiro
+    ["GET", /^\/api\/clientes$/, GESTAO], ["POST", /^\/api\/clientes\/(\d+)$/, GESTAO],
     ["GET", /^\/api\/pendencias$/, GESTAO], ["POST", /^\/api\/pedidos\/(\d+)\/recebimento$/, GESTAO],
     ["POST", /^\/api\/pedidos\/(\d+)\/confirmar-pix$/, GESTAO],
     ["GET", /^\/api\/despesas$/, GESTAO], ["POST", /^\/api\/despesas$/, GESTAO], ["POST", /^\/api\/despesas\/(\d+)\/pagamento$/, GESTAO],
