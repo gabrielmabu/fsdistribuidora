@@ -1,6 +1,6 @@
 "use strict";
 // O banco na planilha Google: o planilha/Codigo.gs de verdade, rodando sobre uma planilha de mentira
-// (test/planilha-falsa.js). Confere o PIN, o token, a versão (ninguém grava por cima), o "desde", a foto no Drive e a
+// (test/planilha-falsa.js). Confere a entrada (o nome e a senha padrão; o motorista sem senha), o token, a versão (ninguém grava por cima), o "desde", a foto no Drive e a
 // edição à mão.
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -9,7 +9,7 @@ const { criarPlanilha } = require("./planilha-falsa.js");
 function nova() {
   const p = criarPlanilha();
   p.configurar();
-  const dono = p.chamar({ acao: "primeiro-acesso", nome: "Fábio", pin: "2580" });
+  const dono = p.chamar({ acao: "primeiro-acesso", nome: "Fábio" });
   return { p, dono };
 }
 
@@ -19,26 +19,31 @@ test("configurar cria as abas, as 7 rotas e os 2 produtos; o primeiro acesso cri
   assert.equal(p.chamar({ acao: "estado" }).primeiro_acesso, true);
   assert.equal(p.linhas("rotas").length, 7);
   assert.deepEqual(p.linhas("produtos").map((x) => x.id), ["crystal", "iaia"]);
-  assert.match(p.chamar({ acao: "primeiro-acesso", nome: "Fábio", pin: "1111" }).erro, /fácil demais/);
-  const r = p.chamar({ acao: "primeiro-acesso", nome: "Fábio", pin: "2580" });
+  assert.match(p.chamar({ acao: "primeiro-acesso", nome: "F" }).erro, /pelo menos 2 letras/);
+  const r = p.chamar({ acao: "primeiro-acesso", nome: "Fábio" });
   assert.equal(r.pessoa.papel, "dono");
   assert.ok(r.token);
-  assert.equal(p.linhas("pessoas")[0].pin_hash, require("node:crypto").createHash("sha256").update("fs:2580").digest("hex"));
-  assert.match(p.chamar({ acao: "primeiro-acesso", nome: "Outro", pin: "9753" }).erro, /já foi feito/);
+  assert.equal(p.linhas("pessoas")[0].pin_hash, require("node:crypto").createHash("sha256").update("fs:fs2027").digest("hex"));
+  assert.match(p.chamar({ acao: "primeiro-acesso", nome: "Outro" }).erro, /já foi feito/);
   assert.equal(p.chamar({ acao: "estado" }).primeiro_acesso, false);
 });
 
-test("entrar com o PIN dá o token; PIN errado e token falso não entram; o hash nunca sai", () => {
+test("o dono entra com o nome e a senha padrão; senha errada e token falso não entram; o hash nunca sai", () => {
   const { p } = nova();
-  const r = p.chamar({ acao: "entrar", pin: "2580" });
+  const lista = p.chamar({ acao: "estado" }).pessoas;
+  assert.deepEqual(lista.map((x) => [x.id, x.nome, x.papel]), [[1, "Fábio", "dono"]]);
+  assert.equal(lista[0].pin_hash, undefined);
+  const r = p.chamar({ acao: "entrar", pessoa_id: 1, senha: "fs2027" });
   assert.equal(r.pessoa.nome, "Fábio");
-  assert.match(p.chamar({ acao: "entrar", pin: "2581" }).erro, /não confere/);
+  assert.match(p.chamar({ acao: "entrar", pessoa_id: 1, senha: "fs2028" }).erro, /não confere/);
+  assert.match(p.chamar({ acao: "entrar", pessoa_id: 1 }).erro, /Digite a senha/);
+  assert.match(p.chamar({ acao: "entrar", pessoa_id: 9 }).erro, /Escolha o seu nome/);
   assert.equal(p.chamar({ acao: "tudo", token: "1.9999999999999.falso" }).entrar, true);
   const t = p.chamar({ acao: "tudo", token: r.token });
   assert.equal(t.tabelas.rotas.length, 7);
   assert.ok(t.tabelas.pessoas.every((x) => x.pin_hash === ""));
-  for (let i = 0; i < 5; i++) p.chamar({ acao: "entrar", pin: "9081" });
-  assert.match(p.chamar({ acao: "entrar", pin: "2580" }).erro, /espere 1 minuto/);
+  for (let i = 0; i < 4; i++) p.chamar({ acao: "entrar", pessoa_id: 1, senha: "9081" });
+  assert.match(p.chamar({ acao: "entrar", pessoa_id: 1, senha: "fs2027" }).erro, /espere 1 minuto/);
 });
 
 test("gravar com a versão velha dá conflito; o desde traz o que o outro gravou", () => {
@@ -63,20 +68,22 @@ test("gravar com a versão velha dá conflito; o desde traz o que o outro gravou
   assert.equal(p.chamar({ acao: "desde", token: dono.token, versao: -1 }).recarregar, true);
 });
 
-test("só o dono grava pessoas; PIN repetido é recusado; a foto do vale vai pro Drive", () => {
+test("só o dono grava pessoas; o motorista entra sem senha; a foto do vale vai pro Drive", () => {
   const { p, dono } = nova();
   const hash = (pin) => require("node:crypto").createHash("sha256").update("fs:" + pin).digest("hex");
   let v = p.chamar({ acao: "tudo", token: dono.token }).versao;
-  const rep = p.chamar({ acao: "gravar", token: dono.token, base: v, mudancas: [{ tabela: "pessoas", id: 2, linha: { nome: "Ana", papel: "financeiro", pin_hash: hash("2580"), ativo: 1 } }] });
-  assert.match(rep.erro, /já é de outra pessoa/);
-  const ok = p.chamar({ acao: "gravar", token: dono.token, base: v, mudancas: [{ tabela: "pessoas", id: 2, linha: { nome: "Josué", papel: "motorista", rota_id: 1, pin_hash: hash("4001"), ativo: 1 } }] });
+  const ok = p.chamar({ acao: "gravar", token: dono.token, base: v, mudancas: [{ tabela: "pessoas", id: 2, linha: { nome: "Josué", papel: "motorista", rota_id: 1, pin_hash: "", ativo: 1 } }] });
   v = ok.versao;
-  const josue = p.chamar({ acao: "entrar", pin: "4001" });
+  assert.deepEqual(p.chamar({ acao: "estado" }).pessoas.map((x) => [x.nome, x.rota]), [["Fábio", null], ["Josué", "Rota 1"]]);
+  const josue = p.chamar({ acao: "entrar", pessoa_id: 2 });
   assert.equal(josue.pessoa.rota_id, 1);
   assert.match(p.chamar({ acao: "gravar", token: josue.token, base: v, mudancas: [{ tabela: "pessoas", id: 3, linha: { nome: "X", papel: "dono", pin_hash: hash("7777"), ativo: 1 } }] }).erro, /Só o dono/);
-  // o dono regrava a pessoa sem o hash (veio da planilha assim): o PIN continua o mesmo
-  v = p.chamar({ acao: "gravar", token: dono.token, base: v, mudancas: [{ tabela: "pessoas", id: 2, linha: { nome: "Josué Lima", pin_hash: "" } }] }).versao;
-  assert.equal(p.chamar({ acao: "entrar", pin: "4001" }).pessoa.nome, "Josué Lima");
+  // a financeira cadastrada pelo app (com o hash da senha padrão) entra com a senha; regravada sem o hash (veio da
+  // planilha assim), a senha continua a mesma
+  v = p.chamar({ acao: "gravar", token: dono.token, base: v, mudancas: [{ tabela: "pessoas", id: 3, linha: { nome: "Ana", papel: "financeiro", pin_hash: hash("fs2027"), ativo: 1 } }] }).versao;
+  assert.match(p.chamar({ acao: "entrar", pessoa_id: 3 }).erro, /Digite a senha/);
+  v = p.chamar({ acao: "gravar", token: dono.token, base: v, mudancas: [{ tabela: "pessoas", id: 3, linha: { nome: "Ana Souza", pin_hash: "" } }] }).versao;
+  assert.equal(p.chamar({ acao: "entrar", pessoa_id: 3, senha: "fs2027" }).pessoa.nome, "Ana Souza");
   const foto = "data:image/jpeg;base64," + Buffer.from("jpeg de mentira").toString("base64");
   const g = p.chamar({ acao: "gravar", token: josue.token, base: v, mudancas: [{ tabela: "vales", id: 1, linha: { viagem_id: 1, tipo: "almoco", valor_centavos: 2500, foto } }] });
   assert.equal(g.ajustes[0].valor, "https://drive.google.com/thumbnail?id=foto1&sz=w1000");

@@ -34,7 +34,7 @@ function criarApp(opcoes = {}) {
   const app = express();
   try { require("./loop/painel").montar(app, { raiz: __dirname }); } catch (e) { /* o painel do loop é opcional */ }
   app.use(express.json({ limit: "2mb" }));
-  // quem entrou com o PIN ganha um token (o aparelho guarda e manda em "Authorization: Bearer …"); o token só diz QUEM
+  // quem entrou ganha um token (o aparelho guarda e manda em "Authorization: Bearer …"); o token só diz QUEM
   // é — o que a pessoa pode, o domínio decide a cada chamada (public/shared/acesso.js), lendo a pessoa de novo
   const sessoes = new Map();
   const atender = (req, res) => {

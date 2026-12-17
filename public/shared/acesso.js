@@ -1,7 +1,8 @@
-// O acesso por papel: cada pessoa entra com um PIN e vê só o que é do papel dela (dono, financeiro, conferente,
-// motorista — o motorista só a própria rota); o lançamento guarda quem fez (quem_id). As MESMAS regras no servidor,
-// na demonstração e no modo planilha. O PIN nunca é guardado: só o hash (SHA-256 de "fs:" + PIN), o mesmo que o
-// Apps Script da planilha calcula (planilha/Codigo.gs).
+// O acesso por papel: cada pessoa escolhe o nome dela na entrada e vê só o que é do papel dela (dono, financeiro,
+// conferente, motorista — o motorista só a própria rota); o lançamento guarda quem fez (quem_id). As MESMAS regras no
+// servidor, na demonstração e no modo planilha. Decisão do dono (loop.config.json → produto.decidido_pelo_dono.senha):
+// dono, financeiro e conferente entram com a senha padrão "fs2027"; o motorista entra direto, sem senha. A senha não é
+// guardada: só o hash (SHA-256 de "fs:" + senha), o mesmo que o Apps Script da planilha calcula (planilha/Codigo.gs).
 (function (raiz) {
   "use strict";
   const Dominio = typeof module !== "undefined" && module.exports ? require("./dominio.js") : raiz.Dominio;
@@ -11,6 +12,8 @@
     { id: "dono", nome: "Dono" }, { id: "financeiro", nome: "Financeiro" },
     { id: "conferente", nome: "Conferente de carga" }, { id: "motorista", nome: "Motorista" },
   ];
+  const SENHA_PADRAO = "fs2027";
+  const pedeSenha = (papel) => papel !== "motorista";
   const nomePapel = (id) => (PAPEIS.find((p) => p.id === id) || { nome: id }).nome.toLowerCase();
 
 
@@ -53,18 +56,7 @@
     rota: p.rota || null };
   const COM_ROTA = "SELECT p.*, r.nome AS rota FROM pessoas p LEFT JOIN rotas r ON r.id = p.rota_id";
   function pessoaPorId(db, id) { return db.get(COM_ROTA + " WHERE p.id = ?", [Number(id)]); }
-  const ativos = (db) => db.get("SELECT COUNT(*) AS n FROM pessoas WHERE ativo = 1").n;
 
-  function pinValido(pin) {
-    const s = String(pin == null ? "" : pin).trim();
-    if (!/^\d{4,6}$/.test(s)) throw new Recusa("O PIN precisa ter de 4 a 6 números.");
-    if (/^(\d)\1+$/.test(s) || "0123456789".includes(s) || "9876543210".includes(s)) throw new Recusa("Esse PIN é fácil demais de adivinhar (números repetidos ou em sequência): escolha outro.");
-    return s;
-  }
-  function pinLivre(db, pin, menos) {
-    const outro = db.get("SELECT nome FROM pessoas WHERE pin_hash = ? AND ativo = 1 AND id <> ?", [hashDoPin(pin), Number(menos || 0)]);
-    if (outro) throw new Recusa("Esse PIN já é de outra pessoa: escolha outro.", 409);
-  }
   function dadosValidos(db, c, atual) {
     const nome = String(c.nome != null ? c.nome : atual ? atual.nome : "").trim();
     if (nome.length < 2) throw new Recusa("Escreva o nome da pessoa (pelo menos 2 letras).");
@@ -82,10 +74,8 @@
 
   function novaPessoa(db, c) {
     const { nome, papel, rotaId } = dadosValidos(db, c);
-    const pin = pinValido(c.pin);
-    pinLivre(db, pin);
     db.run("INSERT INTO pessoas (nome, papel, rota_id, pin_hash, ativo, criado_em) VALUES (?, ?, ?, ?, 1, ?)",
-      [nome, papel, rotaId, hashDoPin(pin), new Date().toISOString()]);
+      [nome, papel, rotaId, pedeSenha(papel) ? hashDoPin(SENHA_PADRAO) : "", new Date().toISOString()]);
     return { pessoa: publica(pessoaPorId(db, db.get("SELECT MAX(id) AS id FROM pessoas").id)) };
   }
 
@@ -99,37 +89,39 @@
     if (atual.papel === "dono" && atual.ativo && !continuaDono && db.get("SELECT COUNT(*) AS n FROM pessoas WHERE papel = 'dono' AND ativo = 1").n <= 1)
       throw new Recusa("Essa é a única pessoa com o papel de dono: cadastre outro dono antes de tirar este.", 409);
     if (quem && quem.id === atual.id && !ativo) throw new Recusa("Você não pode desativar a si mesmo: peça a outro dono.", 409);
-    let hash = atual.pin_hash;
-    if (c.pin != null && c.pin !== "") { const pin = pinValido(c.pin); pinLivre(db, pin, atual.id); hash = hashDoPin(pin); }
-    else if (ativo && !atual.ativo && hash && db.get("SELECT 1 AS s FROM pessoas WHERE pin_hash = ? AND ativo = 1 AND id <> ?", [hash, atual.id]))
-      throw new Recusa("O PIN dessa pessoa agora é de outra: dê um PIN novo junto com a volta dela.", 409);
+    const hash = pedeSenha(papel) ? atual.pin_hash || hashDoPin(SENHA_PADRAO) : ""; // o motorista não tem senha
     db.run("UPDATE pessoas SET nome = ?, papel = ?, rota_id = ?, pin_hash = ?, ativo = ? WHERE id = ?", [nome, papel, rotaId, hash, ativo, atual.id]);
     return { pessoa: publica(pessoaPorId(db, atual.id)) };
   }
 
   // ── entrar ──────────────────────────────────────────────────────────────────────
-  // 5 PINs errados seguidos travam a entrada por 1 minuto (um PIN de 4 números tem 10 mil combinações)
+  // quem pode aparecer na lista da entrada: só nome, papel e rota (nada de senha)
+  const naEntrada = (db) => db.all(COM_ROTA + " WHERE p.ativo = 1 ORDER BY CASE p.papel WHEN 'dono' THEN 0 WHEN 'financeiro' THEN 1 WHEN 'conferente' THEN 2 ELSE 3 END, p.rota_id, p.nome").map(publica);
+  // 5 senhas erradas seguidas travam a entrada por 1 minuto
   const TENTATIVAS = 5, ESPERA_MS = 60000;
   const erros = new WeakMap();
   function entrar(db, c) {
+    const p = c.pessoa_id != null && c.pessoa_id !== "" ? pessoaPorId(db, c.pessoa_id) : null;
+    if (!p || !p.ativo) throw new Recusa("Escolha o seu nome na lista pra entrar.");
+    if (!pedeSenha(p.papel)) return { pessoa: publica(p) }; // o motorista entra direto (decisão do dono)
     const e = erros.get(db) || { n: 0, ate: 0 };
-    if (e.ate > Date.now()) throw new Recusa("Muitos PINs errados seguidos: espere 1 minuto e tente de novo.", 429);
-    const pin = String(c.pin == null ? "" : c.pin).trim();
-    if (!pin) throw new Recusa("Digite o seu PIN.");
-    const p = /^\d{4,6}$/.test(pin) && db.get(COM_ROTA + " WHERE p.pin_hash = ? AND p.ativo = 1", [hashDoPin(pin)]);
-    if (!p) {
+    if (e.ate > Date.now()) throw new Recusa("Muitas senhas erradas seguidas: espere 1 minuto e tente de novo.", 429);
+    const senha = String(c.senha == null ? "" : c.senha).trim();
+    if (!senha) throw new Recusa("Digite a senha.");
+    if (hashDoPin(senha) !== (p.pin_hash || hashDoPin(SENHA_PADRAO))) {
       e.n += 1;
       if (e.n >= TENTATIVAS) { e.n = 0; e.ate = Date.now() + ESPERA_MS; }
       erros.set(db, e);
-      throw new Recusa("Esse PIN não confere. Confira os números e tente de novo.", 401);
+      throw new Recusa("Essa senha não confere. Confira e tente de novo.", 401);
     }
     erros.delete(db);
     return { pessoa: publica(p) };
   }
 
+  // a primeira vez (ninguém cadastrado): quem chega dá o nome e vira o dono, com a senha padrão
   function primeiroAcesso(db, c) {
-    if (db.get("SELECT COUNT(*) AS n FROM pessoas").n > 0) throw new Recusa("O primeiro acesso já foi feito: entre com o seu PIN.", 409);
-    return novaPessoa(db, { nome: c.nome, papel: "dono", pin: c.pin });
+    if (db.get("SELECT COUNT(*) AS n FROM pessoas").n > 0) throw new Recusa("O primeiro acesso já foi feito: escolha o seu nome e entre.", 409);
+    return novaPessoa(db, { nome: c.nome, papel: "dono" });
   }
 
   // ── quem pode o quê ─────────────────────────────────────────────────────────────
@@ -159,7 +151,7 @@
     ["POST", /^\/api\/pedidos\/(\d+)\/confirmar-pix$/, GESTAO],
     ["GET", /^\/api\/despesas$/, GESTAO], ["POST", /^\/api\/despesas$/, GESTAO], ["POST", /^\/api\/despesas\/(\d+)\/pagamento$/, GESTAO],
     ["GET", /^\/api\/resultado$/, GESTAO], ["GET", /^\/api\/desempenho\/(rotas|clientes)$/, GESTAO],
-    // as pessoas e os PINs: só o dono (o que não está nesta lista também é só do dono)
+    // as pessoas: só o dono (o que não está nesta lista também é só do dono)
   ];
   const lista = (ps) => { const n = ps.map(nomePapel); return n.length > 1 ? n.slice(0, -1).join(", do ") + " e do " + n[n.length - 1] : n[0]; };
 
@@ -173,7 +165,7 @@
   function autorizar(db, quem, metodo, caminho, m, corpo) {
     const r = REGRAS.find(([met, padrao]) => met === metodo && padrao.test(caminho));
     if (r && r[2] === "todos") return null;
-    if (!quem) return { status: 401, corpo: { erro: "Entre com o seu PIN pra usar o sistema.", entrar: true } };
+    if (!quem) return { status: 401, corpo: { erro: "Entre no sistema pra continuar: escolha o seu nome na entrada.", entrar: true } };
     if (r && r[2] === "logado") return null;
     const papeis = r ? r[2] : ["dono"]; // o que não está na lista é só do dono
     if (papeis.includes(quem.papel)) return null;
@@ -187,18 +179,16 @@
     return { status: 403, corpo: { erro: `Essa parte do sistema é só do ${lista(papeis)}: você entrou como ${nomePapel(quem.papel)} (${quem.nome}).` } };
   }
 
-  // a demonstração: uma pessoa de cada papel e um motorista por rota, com os PINs que a tela de entrada mostra
-  const PINS_DEMO = { dono: "1212", financeiro: "2323", conferente: "3434", motorista: (rota) => "400" + rota };
+  // a demonstração: uma pessoa de cada papel e um motorista por rota
   function semear(db) {
     if (db.get("SELECT COUNT(*) AS n FROM pessoas").n) return;
-    novaPessoa(db, { nome: "Dono", papel: "dono", pin: PINS_DEMO.dono });
-    novaPessoa(db, { nome: "Ana (financeiro)", papel: "financeiro", pin: PINS_DEMO.financeiro });
-    novaPessoa(db, { nome: "Carlos (conferente)", papel: "conferente", pin: PINS_DEMO.conferente });
-    db.all("SELECT id, motorista FROM rotas ORDER BY id").forEach((r) =>
-      novaPessoa(db, { nome: r.motorista, papel: "motorista", rota_id: r.id, pin: PINS_DEMO.motorista(r.id) }));
+    novaPessoa(db, { nome: "Dono", papel: "dono" });
+    novaPessoa(db, { nome: "Ana (financeiro)", papel: "financeiro" });
+    novaPessoa(db, { nome: "Carlos (conferente)", papel: "conferente" });
+    db.all("SELECT id, motorista FROM rotas ORDER BY id").forEach((r) => novaPessoa(db, { nome: r.motorista, papel: "motorista", rota_id: r.id }));
   }
 
-  Dominio.Acesso = { PAPEIS, PINS_DEMO, hashDoPin, sha256, nomePapel };
+  Dominio.Acesso = { PAPEIS, SENHA_PADRAO, pedeSenha, hashDoPin, sha256, nomePapel };
   Dominio.estender({
     // quem lançou: cada lançamento guarda o id da pessoa que estava no sistema
     colunas: [["pedidos", "quem_id", "INTEGER"], ["vales", "quem_id", "INTEGER"], ["fechamentos", "quem_id", "INTEGER"],
@@ -207,7 +197,7 @@
     semear,
     acesso: { resolver, autorizar },
     rotas: [
-      ["GET", /^\/api\/acesso$/, (db) => ({ primeiro_acesso: ativos(db) === 0 && db.get("SELECT COUNT(*) AS n FROM pessoas").n === 0 })],
+      ["GET", /^\/api\/acesso$/, (db) => ({ primeiro_acesso: db.get("SELECT COUNT(*) AS n FROM pessoas").n === 0, pessoas: naEntrada(db) })],
       ["POST", /^\/api\/entrar$/, (db, m, q, c) => entrar(db, c)],
       ["POST", /^\/api\/primeiro-acesso$/, (db, m, q, c) => primeiroAcesso(db, c), 201],
       ["GET", /^\/api\/eu$/, (db, m, q, c, quem) => ({ pessoa: quem })],

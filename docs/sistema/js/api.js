@@ -1,5 +1,5 @@
 // Fala com a API, em três jeitos com as MESMAS regras (public/shared/):
-// - servidor: por fetch, com o token de quem entrou com o PIN;
+// - servidor: por fetch, com o token de quem entrou;
 // - demonstração (Pages, /app/): as regras rodam aqui no navegador, num SQLite em WebAssembly (sql.js) com os dados
 //   de exemplo — volta ao começo quando a página recarrega;
 // - planilha (Pages, /sistema/): o mesmo SQLite no navegador, carregado da planilha Google e gravado nela a cada
@@ -48,7 +48,7 @@
     return bancoDemo;
   }
 
-  // a resposta de "precisa entrar" apaga a sessão guardada: a tela volta pro PIN
+  // a resposta de "precisa entrar" apaga a sessão guardada: a tela volta pra entrada
   function tratar(status, corpo) {
     if (status === 401 && corpo && corpo.entrar) { sessao.gravar(null); const e = new Error(corpo.erro); e.entrar = true; throw e; }
     if (status >= 400) { const e = new Error((corpo && corpo.erro) || "Algo deu errado. Tente de novo."); e.status = status; throw e; }
@@ -73,9 +73,10 @@
   }
 
   window.api = chamar;
-  // entrar com o PIN (ou criar o do dono no primeiro acesso): guarda quem entrou no aparelho
-  window.api.entrar = async function (pin, primeiro) {
-    const r = await chamar("POST", primeiro ? "api/primeiro-acesso" : "api/entrar", primeiro ? { nome: primeiro.nome, pin } : { pin });
+  // entrar (a pessoa escolhida na lista e, se não for motorista, a senha) ou criar o dono no primeiro acesso:
+  // guarda quem entrou no aparelho
+  window.api.entrar = async function (pessoaId, senha, primeiro) {
+    const r = await chamar("POST", primeiro ? "api/primeiro-acesso" : "api/entrar", primeiro ? { nome: primeiro.nome } : { pessoa_id: pessoaId, senha });
     sessao.gravar({ token: r.token || null, pessoa: r.pessoa });
     return r.pessoa;
   };

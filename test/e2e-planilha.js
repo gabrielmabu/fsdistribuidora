@@ -1,7 +1,7 @@
 "use strict";
 // O sistema de verdade no GitHub Pages (/sistema/) com o banco na planilha Google, no Chromium a 327px: o aparelho se
 // liga à planilha, o dono faz o primeiro acesso, põe na rota um cliente que veio das bases antigas com o preço
-// combinado e cadastra o motorista; o motorista, em OUTRO celular, entra com o PIN e lança o pedido com o preço do
+// combinado e cadastra o motorista; o motorista, em OUTRO celular, escolhe o nome, entra sem senha e lança o pedido com o preço do
 // cliente; o dono, que ficou com a planilha velha na memória, grava depois sem apagar o pedido (conflito resolvido).
 // A planilha é o planilha/Codigo.gs de verdade sobre a planilha de mentira (test/planilha-falsa.js).
 const path = require("node:path");
@@ -42,9 +42,8 @@ module.exports = async function planilha(navegador, ouvir, conferir) {
     await dono.goto(base + "#/");
     await dono.reload();
     await dono.waitForSelector("#form-entrar #nome-dono");
-    conferir("planilha: o primeiro aparelho cria o PIN do dono", (await txt(dono, "#t-entrar")).includes("Primeiro acesso"));
+    conferir("planilha: o primeiro aparelho cria o dono", (await txt(dono, "#t-entrar")).includes("Primeiro acesso"));
     await dono.fill("#nome-dono", "Fábio");
-    await dono.fill("#pin", "2580");
     await dono.click("#form-entrar button[type=submit]");
     await dono.waitForSelector(".papel");
     conferir("planilha: o dono entra e vê os 4 papéis", (await dono.locator(".papel").count()) === 4 && p.linhas("pessoas").length === 1);
@@ -63,7 +62,6 @@ module.exports = async function planilha(navegador, ouvir, conferir) {
     await dono.waitForSelector("#form-pessoa");
     await dono.fill("#p-nome", "Josué");
     await dono.selectOption("#p-rota", "1");
-    await dono.fill("#p-pin", "4001");
     await dono.click("#form-pessoa button[type=submit]");
     await dono.waitForSelector("#aviso .sucesso");
     conferir("planilha: o dono cadastra o motorista e o link pra equipe aparece", p.linhas("pessoas").length === 2
@@ -77,7 +75,8 @@ module.exports = async function planilha(navegador, ouvir, conferir) {
     await mot.evaluate((u) => localStorage.setItem("fs-planilha-url", u), urlPlanilha);
     await mot.reload();
     await mot.waitForSelector("#form-entrar");
-    await mot.fill("#pin", "4001");
+    await mot.selectOption("#quem-entra", "2");
+    conferir("planilha: o motorista escolhe o nome e entra sem senha", await mot.isHidden("#campo-senha"));
     await mot.click("#form-entrar button[type=submit]");
     await mot.waitForSelector("#form-pedido");
     await mot.selectOption("#cliente", "1");

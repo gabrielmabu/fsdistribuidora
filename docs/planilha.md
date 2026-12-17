@@ -20,11 +20,13 @@ bases antigas: **"F.S. Distribuidora — banco do sistema"**.
    Toque em Implantar e copie o **URL do app da Web** (começa com `https://script.google.com/macros/s/` e termina
    com `/exec`).
 
-## 2. Ligar o primeiro celular e criar o seu PIN
+## 2. Ligar o primeiro celular e entrar como dono
 
 1. Abra **https://gabrielmabu.github.io/fsdistribuidora/sistema/** no celular.
 2. Cole o endereço do passo 1.4 e toque em **Ligar**.
-3. É o primeiro acesso: escreva o seu nome e crie o seu PIN de dono (4 a 6 números, sem sequência nem repetido).
+3. É o primeiro acesso: escreva o seu nome e toque em **Criar e entrar**. Você vira o dono.
+4. Dali em diante, cada um escolhe o próprio nome na entrada: **dono, financeiro e conferente** usam a senha
+   **fs2027**; o **motorista** entra direto, sem senha (o aparelho lembra o último nome escolhido).
 
 ## 3. Arrumar o cadastro
 
@@ -34,9 +36,8 @@ bases antigas: **"F.S. Distribuidora — banco do sistema"**.
   "sem rota": em cada cliente, escolha a rota e confira o preço. A coluna `bairro_pelo_nome` da aba `clientes` ajuda
   (ela só lê o bairro que estava no nome, ex.: "BIRA PINA" → Pina). Também dá pra preencher a coluna `rota_id` (1 a 7)
   direto na planilha.
-- **Pessoas:** no app, **Pessoas e PINs**: cadastre o financeiro, o conferente e cada motorista (com a rota dele),
-  cada um com um PIN. Lá embaixo aparece o **link pra mandar à equipe**: quem abre esse link já fica ligado à
-  planilha e só digita o PIN.
+- **Pessoas:** no app, **Pessoas**: cadastre o financeiro, o conferente e cada motorista (com a rota dele). Lá
+  embaixo aparece o **link pra mandar à equipe**: quem abre esse link já fica ligado à planilha e só escolhe o nome.
 
 ## Bom saber
 
@@ -45,7 +46,9 @@ bases antigas: **"F.S. Distribuidora — banco do sistema"**.
 - A aba `_log` guarda cada gravação (quem e quando). Não apague.
 - Os preços estão em **centavos** (760 = R$ 7,60). O preço do cliente vazio usa o da aba `produtos`.
 - A aba `historico_vendas` é só consulta (maio a julho de 2026, das bases antigas); o app não mexe nela.
-- O endereço do app da planilha funciona como uma chave: mande só pra equipe. Sem PIN, ninguém lê nada.
+- O endereço do app da planilha funciona como a chave de verdade: mande só pra equipe. Como o motorista entra sem
+  senha e a senha fs2027 está no código público do GitHub, quem tiver esse endereço consegue entrar. Se ele vazar,
+  faça uma implantação nova (endereço novo) e mande o link novo pra equipe.
 - Mudou o `Codigo.gs` no GitHub? Cole de novo no editor e faça **Implantar › Gerenciar implantações › editar ›
   Versão: nova versão** (o endereço continua o mesmo).
 - A demonstração com dados de exemplo continua em **/app/**: ela não mexe na planilha.

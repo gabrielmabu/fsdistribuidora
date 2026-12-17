@@ -114,13 +114,13 @@
   function enfileirar(f) { const p = fila.then(f, f); fila = p.catch(() => {}); return p; }
 
   async function chamar(metodo, caminho, corpo, s) {
-    if (caminho === "api/acesso") return { primeiro_acesso: (await conversar("estado", {})).primeiro_acesso };
+    if (caminho === "api/acesso") { const e = await conversar("estado", {}); return { primeiro_acesso: e.primeiro_acesso, pessoas: e.pessoas || [] }; }
     if (caminho === "api/entrar" || caminho === "api/primeiro-acesso") {
-      const r = caminho === "api/entrar" ? await conversar("entrar", { pin: corpo.pin }) : await conversar("primeiro-acesso", { nome: corpo.nome, pin: corpo.pin });
+      const r = caminho === "api/entrar" ? await conversar("entrar", { pessoa_id: corpo.pessoa_id, senha: corpo.senha }) : await conversar("primeiro-acesso", { nome: corpo.nome });
       db = null;
       return r;
     }
-    if (!s || !s.token) { const e = new Error("Entre com o seu PIN pra usar o sistema."); e.entrar = true; throw e; }
+    if (!s || !s.token) { const e = new Error("Entre no sistema pra continuar: escolha o seu nome na entrada."); e.entrar = true; throw e; }
     return enfileirar(async () => {
       if (!db) await carregar(s.token);
       else if (Date.now() - ultimaConversa > FRESCO_MS) await sincronizar(s.token);

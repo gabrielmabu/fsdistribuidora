@@ -3,6 +3,22 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-17 18:10 — Entrada com o nome: senha padrão no escritório, motorista direto (Dev + Teste)
+
+- **Pedido do dono:** "pra facilitar vamos deixar dono, financeiro e conferente com senha padrão \"fs2027\", os
+  demais (os motoristas), pode deixar entrando direto sem senha" (guardado em `produto.decidido_pelo_dono.senha`).
+- **Entrou:** a entrada vira "Quem está entrando?": a lista dos nomes (escritório e motoristas com a rota); a senha só
+  aparece pra dono, financeiro e conferente; o aparelho lembra o último nome. Mesma regra no servidor, na
+  demonstração e no `planilha/Codigo.gs` (`estado` devolve a lista sem senha; `entrar` recebe `pessoa_id` e `senha`).
+  Pessoas sem campo de PIN; o primeiro acesso só pede o nome do dono. 5 senhas erradas seguem travando 1 minuto.
+- **Testes:** os que conferiam o PIN (fraco, repetido, de cada pessoa) saíram junto com a regra que o dono tirou; no
+  lugar, "dono, financeiro e conferente entram com a senha padrão; o motorista entra direto, sem senha", "senha errada
+  não entra e cinco seguidas travam por um minuto", o motorista promovido a conferente passa a pedir a senha, e no e2e
+  "o motorista não precisa de senha" e "o aparelho lembra o último nome escolhido". "motorista não abre o caixa da
+  empresa" continua igual.
+- **Risco anotado** em `docs/planilha.md`: a senha está no código público e o motorista entra sem senha, então a chave
+  de verdade é o endereço do app da planilha.
+
 ## 2026-12-17 16:40 — Acesso por PIN, resto do polimento e o banco na planilha do Google (Dev + Teste)
 
 - **Pedido do dono:** "termina só o desenvolvimento do app e vamos colocar o banco de dados no google sheets, servindo o

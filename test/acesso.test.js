@@ -1,13 +1,15 @@
 "use strict";
-// O acesso por papel (backlog: "cada pessoa entra com um PIN e vê só as telas do seu papel; o lançamento guarda quem
-// fez"): o servidor de verdade, com banco em memória. A regra mora em public/shared/acesso.js.
+// O acesso por papel (backlog: "cada pessoa entra e vê só as telas do seu papel; o lançamento guarda quem fez"), com a
+// entrada que o dono decidiu: escolhe o nome; dono, financeiro e conferente com a senha padrão "fs2027", o motorista
+// direto, sem senha. O servidor de verdade, com banco em memória. A regra mora em public/shared/acesso.js.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { criarApp } = require("../server.js");
 const Dominio = require("../public/shared/acesso.js");
 
 const DATA = "2026-03-10";
-const PIN = { dono: "1212", financeiro: "2323", conferente: "3434", motorista1: "4001", motorista2: "4002" };
+const PIN = { dono: 1, financeiro: 2, conferente: 3, motorista1: 4, motorista2: 5 }; // o id de cada pessoa da demonstração
+const SENHA = "fs2027";
 async function subir(opcoes = { demo: true, data: DATA }) {
   const app = criarApp({ banco: ":memory:", ...opcoes });
   const srv = await new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
@@ -17,7 +19,7 @@ async function subir(opcoes = { demo: true, data: DATA }) {
       body: corpo ? JSON.stringify(corpo) : undefined });
     return { status: r.status, corpo: await r.json() };
   };
-  const entrar = async (pin) => { const r = await chamar("POST", "/api/entrar", { pin }); assert.equal(r.status, 200, JSON.stringify(r.corpo)); return r.corpo.token; };
+  const entrar = async (id, senha = SENHA) => { const r = await chamar("POST", "/api/entrar", { pessoa_id: id, senha }); assert.equal(r.status, 200, JSON.stringify(r.corpo)); return r.corpo.token; };
   return { chamar, entrar, fechar: () => srv.close() };
 }
 
@@ -36,11 +38,11 @@ test("motorista não abre o caixa da empresa", async () => {
   a.fechar();
 });
 
-test("sem PIN a API pede pra entrar, com frase inteira", async () => {
+test("sem entrar a API pede pra entrar, com frase inteira", async () => {
   const a = await subir();
   const r = await a.chamar("GET", "/api/rotas");
   assert.equal(r.status, 401);
-  assert.equal(r.corpo.erro, "Entre com o seu PIN pra usar o sistema.");
+  assert.equal(r.corpo.erro, "Entre no sistema pra continuar: escolha o seu nome na entrada.");
   const falso = await a.chamar("GET", "/api/rotas", null, "token-inventado");
   assert.equal(falso.status, 401);
   a.fechar();
@@ -85,38 +87,63 @@ test("o lançamento guarda quem fez", async () => {
   a.fechar();
 });
 
-test("PIN errado não entra e cinco seguidos travam por um minuto", async () => {
+test("dono, financeiro e conferente entram com a senha padrão; o motorista entra direto, sem senha", async () => {
+  const a = await subir();
+  // a lista da entrada: os nomes, sem nada de senha
+  const lista = (await a.chamar("GET", "/api/acesso")).corpo.pessoas;
+  assert.deepEqual(lista.slice(0, 4).map((p) => [p.nome, p.papel, p.rota]), [["Dono", "dono", null], ["Ana (financeiro)", "financeiro", null],
+    ["Carlos (conferente)", "conferente", null], ["Josué", "motorista", "Rota 1 — Centro"]]);
+  assert.equal(lista.length, 10);
+  assert.ok(lista.every((p) => p.pin_hash === undefined));
+  for (const id of [PIN.dono, PIN.financeiro, PIN.conferente]) {
+    const sem = await a.chamar("POST", "/api/entrar", { pessoa_id: id });
+    assert.equal(sem.status, 400);
+    assert.equal(sem.corpo.erro, "Digite a senha.");
+    assert.ok(await a.entrar(id));
+  }
+  const josue = await a.chamar("POST", "/api/entrar", { pessoa_id: PIN.motorista1 });
+  assert.equal(josue.status, 200);
+  assert.equal(josue.corpo.pessoa.nome, "Josué");
+  assert.match((await a.chamar("POST", "/api/entrar", {})).corpo.erro, /Escolha o seu nome na lista/);
+  a.fechar();
+});
+
+test("senha errada não entra e cinco seguidas travam por um minuto", async () => {
   const a = await subir();
   for (let i = 0; i < 4; i++) {
-    const r = await a.chamar("POST", "/api/entrar", { pin: "9081" });
+    const r = await a.chamar("POST", "/api/entrar", { pessoa_id: PIN.dono, senha: "fs2026" });
     assert.equal(r.status, 401);
-    assert.match(r.corpo.erro, /Esse PIN não confere/);
+    assert.match(r.corpo.erro, /Essa senha não confere/);
   }
-  assert.equal((await a.chamar("POST", "/api/entrar", { pin: "9081" })).status, 401);
-  const travado = await a.chamar("POST", "/api/entrar", { pin: PIN.dono });
+  assert.equal((await a.chamar("POST", "/api/entrar", { pessoa_id: PIN.financeiro, senha: "1234" })).status, 401);
+  const travado = await a.chamar("POST", "/api/entrar", { pessoa_id: PIN.dono, senha: SENHA });
   assert.equal(travado.status, 429);
   assert.match(travado.corpo.erro, /espere 1 minuto/);
   a.fechar();
 });
 
-test("dono cadastra uma pessoa com PIN, ela entra no papel dela, e desativada perde o acesso na hora", async () => {
+test("dono cadastra uma pessoa, ela entra no papel dela, e desativada perde o acesso na hora", async () => {
   const a = await subir();
   const dono = await a.entrar(PIN.dono);
-  const fraco = await a.chamar("POST", "/api/pessoas", { nome: "Rita", papel: "conferente", pin: "1234" }, dono);
-  assert.match(fraco.corpo.erro, /fácil demais/);
-  const repetido = await a.chamar("POST", "/api/pessoas", { nome: "Rita", papel: "conferente", pin: PIN.financeiro }, dono);
-  assert.equal(repetido.status, 409);
-  const semRota = await a.chamar("POST", "/api/pessoas", { nome: "Rita", papel: "motorista", pin: "5820" }, dono);
+  const semRota = await a.chamar("POST", "/api/pessoas", { nome: "Rita", papel: "motorista" }, dono);
   assert.match(semRota.corpo.erro, /Escolha a rota do motorista/);
-  const r = await a.chamar("POST", "/api/pessoas", { nome: "Rita", papel: "conferente", pin: "5820" }, dono);
+  const r = await a.chamar("POST", "/api/pessoas", { nome: "Rita", papel: "conferente" }, dono);
   assert.equal(r.status, 201);
   assert.equal(r.corpo.pessoa.papel, "conferente");
-  assert.equal(r.corpo.pessoa.pin_hash, undefined); // o hash do PIN nunca sai da API
-  const rita = await a.entrar("5820");
+  assert.equal(r.corpo.pessoa.pin_hash, undefined); // o hash da senha nunca sai da API
+  assert.equal((await a.chamar("POST", "/api/entrar", { pessoa_id: r.corpo.pessoa.id, senha: "errada" })).status, 401);
+  const rita = await a.entrar(r.corpo.pessoa.id);
   assert.equal((await a.chamar("GET", "/api/rotas", null, rita)).status, 200);
   await a.chamar("POST", `/api/pessoas/${r.corpo.pessoa.id}`, { ativo: 0 }, dono);
   assert.equal((await a.chamar("GET", "/api/rotas", null, rita)).status, 401);
-  assert.equal((await a.chamar("POST", "/api/entrar", { pin: "5820" })).status, 401);
+  assert.equal((await a.chamar("POST", "/api/entrar", { pessoa_id: r.corpo.pessoa.id, senha: SENHA })).status, 400);
+  assert.ok(!(await a.chamar("GET", "/api/acesso")).corpo.pessoas.some((p) => p.nome === "Rita"));
+  // o motorista novo entra direto; promovido a conferente, passa a pedir a senha
+  const m = (await a.chamar("POST", "/api/pessoas", { nome: "Zé", papel: "motorista", rota_id: 2 }, dono)).corpo.pessoa;
+  assert.equal((await a.chamar("POST", "/api/entrar", { pessoa_id: m.id })).status, 200);
+  await a.chamar("POST", `/api/pessoas/${m.id}`, { papel: "conferente" }, dono);
+  assert.equal((await a.chamar("POST", "/api/entrar", { pessoa_id: m.id })).status, 400);
+  assert.ok(await a.entrar(m.id));
   // o único dono não sai
   const unico = await a.chamar("POST", "/api/pessoas/1", { papel: "financeiro" }, dono);
   assert.equal(unico.status, 409);
@@ -126,7 +153,7 @@ test("dono cadastra uma pessoa com PIN, ela entra no papel dela, e desativada pe
   a.fechar();
 });
 
-test("primeiro acesso cria o PIN do dono uma vez só", async () => {
+test("primeiro acesso cria o dono uma vez só, com a senha padrão", async () => {
   // um banco sem ninguém: o servidor sem demonstração semeia as rotas; aqui a tabela de pessoas começa vazia
   const app = criarApp({ banco: ":memory:", data: DATA });
   app.locals.db.run("DELETE FROM pessoas");
@@ -134,17 +161,18 @@ test("primeiro acesso cria o PIN do dono uma vez só", async () => {
   const base = `http://localhost:${srv.address().port}`;
   const post = async (url, corpo) => { const r = await fetch(base + url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) }); return { status: r.status, corpo: await r.json() }; };
   assert.equal((await (await fetch(base + "/api/acesso")).json()).primeiro_acesso, true);
-  const r = await post("/api/primeiro-acesso", { nome: "Fábio", pin: "2580" });
+  const r = await post("/api/primeiro-acesso", { nome: "Fábio" });
   assert.equal(r.status, 201);
   assert.equal(r.corpo.pessoa.papel, "dono");
   assert.ok(r.corpo.token);
   assert.equal((await (await fetch(base + "/api/acesso")).json()).primeiro_acesso, false);
-  assert.equal((await post("/api/primeiro-acesso", { nome: "Intruso", pin: "9753" })).status, 409);
+  assert.equal((await post("/api/primeiro-acesso", { nome: "Intruso" })).status, 409);
+  assert.equal((await post("/api/entrar", { pessoa_id: r.corpo.pessoa.id, senha: "fs2027" })).status, 200);
   srv.close();
 });
 
-test("o hash do PIN é o SHA-256 de \"fs:\" + PIN, o mesmo da planilha", () => {
+test("o hash da senha é o SHA-256 de \"fs:\" + senha, o mesmo da planilha", () => {
   assert.equal(Dominio.Acesso.sha256("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-  assert.equal(Dominio.Acesso.hashDoPin("1212"), require("node:crypto").createHash("sha256").update("fs:1212").digest("hex"));
+  assert.equal(Dominio.Acesso.hashDoPin("fs2027"), require("node:crypto").createHash("sha256").update("fs:fs2027").digest("hex"));
   assert.equal(Dominio.Acesso.sha256("ção"), require("node:crypto").createHash("sha256").update("ção").digest("hex"));
 });

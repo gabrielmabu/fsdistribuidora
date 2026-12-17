@@ -8,7 +8,10 @@
  * Como funciona: cada aba é uma tabela do app (a primeira coluna é o id; a linha 1, os nomes das colunas). O app
  * (no GitHub Pages) carrega as abas, roda as regras no navegador e manda pra cá só as linhas que mudaram. Cada
  * gravação ganha um número de versão (aba _log): quem gravou com a versão velha recebe "conflito", busca o que
- * mudou e refaz — assim dois celulares nunca gravam por cima um do outro. O PIN não é guardado: só o hash.
+ * mudou e refaz — assim dois celulares nunca gravam por cima um do outro. A senha não é guardada: só o hash.
+ *
+ * Entrada (decisão do dono): cada pessoa escolhe o nome; dono, financeiro e conferente com a senha padrão "fs2027",
+ * o motorista entra direto.
  */
 
 var TABELAS = ["produtos", "rotas", "clientes", "pessoas", "viagens", "pedidos", "vales", "fechamentos", "recebimentos", "despesas"];
@@ -35,9 +38,9 @@ function doPost(e) {
 
 function atender_(p) {
   switch (p.acao) {
-    case "estado": return { primeiro_acesso: linhas_("pessoas").length === 0 };
-    case "entrar": return entrar_(p.pin);
-    case "primeiro-acesso": return primeiroAcesso_(p.nome, p.pin);
+    case "estado": return estado_();
+    case "entrar": return entrar_(p.pessoa_id, p.senha);
+    case "primeiro-acesso": return primeiroAcesso_(p.nome);
     case "tudo": quem_(p.token); return tudo_();
     case "desde": quem_(p.token); return desde_(Number(p.versao));
     case "gravar": return gravar_(quem_(p.token), Number(p.base), p.mudancas || []);
@@ -79,7 +82,9 @@ function configurar() {
   return "Planilha pronta: as abas existem e o segredo dos tokens foi criado.";
 }
 
-// ── pessoas, PIN e token ────────────────────────────────────────────────────────
+// ── pessoas, senha e token ────────────────────────────────────────────────────────
+var SENHA_PADRAO = "fs2027";
+function pedeSenha_(papel) { return papel !== "motorista"; }
 function hashDoPin_(pin) {
   var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "fs:" + pin, Utilities.Charset.UTF_8);
   return bytes.map(function (b) { return ((b + 256) % 256 + 0x100).toString(16).slice(1); }).join("");
@@ -99,7 +104,8 @@ function token_(pessoa) {
 }
 // a pessoa do token, lida de novo na aba: quem foi desativado perde o acesso na hora
 function quem_(token) {
-  var sair = recusa_("Entre com o seu PIN de novo.", { erro: "Entre com o seu PIN de novo.", entrar: true });
+  var frase = "Entre no sistema de novo: escolha o seu nome na entrada.";
+  var sair = recusa_(frase, { erro: frase, entrar: true });
   var partes = String(token || "").split(".");
   if (partes.length !== 3 || assinar_(partes[0] + "." + partes[1]) !== partes[2] || Number(partes[1]) < Date.now()) throw sair;
   var p = buscar_("pessoas", partes[0]);
@@ -109,33 +115,40 @@ function quem_(token) {
 function publica_(p) {
   return { id: Number(p.id), nome: p.nome, papel: p.papel, rota_id: p.rota_id === "" || p.rota_id == null ? null : Number(p.rota_id), ativo: 1 };
 }
-function entrar_(pin) {
+// a lista da entrada: só nome, papel e rota de quem está ativo (nada de senha)
+function estado_() {
+  var pessoas = linhas_("pessoas");
+  var rotas = {}; linhas_("rotas").forEach(function (r) { rotas[String(r.id)] = r.nome; });
+  var ordem = { dono: 0, financeiro: 1, conferente: 2, motorista: 3 };
+  var lista = pessoas.filter(function (x) { return String(x.ativo) === "1"; }).map(function (x) {
+    var o = publica_(x); o.rota = o.rota_id != null ? rotas[String(o.rota_id)] || null : null; return o;
+  }).sort(function (a, b) { return (ordem[a.papel] - ordem[b.papel]) || ((a.rota_id || 0) - (b.rota_id || 0)) || (a.nome < b.nome ? -1 : 1); });
+  return { primeiro_acesso: pessoas.length === 0, pessoas: lista };
+}
+function entrar_(pessoaId, senha) {
+  var p = pessoaId == null || pessoaId === "" ? null : buscar_("pessoas", pessoaId);
+  if (!p || String(p.ativo) !== "1") throw recusa_("Escolha o seu nome na lista pra entrar.");
+  if (!pedeSenha_(p.papel)) return { token: token_(p), pessoa: publica_(p) }; // o motorista entra direto
   var props = PropertiesService.getScriptProperties();
-  if (Number(props.getProperty("BLOQUEIO") || 0) > Date.now()) throw recusa_("Muitos PINs errados seguidos: espere 1 minuto e tente de novo.");
-  pin = String(pin == null ? "" : pin).trim();
-  if (!pin) throw recusa_("Digite o seu PIN.");
-  var hash = hashDoPin_(pin);
-  var p = linhas_("pessoas").filter(function (x) { return x.pin_hash === hash && String(x.ativo) === "1"; })[0];
-  if (!p) {
+  if (Number(props.getProperty("BLOQUEIO") || 0) > Date.now()) throw recusa_("Muitas senhas erradas seguidas: espere 1 minuto e tente de novo.");
+  senha = String(senha == null ? "" : senha).trim();
+  if (!senha) throw recusa_("Digite a senha.");
+  if (hashDoPin_(senha) !== (p.pin_hash || hashDoPin_(SENHA_PADRAO))) {
     var erros = Number(props.getProperty("ERROS") || 0) + 1;
     if (erros >= TENTATIVAS) { erros = 0; props.setProperty("BLOQUEIO", String(Date.now() + ESPERA_MS)); }
     props.setProperty("ERROS", String(erros));
-    throw recusa_("Esse PIN não confere. Confira os números e tente de novo.");
+    throw recusa_("Essa senha não confere. Confira e tente de novo.");
   }
   props.setProperty("ERROS", "0");
   return { token: token_(p), pessoa: publica_(p) };
 }
-function primeiroAcesso_(nome, pin) {
+function primeiroAcesso_(nome) {
   var trava = LockService.getScriptLock(); trava.waitLock(20000);
   try {
-    if (linhas_("pessoas").length) throw recusa_("O primeiro acesso já foi feito: entre com o seu PIN.");
+    if (linhas_("pessoas").length) throw recusa_("O primeiro acesso já foi feito: escolha o seu nome e entre.");
     nome = String(nome || "").trim();
     if (nome.length < 2) throw recusa_("Escreva o seu nome (pelo menos 2 letras).");
-    pin = String(pin == null ? "" : pin).trim();
-    if (!/^\d{4,6}$/.test(pin)) throw recusa_("O PIN precisa ter de 4 a 6 números.");
-    if (/^(\d)\1+$/.test(pin) || "0123456789".indexOf(pin) >= 0 || "9876543210".indexOf(pin) >= 0)
-      throw recusa_("Esse PIN é fácil demais de adivinhar (números repetidos ou em sequência): escolha outro.");
-    var p = { id: 1, nome: nome, papel: "dono", rota_id: "", pin_hash: hashDoPin_(pin), ativo: 1, criado_em: new Date().toISOString() };
+    var p = { id: 1, nome: nome, papel: "dono", rota_id: "", pin_hash: hashDoPin_(SENHA_PADRAO), ativo: 1, criado_em: new Date().toISOString() };
     acrescentar_("pessoas", p);
     registrar_([["pessoas", 1]], "primeiro acesso");
     return { token: token_(p), pessoa: publica_(p) };
@@ -170,7 +183,7 @@ function buscar_(t, id) {
   cab.forEach(function (c, i) { if (c) o[c] = l[i]; });
   return o;
 }
-// o hash do PIN nunca sai da planilha
+// o hash da senha nunca sai da planilha
 function semSegredo_(t, o) { if (t === "pessoas" && o) o.pin_hash = ""; return o; }
 function versao_() { return Number(PropertiesService.getScriptProperties().getProperty("VERSAO") || 0); }
 
@@ -256,7 +269,7 @@ function gravar_(quem, base, mudancas) {
     var pares = [], ajustes = [];
     mudancas.forEach(function (m) {
       if (TABELAS.indexOf(m.tabela) < 0) throw recusa_("A tabela " + m.tabela + " não é do app.");
-      if (m.tabela === "pessoas" && quem.papel !== "dono") throw recusa_("Só o dono cadastra pessoas e PINs.");
+      if (m.tabela === "pessoas" && quem.papel !== "dono") throw recusa_("Só o dono cadastra as pessoas.");
       if ((m.tabela === "rotas" || m.tabela === "produtos") && quem.papel !== "dono") throw recusa_("Só o dono muda as rotas e os preços da tabela.");
       var aba = aba_(m.tabela) || SpreadsheetApp.getActiveSpreadsheet().insertSheet(m.tabela);
       var n = linhaDoId_(aba, m.id);
@@ -265,9 +278,7 @@ function gravar_(quem, base, mudancas) {
       Object.keys(m.linha).forEach(function (k) { o[k] = m.linha[k]; });
       o.id = m.id;
       if (m.tabela === "pessoas") {
-        if (!o.pin_hash) delete o.pin_hash; // a pessoa veio da planilha sem o hash: o PIN continua o mesmo
-        else if (String(o.ativo) === "1" && linhas_("pessoas").some(function (x) { return x.pin_hash === o.pin_hash && String(x.ativo) === "1" && String(x.id) !== String(m.id); }))
-          throw recusa_("Esse PIN já é de outra pessoa: escolha outro.");
+        if (!o.pin_hash) delete o.pin_hash; // a pessoa veio da planilha sem o hash: a senha continua a mesma
       }
       if (m.tabela === "vales" && /^data:image\//.test(String(o.foto || ""))) {
         o.foto = guardarFoto_(o.foto, "vale-" + m.id + ".jpg");

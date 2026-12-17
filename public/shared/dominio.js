@@ -72,7 +72,7 @@
     });
   }
 
-  // quem está fazendo a chamada (a pessoa que entrou com o PIN): cada lançamento guarda o id dela em quem_id
+  // quem está fazendo a chamada (a pessoa que entrou): cada lançamento guarda o id dela em quem_id
   let quemAgora = null;
   const autor = () => (quemAgora ? quemAgora.id : null);
 
@@ -437,7 +437,7 @@
     ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
   ];
 
-  // sessao: { pessoa_id } de quem entrou com o PIN (o servidor acha pelo token; a demonstração e a planilha guardam no
+  // sessao: { pessoa_id } de quem entrou (o servidor acha pelo token; a demonstração e a planilha guardam no
   // aparelho). O acesso (public/shared/acesso.js) lê a pessoa de novo e diz se ela pode; sem o módulo, tudo é aberto.
   function atender(db, metodo, url, corpo, sessao) {
     const [caminho, busca] = String(url).split("?");

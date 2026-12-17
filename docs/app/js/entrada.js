@@ -1,4 +1,4 @@
-// A entrada com o PIN, o início de cada papel e o cadastro das pessoas (só o dono). Usa os ajudantes do app.js (fs).
+// A entrada (o nome e, fora o motorista, a senha), o início de cada papel e o cadastro das pessoas (só o dono). Usa os ajudantes do app.js (fs).
 (function () {
   "use strict";
   const PAPEL = { dono: "Dono", financeiro: "Financeiro", conferente: "Conferente de carga", motorista: "Motorista" };
@@ -8,43 +8,63 @@
 
   const FRASE = "O sistema da F.S. Distribuidora pra quem toca as 7 rotas de água Crystal e Iaiá 20L: motorista, conferente de carga, financeiro e dono acompanham vendas, garrafões em comodato, vales e o caixa de cada rota.";
 
-  // a tela de entrada: o que é no topo e o PIN como a única ação, sem rolar a 327px
+  // a tela de entrada: o que é no topo; a pessoa escolhe o nome dela e entra (dono, financeiro e conferente com a
+  // senha padrão; o motorista entra direto — decisão do dono). O aparelho lembra o último nome escolhido.
+  const ULTIMO = "fs-ultimo-nome";
   async function entrar(fs, destino) {
     fs.sub("entrar");
-    let primeiro = false;
-    try { primeiro = (await fs.api("GET", "api/acesso")).primeiro_acesso; } catch (e) { /* sem rede: a tela de PIN avisa ao tentar */ }
-    const demo = window.MODO_DEMO && window.Dominio.Acesso ? window.Dominio.Acesso.PINS_DEMO : null;
+    let primeiro = false, lista = [];
+    try { const a = await fs.api("GET", "api/acesso"); primeiro = a.primeiro_acesso; lista = a.pessoas || []; }
+    catch (e) { /* sem rede: a tela avisa ao tentar */ }
+    const A = window.Dominio.Acesso;
+    const ultimo = Number(localStorage.getItem(ULTIMO)) || 0;
+    const opcao = (x) => `<option value="${x.id}"${x.id === ultimo ? " selected" : ""}>${fs.esc(x.nome)}${x.papel === "motorista" ? " — " + fs.esc(x.rota || "") : x.nome.toLowerCase().includes(x.papel) ? "" : ` (${PAPEL[x.papel].toLowerCase()})`}</option>`;
+    const escritorio = lista.filter((x) => A.pedeSenha(x.papel)), motoristas = lista.filter((x) => !A.pedeSenha(x.papel));
     fs.conteudo.innerHTML = `
       <section class="capa capa-entrada" aria-label="F.S. Distribuidora">
         <img src="logo.svg" alt="F.S. Distribuidora" width="360" height="266">
         <p id="o-que-e">${FRASE}</p>
       </section>
       <form id="form-entrar" class="cartao" novalidate aria-labelledby="t-entrar">
-        <h1 id="t-entrar">${primeiro ? "Primeiro acesso: crie o PIN do dono" : "Entre com o seu PIN"}</h1>
-        ${primeiro ? `<p class="apoio">Ninguém foi cadastrado ainda. Quem criar agora é o dono: depois ele cadastra o financeiro, o conferente e os motoristas, cada um com o seu PIN.</p>
-        <div class="campo"><label for="nome-dono">Seu nome</label><input id="nome-dono" name="nome" maxlength="60" autocomplete="name" required></div>` : ""}
-        <div class="campo">
-          <label for="pin">${primeiro ? "PIN novo (4 a 6 números)" : "PIN (4 a 6 números)"}</label>
-          <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${primeiro ? "new-password" : "current-password"}" enterkeyhint="go" required>
-        </div>
+        <h1 id="t-entrar">${primeiro ? "Primeiro acesso: quem é o dono?" : "Quem está entrando?"}</h1>
+        ${primeiro ? `<p class="apoio">Ninguém foi cadastrado ainda. Quem entrar agora é o dono e depois cadastra o financeiro, o conferente e os motoristas. Dono, financeiro e conferente entram com a senha <strong>${A.SENHA_PADRAO}</strong>; o motorista entra direto.</p>
+        <div class="campo"><label for="nome-dono">Seu nome</label><input id="nome-dono" name="nome" maxlength="60" autocomplete="name" required></div>` : `
+        <div class="campo"><label for="quem-entra">Seu nome</label>
+          <select id="quem-entra" name="pessoa" required><option value="">Escolha o seu nome</option>
+            ${escritorio.length ? `<optgroup label="Escritório">${escritorio.map(opcao).join("")}</optgroup>` : ""}
+            ${motoristas.length ? `<optgroup label="Motoristas">${motoristas.map(opcao).join("")}</optgroup>` : ""}
+          </select></div>
+        <div class="campo" id="campo-senha" hidden>
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" autocomplete="current-password" enterkeyhint="go" autocapitalize="none">
+        </div>`}
         <p id="erro-entrar" class="erro" role="alert" hidden></p>
         <button type="submit" class="botao primario">${fs.ic("certo")}${primeiro ? "Criar e entrar" : "Entrar"}</button>
       </form>
-      ${demo ? `<details class="pins-demo" id="pins-demo"><summary>PINs da demonstração</summary>
-        <p>Dono <strong>${demo.dono}</strong> · Financeiro <strong>${demo.financeiro}</strong> · Conferente <strong>${demo.conferente}</strong> · Motorista da Rota 1 <strong>${demo.motorista(1)}</strong> (da Rota 2, ${demo.motorista(2)}; e assim até a 7)</p></details>` : ""}`;
+      ${window.MODO_DEMO && !primeiro ? `<p class="senha-demo" id="senha-demo">Na demonstração, dono, financeiro e conferente usam a senha <strong>${A.SENHA_PADRAO}</strong>; o motorista entra direto.</p>` : ""}`;
     const form = fs.$("#form-entrar");
-    const pin = form.elements.pin;
-    pin.addEventListener("input", () => { pin.value = pin.value.replace(/\D/g, ""); fs.$("#erro-entrar").hidden = true; });
-    if (!primeiro) pin.focus({ preventScroll: true });
+    const erro = fs.$("#erro-entrar");
+    const quem = () => lista.find((x) => String(x.id) === (form.elements.pessoa ? form.elements.pessoa.value : ""));
+    const mostrarSenha = () => {
+      if (primeiro) return;
+      const p = quem();
+      fs.$("#campo-senha").hidden = !(p && A.pedeSenha(p.papel));
+      erro.hidden = true;
+    };
+    if (!primeiro) { form.elements.pessoa.addEventListener("change", () => { mostrarSenha(); if (!fs.$("#campo-senha").hidden) form.elements.senha.focus(); }); mostrarSenha(); }
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const erro = fs.$("#erro-entrar"); erro.hidden = true;
+      erro.hidden = true;
+      const p = quem();
+      if (!primeiro && !p) { erro.textContent = "Escolha o seu nome na lista pra entrar."; erro.hidden = false; return; }
       const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
       try {
-        const p = await window.api.entrar(pin.value, primeiro ? { nome: form.elements.nome.value } : null);
-        const quer = destino && destino !== "#/" && destino !== "#/entrar" ? destino : casa(p);
+        const eu = primeiro ? await window.api.entrar(null, null, { nome: form.elements.nome.value })
+          : await window.api.entrar(p.id, A.pedeSenha(p.papel) ? form.elements.senha.value : null);
+        localStorage.setItem(ULTIMO, String(eu.id));
+        const quer = destino && destino !== "#/" && destino !== "#/entrar" ? destino : casa(eu);
         if (location.hash === quer) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = quer;
-      } catch (ex) { erro.textContent = ex.message; erro.hidden = false; botao.disabled = false; pin.select(); }
+      } catch (ex) { erro.textContent = ex.message; erro.hidden = false; botao.disabled = false; if (form.elements.senha) form.elements.senha.select(); }
     });
   }
 
@@ -96,18 +116,18 @@
         <a class="papel" href="#/motorista">${fs.bola("caminhao")}<strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
       </nav>
       <nav class="atalhos" aria-label="Cadastros"><a class="botao pequeno" id="ir-clientes" href="#/clientes">${fs.ic("cliente")}Clientes e preços</a>
-        <a class="botao pequeno" id="ir-pessoas" href="#/pessoas">${fs.ic("dono")}Pessoas e PINs</a></nav>`;
+        <a class="botao pequeno" id="ir-pessoas" href="#/pessoas">${fs.ic("dono")}Pessoas</a></nav>`;
     return true;
   }
 
-  // ── pessoas e PINs (só o dono) ──────────────────────────────────────────────
+  // ── pessoas (só o dono) ──────────────────────────────────────────────
   async function pessoas(fs, aviso) {
     fs.sub("dono · pessoas");
     const [{ pessoas: lista }, { rotas }] = await Promise.all([fs.api("GET", "api/pessoas"), fs.api("GET", "api/rotas")]);
     const ativos = lista.filter((x) => x.ativo);
     const opcaoRota = (sel) => rotas.map((r) => `<option value="${r.id}"${r.id === sel ? " selected" : ""}>${fs.esc(r.nome)}</option>`).join("");
     fs.conteudo.innerHTML = `
-      ${fs.cabecalho("Pessoas e PINs", `${ativos.length} pessoa${ativos.length === 1 ? "" : "s"} com acesso. Cada uma entra com o seu PIN e vê só o que é do papel dela.`)}
+      ${fs.cabecalho("Pessoas", `${ativos.length} pessoa${ativos.length === 1 ? "" : "s"} com acesso. Cada uma escolhe o nome na entrada e vê só o que é do papel dela: dono, financeiro e conferente com a senha ${window.Dominio.Acesso.SENHA_PADRAO}, o motorista direto.`)}
       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
       <ul class="lista com-valor pessoas" aria-label="Pessoas">${lista.map((x) => `
         <li class="pessoa${x.ativo ? "" : " inativa"}"><div>
@@ -116,8 +136,6 @@
           <span>${x.papel === "motorista" ? fs.esc(x.rota || "") + " · " : ""}${x.ativo ? "com acesso" : "sem acesso"}</span>
           <details class="mudar"><summary>Mudar<span class="so-leitor"> ${fs.esc(x.nome)}</span></summary>
             <form class="form-mudar" data-id="${x.id}" novalidate>
-              <div class="campo"><label for="pin-${x.id}">PIN novo (deixe vazio pra manter)</label>
-                <input id="pin-${x.id}" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></div>
               ${x.papel === "motorista" ? `<div class="campo"><label for="rota-${x.id}">Rota</label><select id="rota-${x.id}" name="rota_id">${opcaoRota(x.rota_id)}</select></div>` : ""}
               <label class="marcar"><input type="checkbox" name="ativo" value="1"${x.ativo ? " checked" : ""}> Com acesso ao sistema</label>
               <p class="erro" role="alert" hidden></p>
@@ -131,14 +149,11 @@
           ${Object.entries(PAPEL).map(([id, nome]) => `<label><input type="radio" name="papel" value="${id}"${id === "motorista" ? " checked" : ""}> ${nome}</label>`).join("")}
         </div></fieldset>
         <div class="campo" id="campo-rota"><label for="p-rota">Rota do motorista</label><select id="p-rota" name="rota_id">${opcaoRota(null)}</select></div>
-        <div class="campo"><label for="p-pin">PIN (4 a 6 números)</label>
-          <input id="p-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required>
-          <span class="ajuda">Combine o PIN com a pessoa. Ele não aparece de novo: se esquecer, crie outro aqui.</span></div>
         <p id="erro-pessoa" class="erro" role="alert" hidden></p>
         <button type="submit" class="botao primario">Cadastrar</button>
       </form>
       ${window.MODO === "planilha" ? `<section class="cartao" aria-labelledby="t-link"><h2 id="t-link">Link pra mandar à equipe</h2>
-        <p class="apoio">Quem abrir este link no celular já fica ligado à planilha e só precisa do PIN.</p>
+        <p class="apoio">Quem abrir este link no celular já fica ligado à planilha e só escolhe o nome pra entrar.</p>
         <p class="link-equipe" id="link-equipe">${fs.esc(location.href.split("#")[0] + "#/conectar/" + encodeURIComponent(window.Planilha.url()))}</p></section>` : ""}
       <p><a class="botao" href="#/">Voltar ao início</a></p>`;
     const form = fs.$("#form-pessoa");
@@ -149,8 +164,8 @@
       const erro = fs.$("#erro-pessoa"); erro.hidden = true;
       try {
         const papel = form.elements.papel.value;
-        const r = await fs.api("POST", "api/pessoas", { nome: form.elements.nome.value, papel, rota_id: papel === "motorista" ? form.elements.rota_id.value : null, pin: form.elements.pin.value });
-        await pessoas(fs, `<p class="cartao sucesso"><strong>${fs.esc(r.pessoa.nome)}</strong> cadastrado como ${PAPEL[r.pessoa.papel].toLowerCase()}${r.pessoa.rota ? " da " + fs.esc(r.pessoa.rota) : ""}. Já pode entrar com o PIN combinado.</p>`);
+        const r = await fs.api("POST", "api/pessoas", { nome: form.elements.nome.value, papel, rota_id: papel === "motorista" ? form.elements.rota_id.value : null });
+        await pessoas(fs, `<p class="cartao sucesso"><strong>${fs.esc(r.pessoa.nome)}</strong> cadastrado como ${PAPEL[r.pessoa.papel].toLowerCase()}${r.pessoa.rota ? " da " + fs.esc(r.pessoa.rota) : ""}. Já pode entrar escolhendo o nome${papel === "motorista" ? "" : ` e a senha ${window.Dominio.Acesso.SENHA_PADRAO}`}.</p>`);
         fs.$("#aviso").focus();
       } catch (ex) { erro.textContent = ex.message; erro.hidden = false; }
     });
@@ -158,11 +173,10 @@
       e.preventDefault();
       const erro = f.querySelector(".erro"); erro.hidden = true;
       const corpo = { ativo: f.elements.ativo.checked ? 1 : 0 };
-      if (f.elements.pin.value) corpo.pin = f.elements.pin.value;
       if (f.elements.rota_id) corpo.rota_id = f.elements.rota_id.value;
       try {
         const r = await fs.api("POST", `api/pessoas/${f.dataset.id}`, corpo);
-        await pessoas(fs, `<p class="cartao sucesso">${fs.esc(r.pessoa.nome)}: ${r.pessoa.ativo ? "com acesso" : "sem acesso ao sistema"}${corpo.pin ? ", com o PIN novo" : ""}.</p>`);
+        await pessoas(fs, `<p class="cartao sucesso">${fs.esc(r.pessoa.nome)}: ${r.pessoa.ativo ? "com acesso" : "sem acesso ao sistema"}.</p>`);
         fs.$("#aviso").focus();
       } catch (ex) { erro.textContent = ex.message; erro.hidden = false; }
     }));

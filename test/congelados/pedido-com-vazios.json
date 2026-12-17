@@ -1,12 +1,12 @@
 {
-  "porque": "o pedido do motorista com vazios recolhidos e pagamento parcial muda a conta de garrafões do cliente, por marca, e fica a receber (o motorista da Rota 1 entra com o PIN dele)",
+  "porque": "o pedido do motorista com vazios recolhidos e pagamento parcial muda a conta de garrafões do cliente, por marca, e fica a receber (o motorista da Rota 1 entra escolhendo o nome, sem senha)",
   "passos": [
     {
       "api": {
         "metodo": "POST",
         "url": "/api/entrar",
         "corpo": {
-          "pin": "4001"
+          "pessoa_id": 4
         }
       },
       "guardar": {

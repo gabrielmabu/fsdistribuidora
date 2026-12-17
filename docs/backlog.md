@@ -26,6 +26,8 @@ cadastro ou decisão do dono — a linha diz o quê).
 
 - [x] (2026-12-17, commit "Banco de dados na planilha do Google e clientes com preço") Banco de dados na planilha do Google (pedido do dono: "vamos colocar o banco de dados no google sheets, servindo o mesmo site gratuito do github"): `planilha/Codigo.gs` (Apps Script publicado como app da Web pelo próprio dono, de graça) guarda cada tabela numa aba; o site em `/sistema/` carrega a planilha, roda o mesmo domínio no aparelho e grava só as linhas que mudaram, com versão (dois celulares não apagam um ao outro); foto do vale vai pro Drive. Passo a passo em `docs/planilha.md`. Junto: tela "Clientes e preços" (rota e preço combinado de cada cliente) e `scripts/migrar_bases.py`, que leva as bases antigas (clientes, preço mais recente, histórico de vendas) pra planilha, sem dado fictício. Prova: e2e "planilha: dois celulares gravando não apagam um ao outro".
 
+- [x] (2026-12-17, commit "Entrada com o nome: senha padrão no escritório, motorista direto") Entrada mais simples (pedido do dono, `produto.decidido_pelo_dono.senha`): cada pessoa escolhe o nome na entrada; dono, financeiro e conferente com a senha padrão "fs2027", o motorista entra direto, sem senha. Some o PIN de cada pessoa. Prova: teste "dono, financeiro e conferente entram com a senha padrão; o motorista entra direto, sem senha".
+
 ## Prioridade média
 
 - [!] (produto, decisão do dono) As bases antigas não dizem a rota de cada cliente: o dono põe os 247 clientes nas rotas em "Clientes e preços" e confere os 6 preços que parecem fora do comum (a lista ficou com o dono, fora do repositório: nome de cliente não vai pro GitHub). Serve: tarefa 1.
