@@ -47,6 +47,14 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar e portão",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T12:54:38.592Z",
+   "tipo": "fim_rodada",
+   "commit": "574978e",
+   "portao": "PASSA",
+   "tokens": 240376,
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -60,5 +68,5 @@
   }
  ],
  "id": "2026-12-17T12:42:09.588Z",
- "atualizado": "2026-12-17T12:52:59.474Z"
+ "atualizado": "2026-12-17T12:54:38.592Z"
 }
