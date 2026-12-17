@@ -240,7 +240,7 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 #form-despesa .botao:not(.primario) { width: 100%; }
 .lista.com-valor > li.despesa > div > .nome { margin: 0; align-self: start; }
 /* atalhos do topo (dono e financeiro): a DRE e as despesas, dois botões pequenos numa fileira, sem empurrar a lista */
-.atalhos { display: flex; flex-wrap: nowrap; gap: .5rem; margin: -.5rem 0 .75rem; }
+.atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: -.5rem 0 .75rem; }
 .atalhos .botao { flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; font-size: .875rem; padding: 0 .625rem; }
 .atalhos .ic { margin-right: .3em; }
 /* a DRE: uma linha por conta, valor à direita; o subtotal em negrito com fundo; o resultado em destaque */
@@ -285,3 +285,32 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 /* conferência da volta: o número contado grande; o botão de gravar fica no alcance do polegar enquanto se conta */
 .contador input { font-size: 1.375rem; font-weight: 700; }
 #form-volta > button[type=submit] { position: sticky; bottom: .5rem; z-index: 1; box-shadow: 0 2px 8px rgb(0 0 0 / .2); }
+
+.atalhos .botao:nth-child(3) { grid-column: 1 / -1; }
+/* desempenho: as abas (links com endereço), os avisos em frase e o ranking em linhas (o toque abre o detalhe da rota
+   ou a conta do cliente); a 327px cada linha tem posição, nome, valor à direita e os números-chave embaixo */
+.abas { display: flex; gap: 0; margin: 0 0 .75rem; border-bottom: 1px solid #c1c7ce; }
+.abas a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; text-decoration: none; color: var(--texto-2);
+  font-weight: 600; border-bottom: 3px solid transparent; }
+.abas a[aria-current="page"] { color: var(--primaria); border-bottom-color: var(--primaria); }
+.avisos-desempenho { margin: 0 0 .75rem; padding: .5rem .75rem; border-radius: 12px; background: var(--aviso); color: var(--aviso-texto); font-size: .9375rem; }
+.avisos-desempenho ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .375rem; }
+.avisos-desempenho li { display: grid; grid-template-columns: 1.25rem 1fr; gap: .375rem; align-items: start; overflow-wrap: anywhere; }
+.avisos-desempenho a { color: inherit; display: inline-block; min-height: 24px; }
+.avisos-desempenho .ic, .sem-aviso .ic { width: 20px; height: 20px; color: inherit; }
+.avisos-desempenho details summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.sem-aviso { display: flex; gap: .375rem; align-items: center; color: var(--texto-2); }
+.lista.ranking { list-style: none; padding: 0; gap: 0; background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; }
+.lista.ranking > li + li { border-top: 1px solid #e1e2e8; }
+.ranking > li > details > summary, .ranking > li > a { display: grid; grid-template-columns: 2rem 1fr auto; gap: .125rem .5rem; align-items: baseline;
+  padding: .625rem .75rem; min-height: 48px; cursor: pointer; list-style: none; color: inherit; text-decoration: none; }
+.ranking summary::-webkit-details-marker { display: none; }
+.ranking .pos { grid-row: 1; font-weight: 700; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.ranking .nome { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
+.ranking .valor { grid-column: 3; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ranking .chaves { grid-column: 2 / -1; font-size: .875rem; line-height: 1.35; color: var(--texto-2); }
+.ranking .chaves .ic { width: 16px; height: 16px; vertical-align: -3px; color: var(--aviso-texto); }
+.ranking details[open] summary { background: var(--superficie); }
+.ranking dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; margin: 0; padding: .25rem .75rem .75rem 3.25rem; font-size: .875rem; }
+.ranking dt { color: var(--texto-2); }
+.ranking dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }

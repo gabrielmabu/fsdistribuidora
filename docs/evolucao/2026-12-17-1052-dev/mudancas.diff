@@ -1,0 +1,841 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index bc144ad..76911a2 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -8,7 +8,7 @@ cadastro ou decisão do dono — a linha diz o quê).
+ 
+ - [x] (2026-12-17, commit "Despesas fixas, variáveis e futuras: o A pagar") Despesas fixas, variáveis e futuras (pedido do dono, básico de ERP): o dono ou o financeiro lança a despesa com descrição, categoria (fixa: aluguel, salário, internet…; variável: compra de água do fornecedor, manutenção, imposto…), valor, vencimento e de quem é (empresa ou uma das 7 rotas); a fixa pode repetir todo mês (gera as próximas); a lista "A pagar" mostra as vencidas, as da semana e as dos próximos 30 dias com o total de cada faixa (previsibilidade), e a baixa marca paga com a data. Os vales do motorista continuam no caixa da rota e entram como despesa da rota no resultado. Serve: tarefa 5 e o pedido do dono (`produto.decidido_pelo_dono.gestao` e `.despesas`). Pronto quando: teste da API "despesa futura aparece a pagar até a baixa" e "despesa fixa mensal gera a do mês seguinte", e conferência no e2e "dono lança despesa fixa e vê nos próximos 30 dias". A prova vai pro `capacidades.json` (despesas).
+ - [x] (2026-12-17, commit "DRE do mês, Confronto e padrões comuns") DRE do mês (pedido do dono, básico de ERP): receita de vendas (por marca) − compra de água (custo da mercadoria) = margem; − despesas variáveis e vales das rotas; − despesas fixas = **lucro ou prejuízo do mês**, com o mês anterior ao lado; regime de competência (venda conta no dia do pedido, despesa no vencimento) e, embaixo, o caixa do mês (o que entrou de fato e o que foi pago). Filtro empresa toda ou uma rota (a rota leva as suas vendas, vales e despesas; as da empresa ficam só no total). Serve: tarefa 5 e o pedido do dono (`gestao`). Pronto quando: teste da API "DRE do mês: vendas menos custos e despesas dá o lucro" e conferência no e2e "dono vê o lucro do mês na DRE". A prova vai pro `capacidades.json` (dre — capacidade nova: o estudo do ramo não tinha).
+-- [ ] Desempenho das rotas e dos clientes pro dono (pedido do dono, básico de ERP): as 7 rotas lado a lado no período (dia, semana, mês) com os indicadores — águas vendidas e por dia de rota, faturamento, ticket médio por pedido, clientes atendidos, % recebido na hora × fiado em aberto, vales sobre o faturamento, resultado da rota (vendas − vales − despesas da rota), avariadas trocadas, diferença de carga (cheias que faltaram) e de caixa; ordenadas pelo resultado, a rota que destoa da média com o aviso em frase ("Rota 3: 12% de fiado em aberto, a média é 5%"). E dos clientes (pedido do dono: "Esse desempenho tem que ser das rotas mas também tem que ser dos clientes"): ranking dos clientes no período (geral ou de uma rota) com águas compradas, faturamento, frequência (pedidos e dias desde o último pedido), ticket médio, fiado em aberto e há quantos dias, garrafões em comodato; e os avisos em frase — cliente que parou de comprar ("Mercado Bom Preço: sem pedido há 21 dias, comprava toda semana"), fiado que cresce, comodato alto pra pouca compra; tocar no cliente abre a conta dele. Serve: tarefa 5 e o pedido do dono (`gestao`, `desempenho`). Pronto quando: teste da API "desempenho por rota soma vendas, fiado, vales e diferenças de cada rota" e "desempenho por cliente mostra quem parou de comprar", e conferências no e2e "dono compara o desempenho das 7 rotas" e "dono vê os clientes que pararam de comprar". A prova vai pro `capacidades.json` (vendas-por-rota e indicadores-por-rota).
++- [~] Desempenho das rotas e dos clientes pro dono (pedido do dono, básico de ERP): as 7 rotas lado a lado no período (dia, semana, mês) com os indicadores — águas vendidas e por dia de rota, faturamento, ticket médio por pedido, clientes atendidos, % recebido na hora × fiado em aberto, vales sobre o faturamento, resultado da rota (vendas − vales − despesas da rota), avariadas trocadas, diferença de carga (cheias que faltaram) e de caixa; ordenadas pelo resultado, a rota que destoa da média com o aviso em frase ("Rota 3: 12% de fiado em aberto, a média é 5%"). E dos clientes (pedido do dono: "Esse desempenho tem que ser das rotas mas também tem que ser dos clientes"): ranking dos clientes no período (geral ou de uma rota) com águas compradas, faturamento, frequência (pedidos e dias desde o último pedido), ticket médio, fiado em aberto e há quantos dias, garrafões em comodato; e os avisos em frase — cliente que parou de comprar ("Mercado Bom Preço: sem pedido há 21 dias, comprava toda semana"), fiado que cresce, comodato alto pra pouca compra; tocar no cliente abre a conta dele. Serve: tarefa 5 e o pedido do dono (`gestao`, `desempenho`). Pronto quando: teste da API "desempenho por rota soma vendas, fiado, vales e diferenças de cada rota" e "desempenho por cliente mostra quem parou de comprar", e conferências no e2e "dono compara o desempenho das 7 rotas" e "dono vê os clientes que pararam de comprar". A prova vai pro `capacidades.json` (vendas-por-rota e indicadores-por-rota).
+ - [ ] (design) Resto do polimento, da lista do último juiz cego (2026-12-16-1859) que esta rodada não fechou: Início — a frase do que é e pra quem é no topo e uma ação principal sem rolar; Pedido do motorista — o cabeçalho com o cliente e a etapa do pedido, cada pedido da lista numa linha (nome, quantidade, valor à direita), "Lançar pedido" como a única ação cheia (o vale vira secundário), o campo de foto sem o botão nativo em inglês e a página mais curta; Conta do cliente — data no registro "Saldo anterior ao sistema"; Caixa fechado e Confronto — uma cor de destaque só (o bloco amarelo e os selos coloridos ficam neutros, a cor só na diferença); Quem cobrar — a ação mais frequente como o maior alvo. Pronto quando: o juiz cego não acusa mais esses itens nessas telas e o e2e confere "a tela inicial diz o que é no topo e tem uma ação principal sem rolar".
+ - [x] (2026-12-17, commit "DRE do mês, Confronto e padrões comuns") (arquitetura) O Confronto da volta no padrão comum: a `.faixa` no topo com o resultado ("Tudo bate" ou "2 linhas não batem: faltando 1 Crystal"), uma tabela por marca com esperado | contado | diferença lado a lado (a diferença em palavras, na cor de erro só quando não bate), as linhas que não batem primeiro, e "de onde vem" com o link pra carga da manhã e os pedidos do dia. Passo 1 da proposta `docs/decisoes/2026-12-17-0952-confronto-no-padrao-comum.md` (fica logo depois dos 3 itens do dono, por decisão dele). Pronto quando: o juiz cego cai de 8 pra no máximo 3 itens que não atendem no Confronto e o e2e confere "confronto mostra o resultado no topo e a linha que não bate primeiro".
+ - [x] (2026-12-16, commit "Troca de água avariada no cliente") Troca de água avariada no cliente: no pedido, o motorista lança quantas águas baixas ou verdes o cliente devolveu (por marca e tipo) e trocou na hora por uma boa da carga, sem cobrar; na conferência da volta, o confronto separa as avariadas que vieram de troca (lançadas nos pedidos) das achadas na própria carga, e as cheias boas esperadas descontam as trocas (boas esperadas = saída − vendidas − trocas; avariadas esperadas = trocas; total cheio = saída − vendidas). Serve: pedido do dono ("Água baixa e verde pode ser identificada no ato da entrega do cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e ambas devem passar pela conferência no final da rota"), tarefas 1 e 2. Pronto quando: teste da API "troca de avariada no cliente entra no confronto da volta" e conferência no e2e "motorista lança troca de água verde no pedido".
+diff --git a/docs/capacidades.json b/docs/capacidades.json
+index fc03523..1404a53 100644
+--- a/docs/capacidades.json
++++ b/docs/capacidades.json
+@@ -18,7 +18,8 @@
+     { "id": "pedido-na-rota", "nome": "Lançar o pedido na rua (motorista)", "problema": "o pedido anotado em papel se perde e não chega ao caixa", "apps_com": 7, "reclamada": 0, "estado": "tem", "prova": "pedido lançado mostra os garrafões em comodato do cliente", "fontes": ["sigo", "actana-gas", "actana-bebidas", "maxima", "senior", "distributal", "odoo"], "serve": "tarefa 1" },
+     { "id": "estoque", "nome": "Estoque de águas cheias e vazios", "problema": "não saber quantas águas e garrafões a empresa tem no depósito", "apps_com": 8, "reclamada": 0, "estado": "falta", "fontes": ["sigo", "actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "distributal", "senior"], "serve": "tarefa 2" },
+     { "id": "nota-fiscal", "nome": "Emissão de nota fiscal", "problema": "vender com nota sem digitar tudo de novo", "apps_com": 7, "reclamada": 1, "estado": "bloqueado", "motivo": "pede certificado digital e credenciamento na SEFAZ (cadastro e custo): decisão do dono", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "distributal", "sigo", "ra-rede-agua"] },
+-    { "id": "vendas-por-rota", "nome": "Vendas por rota e da empresa toda", "problema": "o dono não sabe quanto cada rota vendeu nem o total", "apps_com": 7, "reclamada": 1, "estado": "parcial", "prova": "lista as 7 rotas com a etapa do dia", "fontes": ["sigo", "actana-gas", "actana-bebidas", "odoo", "maxima", "distributal", "totvs", "ra-rede-agua"], "serve": "tarefa 5" },
++    { "id": "vendas-por-rota", "nome": "Vendas por rota e da empresa toda", "problema": "o dono não sabe quanto cada rota vendeu nem o total", "apps_com": 7, "reclamada": 1, "estado": "tem", "prova": ["lista as 7 rotas com a etapa do dia", "desempenho por rota soma vendas, fiado, vales e diferenças de cada rota", "dono compara o desempenho das 7 rotas"], "fontes": ["sigo", "actana-gas", "actana-bebidas", "odoo", "maxima", "distributal", "totvs", "ra-rede-agua"], "serve": "tarefa 5" },
++    { "id": "desempenho-clientes", "nome": "Desempenho dos clientes: ranking, quem parou de comprar, fiado que cresce e comodato parado", "problema": "o cliente some ou o fiado cresce e ninguém percebe a tempo", "apps_com": 0, "reclamada": 0, "estado": "tem", "prova": ["desempenho por cliente mostra quem parou de comprar", "dono vê os clientes que pararam de comprar"], "fontes": [], "serve": "tarefa 5" },
+     { "id": "contas-a-receber", "nome": "Fiado e pagamento parcial a receber", "problema": "o fiado anotado no caderno some e ninguém cobra", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "receber pendência baixa o saldo do cliente", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 4" },
+     { "id": "despesas", "nome": "Despesas fixas, variáveis e contas a pagar futuras", "problema": "não saber o lucro real nem o que vence na semana", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "despesa futura aparece a pagar até a baixa", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 5" },
+     { "id": "dre", "nome": "DRE do mês (receita, custo da mercadoria, despesas e lucro), por empresa ou rota", "problema": "vender muito e não saber se deu lucro no mês", "apps_com": 0, "reclamada": 0, "estado": "tem", "prova": "DRE do mês: vendas menos custos e despesas dá o lucro", "fontes": [], "serve": "tarefa 5" },
+diff --git a/loop.config.json b/loop.config.json
+index 38c6b30..0caa36d 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -362,6 +362,34 @@
+             "esperar": "#dre-lucro"
+           }
+         ]
++      },
++      {
++        "arquivo": "14-desempenho-rotas.jpg",
++        "nome": "Desempenho das rotas",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/#/desempenho"
++          },
++          {
++            "esperar": "#rota-1"
++          }
++        ]
++      },
++      {
++        "arquivo": "15-desempenho-clientes.jpg",
++        "nome": "Desempenho dos clientes",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/#/desempenho/clientes"
++          },
++          {
++            "esperar": "#avisos-clientes"
++          }
++        ]
+       }
+     ]
+   },
+@@ -404,7 +432,9 @@
+         "/api/pedidos/:id/confirmar-pix",
+         "/api/despesas",
+         "/api/despesas/:id/pagamento",
+-        "/api/resultado"
++        "/api/resultado",
++        "/api/desempenho/rotas",
++        "/api/desempenho/clientes"
+       ]
+     },
+     "extensoes": [
+@@ -467,7 +497,9 @@
+       "Caixa fechado com diferença": "conteudo-detalhe",
+       "Quem cobrar": "painel-operador",
+       "A pagar": "painel-operador",
+-      "DRE do mês": "conteudo-detalhe"
++      "DRE do mês": "conteudo-detalhe",
++      "Desempenho das rotas": "ranking",
++      "Desempenho dos clientes": "ranking"
+     },
+     "acabamento": "acabamento-visual"
+   }
+diff --git a/public/app.css b/public/app.css
+index d324545..e831676 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -240,7 +240,7 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ #form-despesa .botao:not(.primario) { width: 100%; }
+ .lista.com-valor > li.despesa > div > .nome { margin: 0; align-self: start; }
+ /* atalhos do topo (dono e financeiro): a DRE e as despesas, dois botões pequenos numa fileira, sem empurrar a lista */
+-.atalhos { display: flex; flex-wrap: nowrap; gap: .5rem; margin: -.5rem 0 .75rem; }
++.atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: -.5rem 0 .75rem; }
+ .atalhos .botao { flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; font-size: .875rem; padding: 0 .625rem; }
+ .atalhos .ic { margin-right: .3em; }
+ /* a DRE: uma linha por conta, valor à direita; o subtotal em negrito com fundo; o resultado em destaque */
+@@ -285,3 +285,32 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ /* conferência da volta: o número contado grande; o botão de gravar fica no alcance do polegar enquanto se conta */
+ .contador input { font-size: 1.375rem; font-weight: 700; }
+ #form-volta > button[type=submit] { position: sticky; bottom: .5rem; z-index: 1; box-shadow: 0 2px 8px rgb(0 0 0 / .2); }
++
++.atalhos .botao:nth-child(3) { grid-column: 1 / -1; }
++/* desempenho: as abas (links com endereço), os avisos em frase e o ranking em linhas (o toque abre o detalhe da rota
++   ou a conta do cliente); a 327px cada linha tem posição, nome, valor à direita e os números-chave embaixo */
++.abas { display: flex; gap: 0; margin: 0 0 .75rem; border-bottom: 1px solid #c1c7ce; }
++.abas a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; text-decoration: none; color: var(--texto-2);
++  font-weight: 600; border-bottom: 3px solid transparent; }
++.abas a[aria-current="page"] { color: var(--primaria); border-bottom-color: var(--primaria); }
++.avisos-desempenho { margin: 0 0 .75rem; padding: .5rem .75rem; border-radius: 12px; background: var(--aviso); color: var(--aviso-texto); font-size: .9375rem; }
++.avisos-desempenho ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .375rem; }
++.avisos-desempenho li { display: grid; grid-template-columns: 1.25rem 1fr; gap: .375rem; align-items: start; overflow-wrap: anywhere; }
++.avisos-desempenho a { color: inherit; display: inline-block; min-height: 24px; }
++.avisos-desempenho .ic, .sem-aviso .ic { width: 20px; height: 20px; color: inherit; }
++.avisos-desempenho details summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
++.sem-aviso { display: flex; gap: .375rem; align-items: center; color: var(--texto-2); }
++.lista.ranking { list-style: none; padding: 0; gap: 0; background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; }
++.lista.ranking > li + li { border-top: 1px solid #e1e2e8; }
++.ranking > li > details > summary, .ranking > li > a { display: grid; grid-template-columns: 2rem 1fr auto; gap: .125rem .5rem; align-items: baseline;
++  padding: .625rem .75rem; min-height: 48px; cursor: pointer; list-style: none; color: inherit; text-decoration: none; }
++.ranking summary::-webkit-details-marker { display: none; }
++.ranking .pos { grid-row: 1; font-weight: 700; color: var(--texto-2); font-variant-numeric: tabular-nums; }
++.ranking .nome { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
++.ranking .valor { grid-column: 3; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
++.ranking .chaves { grid-column: 2 / -1; font-size: .875rem; line-height: 1.35; color: var(--texto-2); }
++.ranking .chaves .ic { width: 16px; height: 16px; vertical-align: -3px; color: var(--aviso-texto); }
++.ranking details[open] summary { background: var(--superficie); }
++.ranking dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; margin: 0; padding: .25rem .75rem .75rem 3.25rem; font-size: .875rem; }
++.ranking dt { color: var(--texto-2); }
++.ranking dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+diff --git a/public/index.html b/public/index.html
+index cd2ad49..ee496d1 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -22,11 +22,13 @@
+   <script src="shared/cobranca.js"></script>
+   <script src="shared/despesas.js"></script>
+   <script src="shared/resultado.js"></script>
++  <script src="shared/desempenho.js"></script>
+   <script src="js/api.js"></script>
+   <script src="js/financeiro.js"></script>
+   <script src="js/pendencias.js"></script>
+   <script src="js/despesas.js"></script>
+   <script src="js/resultado.js"></script>
++  <script src="js/desempenho.js"></script>
+   <script src="js/app.js"></script>
+ </body>
+ </html>
+diff --git a/public/js/app.js b/public/js/app.js
+index d00e3b1..a27628d 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -85,9 +85,8 @@
+         <a class="papel" href="#/motorista">${bola("caminhao")}<strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
+         <a class="papel" href="#/conferente">${bola("prancheta")}<strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
+         <a class="papel" href="#/financeiro">${bola("dinheiro")}<strong>Financeiro</strong><span>Fechamento do caixa de cada rota, as pendências a receber, as despesas a pagar e a DRE do mês</span></a>
+-        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>O lucro do mês na DRE, quem cobrar (fiado, pago em parte, pix a confirmar) e as despesas a pagar</span></a>
+-      </nav>
+-      <p class="apoio">A DRE do mês e o desempenho de cada rota chegam nas próximas versões.</p>`;
++        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>O lucro do mês na DRE, o desempenho das rotas e dos clientes, quem cobrar e as despesas a pagar</span></a>
++      </nav>`;
+   }
+ 
+   async function escolherRota(papel) {
+@@ -545,6 +544,8 @@
+       else if (partes[0] === "financeiro" && partes[1] === "despesas") await (partes[2] === "nova" ? window.TelasDespesas.lancar(FS, "financeiro") : window.TelasDespesas.aPagar(FS, "financeiro"));
+       else if (partes[0] === "dre") await window.TelasResultado.tela(FS, "dono");
+       else if (partes[0] === "financeiro" && partes[1] === "dre") await window.TelasResultado.tela(FS, "financeiro");
++      else if (partes[0] === "desempenho") await window.TelasDesempenho[partes[1] === "clientes" ? "clientes" : "rotas"](FS, "dono");
++      else if (partes[0] === "financeiro" && partes[1] === "desempenho") await window.TelasDesempenho[partes[2] === "clientes" ? "clientes" : "rotas"](FS, "financeiro");
+       else if (partes[0] === "pendencias") await window.TelasPendencias.tela(FS, "dono");
+       else if (partes[0] === "financeiro" && partes[1] === "pendencias") await window.TelasPendencias.tela(FS, "financeiro");
+       else if (partes[0] === "financeiro") await window.TelasFinanceiro.rota(FS, Number(partes[1]));
+diff --git a/public/js/financeiro.js b/public/js/financeiro.js
+index 7adcd58..1a3758b 100644
+--- a/public/js/financeiro.js
++++ b/public/js/financeiro.js
+@@ -20,7 +20,8 @@
+       ${fs.cabecalho("Caixa das rotas de hoje", prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora.")}
+       <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">${fs.ic("relogio")}Pendências a receber de todas as rotas</a></p>
+       <nav class="atalhos" aria-label="Outras telas do financeiro"><a class="botao pequeno" id="ir-dre" href="#/financeiro/dre">${fs.ic("resultado")}DRE do mês</a>
+-        <a class="botao pequeno" id="ir-despesas" href="#/financeiro/despesas">${fs.ic("recibo")}Despesas a pagar</a></nav>
++        <a class="botao pequeno" id="ir-despesas" href="#/financeiro/despesas">${fs.ic("recibo")}Despesas a pagar</a>
++        <a class="botao pequeno" id="ir-desempenho" href="#/financeiro/desempenho">${fs.ic("resultado")}Desempenho</a></nav>
+       <section class="faixa" aria-label="Caixa do dia" id="faixa-caixa">
+         <p class="faixa-total"><span>${fs.ic("dinheiro")}A entregar hoje</span> <strong>${fs.reais(aEntregar)}</strong></p>
+         <p>${prontas} esperando o fechamento · ${fechadas} fechada${fechadas === 1 ? "" : "s"}</p>
+diff --git a/public/js/pendencias.js b/public/js/pendencias.js
+index cb54f40..5677574 100644
+--- a/public/js/pendencias.js
++++ b/public/js/pendencias.js
+@@ -19,7 +19,8 @@
+     fs.conteudo.innerHTML = `
+       ${fs.cabecalho("Quem cobrar")}
+       <nav class="atalhos" aria-label="Outras telas do ${papel}"><a class="botao pequeno" id="ir-dre" href="${papel === "dono" ? "#/dre" : "#/financeiro/dre"}">${fs.ic("resultado")}DRE do mês</a>
+-        <a class="botao pequeno" id="ir-a-pagar" href="${papel === "dono" ? "#/despesas" : "#/financeiro/despesas"}">${fs.ic("recibo")}Despesas a pagar</a></nav>
++        <a class="botao pequeno" id="ir-a-pagar" href="${papel === "dono" ? "#/despesas" : "#/financeiro/despesas"}">${fs.ic("recibo")}Despesas a pagar</a>
++        <a class="botao pequeno" id="ir-desempenho" href="${papel === "dono" ? "#/desempenho" : "#/financeiro/desempenho"}">${fs.ic("resultado")}Desempenho</a></nav>
+       <section class="faixa" aria-label="Total das pendências">
+         <p class="faixa-total"><span>${fs.ic("relogio")}A receber${filtrado ? " (no filtro)" : ""}</span> <strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></p>
+         <p>${p.quantos.fiado} fiado · ${p.quantos.parcial} em parte · ${p.clientes} cliente${p.clientes === 1 ? "" : "s"}</p>
+diff --git a/server.js b/server.js
+index 9a25bdb..d5f5ad4 100644
+--- a/server.js
++++ b/server.js
+@@ -9,6 +9,7 @@ require("./public/shared/caixa.js");
+ require("./public/shared/cobranca.js");
+ require("./public/shared/despesas.js");
+ require("./public/shared/resultado.js");
++require("./public/shared/desempenho.js");
+ 
+ function abrirBanco(arquivo) {
+   const bruto = new DatabaseSync(arquivo || ":memory:");
+diff --git a/test/congelados/pedido-com-vazios.json b/test/congelados/pedido-com-vazios.json
+index b75a619..a20ef47 100644
+--- a/test/congelados/pedido-com-vazios.json
++++ b/test/congelados/pedido-com-vazios.json
+@@ -54,8 +54,8 @@
+         "status": 201,
+         "corpo": {
+           "pedido": {
+-            "id": 1170,
+-            "viagem_id": 278,
++            "id": 1177,
++            "viagem_id": 281,
+             "cliente_id": 4,
+             "crystal": 2,
+             "iaia": 1,
+@@ -94,7 +94,7 @@
+               },
+               {
+                 "data": "2026-03-10",
+-                "pedido_id": 1170,
++                "pedido_id": 1177,
+                 "descricao": "Pedido",
+                 "crystal": 1,
+                 "iaia": 1,
+@@ -140,7 +140,7 @@
+             },
+             {
+               "data": "2026-03-10",
+-              "pedido_id": 1170,
++              "pedido_id": 1177,
+               "descricao": "Pedido",
+               "crystal": 1,
+               "iaia": 1,
+diff --git a/test/e2e.js b/test/e2e.js
+index 1e63924..01df12c 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -9,6 +9,7 @@ const { chromium } = require("playwright");
+ const { criarApp } = require("../server.js");
+ const despesas = require("./e2e-despesas.js");
+ const resultado = require("./e2e-resultado.js");
++const desempenho = require("./e2e-desempenho.js");
+ 
+ let falhas = 0;
+ function conferir(nome, ok) {
+@@ -426,6 +427,7 @@ async function tarefaPedido(pagina, base, rotulo) {
+     await cobranca(pagina, base);
+     await despesas(pagina, base, conferir, "servidor");
+     await resultado(pagina, base, conferir, "servidor");
++    await desempenho(pagina, base, conferir, "servidor");
+   } finally { srv.close(); }
+ 
+   // 4. a demonstração estática (o que o dono abre no Pages), sem servidor de API
+@@ -455,6 +457,7 @@ async function tarefaPedido(pagina, base, rotulo) {
+       && (await pagina.locator(".pendencias li").count()) === nDemo - 1);
+     await despesas(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
+     await resultado(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
++    await desempenho(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
+   } finally {
+     srv2.close();
+     require("node:fs").rmSync(pasta, { recursive: true, force: true });
+diff --git a/public/js/desempenho.js b/public/js/desempenho.js
+new file
+--- /dev/null
++++ b/public/js/desempenho.js
+@@ -0,0 +1,121 @@
++// O desempenho das rotas e dos clientes, do dono (e do financeiro): duas abas, Rotas | Clientes, e o período em pílulas
++// (hoje, 7 dias, 30 dias). Rotas: o resultado das 7 numa faixa, os avisos em frase da rota que destoa da média e uma
++// linha por rota, ordenada pelo resultado, com 4 números-chave; o toque abre o detalhe com todos os indicadores.
++// Clientes: os avisos (quem parou de comprar, fiado que cresce, comodato alto pra pouca compra) e o ranking do período;
++// tocar no cliente abre a conta dele. As regras moram em public/shared/desempenho.js. Usa os ajudantes do app.js (fs).
++// Guia web: details-summary (o detalhe da rota abre e fecha sem JavaScript, com teclado e leitor de tela).
++(function () {
++  "use strict";
++  const estado = { periodo: "mes", rota: "", todos: false };
++  const PERIODOS = [["dia", "Hoje", 0], ["semana", "7 dias", 6], ["mes", "30 dias", 29]];
++  const NO_RANKING = 20;
++  const somar = (d, n) => new Date(Date.parse(d + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
++  const pctBR = (p) => String(p).replace(".", ",") + "%";
++  const mil = (n) => Number(n).toLocaleString("pt-BR");
++  const sinal = (fs, c) => (c < 0 ? "− " : "") + fs.reais(Math.abs(c));
++  const diasTexto = (n) => (n === 0 ? "hoje" : n === 1 ? "ontem" : `há ${n} dias`);
++
++  function intervalo() {
++    const hoje = window.Dominio.hojeLocal(), p = PERIODOS.find((x) => x[0] === estado.periodo);
++    return { de: somar(hoje, -p[2]), ate: hoje, nome: p[0] === "dia" ? "hoje" : `nos últimos ${p[2] + 1} dias` };
++  }
++
++  // o topo comum às duas abas: o título, as abas (links: cada aba tem endereço) e o período em pílulas
++  function topo(fs, papel, aba, d, it) {
++    const base = papel === "dono" ? "#/desempenho" : "#/financeiro/desempenho";
++    const quando = d.de === d.ate ? fs.dataBR(d.ate) : `${fs.dataBR(d.de).slice(0, 5)} a ${fs.dataBR(d.ate).slice(0, 5)}`;
++    const linkAba = (id, nome, href) => `<a href="${href}" id="aba-${id}"${aba === id ? ' aria-current="page"' : ""}>${nome}</a>`;
++    return `${fs.cabecalho("Desempenho", `${aba === "rotas" ? "Das 7 rotas" : "Dos clientes"} ${it.nome} · ${quando}`)}
++      <nav class="abas" aria-label="Desempenho de quem">${linkAba("rotas", "Rotas", base)}${linkAba("clientes", "Clientes", base + "/clientes")}</nav>
++      <form id="filtro-desempenho" class="filtros" aria-label="Escolher o período">
++        <fieldset class="pilulas"><legend class="so-leitor">Período</legend>
++          ${PERIODOS.map(([v, nome]) => `<input type="radio" name="periodo" id="f-per-${v}" value="${v}"${v === estado.periodo ? " checked" : ""}><label for="f-per-${v}">${nome}</label>`).join("")}
++        </fieldset>
++        ${aba === "clientes" ? `<div class="filtro-rota"><label for="f-des-rota">Rota</label>
++          <select id="f-des-rota" name="rota"><option value="">Todas as rotas</option>${d.rotas.map((r) => `<option value="${r.id}"${String(r.id) === estado.rota ? " selected" : ""}>${fs.esc(r.nome)}</option>`).join("")}</select></div>` : ""}
++      </form>`;
++  }
++
++  // os avisos em frase: os 4 primeiros à vista, o resto num "ver mais" que abre no lugar
++  function avisos(fs, lista, id, link) {
++    if (!lista.length) return `<p class="sem-aviso" id="${id}">${fs.ic("certo")}Nenhuma rota nem cliente fora do comum no período.</p>`;
++    const item = (a) => `<li class="aviso-${a.tipo}">${fs.ic("alerta")}${link ? `<a href="${link(a)}">${fs.esc(a.frase)}</a>` : `<span>${fs.esc(a.frase)}</span>`}</li>`;
++    const resto = lista.slice(4);
++    return `<section class="avisos-desempenho" id="${id}" aria-label="Avisos"><ul>${lista.slice(0, 4).map(item).join("")}</ul>
++      ${resto.length ? `<details><summary>Mais ${resto.length} aviso${resto.length > 1 ? "s" : ""}</summary><ul>${resto.map(item).join("")}</ul></details>` : ""}</section>`;
++  }
++
++  async function rotas(fs, papel) {
++    fs.sub(papel === "dono" ? "dono · desempenho" : "financeiro · desempenho");
++    const it = intervalo();
++    const d = await fs.api("GET", `api/desempenho/rotas?de=${it.de}&ate=${it.ate}`);
++    d.rotas_lista = d.rotas; d.rotas = d.rotas.map((r) => ({ id: r.id, nome: r.nome }));
++    const t = d.total;
++    const linha = (r, i) => {
++      const parado = !r.pedidos;
++      const det = [
++        ["Águas vendidas", mil(r.aguas)], ["Águas por dia de rota", `${mil(r.aguas_por_dia)} (${r.dias} dia${r.dias === 1 ? "" : "s"})`],
++        ["Faturamento", fs.reais(r.faturamento_centavos)], ["Pedidos", mil(r.pedidos)], ["Ticket médio por pedido", fs.reais(r.ticket_medio_centavos)],
++        ["Clientes atendidos", mil(r.clientes)], ["Recebido na hora", `${fs.reais(r.recebido_na_hora_centavos)} (${pctBR(r.pct_na_hora)})`],
++        ["Fiado em aberto", `${fs.reais(r.fiado_aberto_centavos)} (${pctBR(r.pct_fiado)})`], ["Vales", `${fs.reais(r.vales_centavos)} (${pctBR(r.pct_vales)})`],
++        ["Despesas da rota", `${fs.reais(r.despesas_centavos)} (${pctBR(r.pct_despesas)})`], ["Resultado", sinal(fs, r.resultado_centavos)],
++        ["Avariadas trocadas no cliente", mil(r.avariadas_trocadas)], ["Cheias que faltaram na volta", mil(r.cheias_faltaram)],
++        ["Diferença do caixa", r.diferenca_caixa_centavos ? `${r.diferenca_caixa_centavos < 0 ? "faltando" : "sobrando"} ${fs.reais(Math.abs(r.diferenca_caixa_centavos))}` : "bateu"],
++      ];
++      const destoa = d.avisos.some((a) => a.rota_id === r.id);
++      return `<li id="rota-${r.id}"${destoa ? ' class="destoa"' : ""}><details><summary>
++        <span class="pos">${i + 1}º</span><strong class="nome">${fs.esc(r.nome)}</strong>
++        <span class="valor"><strong>${sinal(fs, r.resultado_centavos)}</strong></span>
++        <span class="chaves">${parado ? "Sem venda no período" : `${mil(r.aguas_por_dia)} águas/dia · ticket ${fs.reais(Math.round(r.ticket_medio_centavos / 100) * 100).replace(",00", "")} · fiado ${pctBR(r.pct_fiado)} · vales ${pctBR(r.pct_vales)}`}${destoa ? ` ${fs.ic("alerta")}<span class="so-leitor">com aviso</span>` : ""}</span>
++      </summary><dl>${det.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></details></li>`;
++    };
++    fs.conteudo.innerHTML = `${topo(fs, papel, "rotas", d, it)}
++      <section class="faixa${t.resultado_centavos < 0 ? " prejuizo" : ""}" aria-label="Resultado das rotas" id="faixa-desempenho">
++        <p class="faixa-total"><span>${fs.ic("resultado")}Resultado das 7 rotas</span> <strong id="des-total">${sinal(fs, t.resultado_centavos)}</strong></p>
++        <p>Vendas ${fs.reais(t.faturamento_centavos)} · ${mil(t.aguas)} águas · fiado ${pctBR(t.pct_fiado)}</p>
++      </section>
++      ${avisos(fs, d.avisos, "avisos-rotas")}
++      <h2 id="t-des-rotas" class="t-lista">As 7 rotas<span class="ajuda">, da que mais deu resultado pra menos · toque pra ver tudo</span></h2>
++      <ol class="lista ranking" aria-labelledby="t-des-rotas">${d.rotas_lista.map(linha).join("")}</ol>
++      <p class="ajuda">Resultado da rota = vendas − vales − despesas lançadas pra ela (o aluguel, a folha e a compra de água da empresa ficam na DRE). Fiado em aberto: o que os pedidos do período ainda devem.</p>`;
++    ligar(fs, papel, "rotas");
++  }
++
++  async function clientes(fs, papel) {
++    fs.sub(papel === "dono" ? "dono · desempenho" : "financeiro · desempenho");
++    const it = intervalo();
++    const d = await fs.api("GET", `api/desempenho/clientes?de=${it.de}&ate=${it.ate}${estado.rota ? "&rota=" + estado.rota : ""}`);
++    const lista = estado.todos ? d.clientes : d.clientes.slice(0, NO_RANKING);
++    const linha = (c) => {
++      const fiado = c.fiado_aberto_centavos ? ` · fiado ${fs.reais(c.fiado_aberto_centavos)} ${diasTexto(c.fiado_dias)}` : "";
++      return `<li id="cli-${c.id}"><a href="#/cliente/${c.id}">
++        <span class="pos">${c.posicao}º</span><strong class="nome">${fs.esc(c.nome)}</strong>
++        <span class="valor"><strong>${fs.reais(c.faturamento_centavos)}</strong></span>
++        <span class="chaves">${mil(c.aguas)} águas · ${c.pedidos} pedido${c.pedidos === 1 ? "" : "s"} · ticket ${fs.reais(c.ticket_medio_centavos)} · último ${diasTexto(c.dias_sem_pedido)}${fiado} · ${c.comodato} em comodato</span>
++      </a></li>`;
++    };
++    const n = d.clientes.length, pararam = d.avisos.filter((a) => a.tipo === "parou").length;
++    fs.conteudo.innerHTML = `${topo(fs, papel, "clientes", d, it)}
++      <section class="faixa" aria-label="Clientes no período" id="faixa-clientes">
++        <p class="faixa-total"><span>${fs.ic("cliente")}Compraram ${it.nome}</span> <strong id="des-clientes">${mil(n)}</strong></p>
++        <p>${d.sem_compra} sem compra no período · ${pararam === 1 ? "1 parou" : `${pararam} pararam`} de comprar</p>
++      </section>
++      ${avisos(fs, d.avisos, "avisos-clientes", (a) => "#/cliente/" + a.cliente_id)}
++      <h2 id="t-des-cli" class="t-lista">Ranking dos clientes<span class="ajuda">, pelo faturamento ${it.nome} · toque pra abrir a conta</span></h2>
++      ${n ? `<ol class="lista ranking clientes" aria-labelledby="t-des-cli">${lista.map(linha).join("")}</ol>
++        ${n > lista.length ? `<p class="botoes"><button type="button" id="ver-todos" class="botao">Ver os outros ${n - lista.length} clientes</button></p>` : ""}`
++        : fs.vazio(`Nenhum cliente comprou ${it.nome}${estado.rota ? " nessa rota" : ""}.`)}`;
++    ligar(fs, papel, "clientes");
++    const todos = fs.$("#ver-todos");
++    if (todos) todos.addEventListener("click", () => { estado.todos = true; clientes(fs, papel).then(() => document.getElementById("cli-" + lista[lista.length - 1].id).querySelector("a").focus()).catch(() => {}); });
++  }
++
++  function ligar(fs, papel, aba) {
++    fs.$("#filtro-desempenho").addEventListener("change", (e) => {
++      estado[e.target.name] = e.target.value; estado.todos = false; const quem = e.target.id;
++      (aba === "rotas" ? rotas : clientes)(fs, papel).then(() => document.getElementById(quem).focus()).catch(() => {}); // o foco fica no filtro tocado
++    });
++  }
++
++  window.TelasDesempenho = { rotas, clientes };
++})();
+diff --git a/public/shared/desempenho.js b/public/shared/desempenho.js
+new file
+--- /dev/null
++++ b/public/shared/desempenho.js
+@@ -0,0 +1,215 @@
++// O desempenho das rotas e dos clientes, pro dono (pedido dele: "uma visão de performance pra entender os indicadores
++// de desempenho de cada rota" e "tem que ser das rotas mas também tem que ser dos clientes"). Módulo do domínio
++// (public/shared/dominio.js, pelo Dominio.estender): roda igual no servidor e na demonstração do navegador.
++//
++// Rotas: as 7 lado a lado num período (de, ate), ordenadas pelo resultado (vendas − vales − despesas da rota, o mesmo
++// da DRE da rota em public/shared/resultado.js), com águas vendidas e por dia de rota, faturamento, ticket médio,
++// clientes atendidos, recebido na hora × fiado em aberto, vales sobre o faturamento, avariadas trocadas, as cheias que
++// faltaram na volta e a diferença do caixa. A rota que destoa da média ganha um aviso em frase.
++// Clientes: o ranking do período (geral ou de uma rota) e os avisos em frase — quem parou de comprar (os dias desde o
++// último pedido contra o intervalo médio entre os pedidos dele), fiado que cresce e comodato alto pra pouca compra.
++(function (raiz) {
++  "use strict";
++  const Dominio = typeof module !== "undefined" && module.exports ? require("./dominio.js") : raiz.Dominio;
++  const { Recusa, dataValida, rotaOuRecusa } = Dominio.interno;
++
++  const DIA = 86400000;
++  const dias = (de, ate) => Math.round((Date.parse(ate) - Date.parse(de)) / DIA);
++  const somar = (d, n) => new Date(Date.parse(d + "T12:00:00Z") + n * DIA).toISOString().slice(0, 10);
++  const reais = (c) => "R$ " + (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
++  const pct = (v, de) => (de ? Math.round((v / de) * 1000) / 10 : 0); // uma casa: 12,3%
++  const pctTexto = (p) => String(p).replace(".", ",") + "%";
++  // o que o cliente ainda deve num pedido (o mesmo de public/shared/cobranca.js), olhando só o que foi pago até "ate"
++  const SALDO = `p.total_centavos - p.recebido_centavos - (SELECT COALESCE(SUM(r.valor_centavos),0) FROM recebimentos r
++    WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix') AND r.data <= ?)`;
++
++  // o período: "de" e "ate" (ano-mês-dia); sem eles, os últimos 30 dias até hoje
++  function periodo(q) {
++    const ate = q.ate ? dataValida(q.ate) : (q.hoje ? dataValida(q.hoje) : Dominio.hojeLocal());
++    const de = q.de ? dataValida(q.de) : somar(ate, -29);
++    if (de > ate) throw new Recusa("O começo do período ficou depois do fim: confira as datas.");
++    if (dias(de, ate) > 366) throw new Recusa("Escolha um período de até um ano.");
++    return { de, ate, dias: dias(de, ate) + 1 };
++  }
++
++  // ── as rotas ──────────────────────────────────────────────────────────────────────
++  function daRota(db, r, de, ate) {
++    const p = [de, ate, r.id];
++    const v = db.get(`SELECT COALESCE(SUM(p.crystal + p.iaia),0) AS aguas, COALESCE(SUM(p.total_centavos),0) AS faturamento,
++      COUNT(p.id) AS pedidos, COUNT(DISTINCT p.cliente_id) AS clientes, COUNT(DISTINCT p.viagem_id) AS dias,
++      COALESCE(SUM(CASE WHEN p.forma IN ('dinheiro','pix') THEN p.recebido_centavos ELSE 0 END),0) AS na_hora,
++      COALESCE(SUM(p.troca_baixa_crystal + p.troca_baixa_iaia + p.troca_verde_crystal + p.troca_verde_iaia),0) AS trocadas
++      FROM pedidos p JOIN viagens v ON v.id = p.viagem_id WHERE v.data BETWEEN ? AND ? AND v.rota_id = ?`, p);
++    const fiado = db.get(`SELECT COALESCE(SUM(${SALDO}),0) AS t FROM pedidos p JOIN viagens v ON v.id = p.viagem_id
++      WHERE v.data BETWEEN ? AND ? AND v.rota_id = ?`, [ate, de, ate, r.id]).t;
++    // as cheias que faltaram na volta: por marca, o que devia voltar (saída − vendida) menos o que voltou (boas + avariadas)
++    const faltaram = db.all(`SELECT v.saida_crystal - COALESCE(SUM(p.crystal),0) - (v.volta_cheias_crystal + v.volta_baixa_crystal + v.volta_verde_crystal) AS c,
++        v.saida_iaia - COALESCE(SUM(p.iaia),0) - (v.volta_cheias_iaia + v.volta_baixa_iaia + v.volta_verde_iaia) AS i
++      FROM viagens v LEFT JOIN pedidos p ON p.viagem_id = v.id WHERE v.data BETWEEN ? AND ? AND v.rota_id = ? AND v.conferida_em IS NOT NULL
++      GROUP BY v.id`, p).reduce((t, x) => t + Math.max(0, x.c) + Math.max(0, x.i), 0);
++    const caixa = db.get(`SELECT COALESCE(SUM(f.diferenca_centavos),0) AS t FROM fechamentos f JOIN viagens v ON v.id = f.viagem_id
++      WHERE v.data BETWEEN ? AND ? AND v.rota_id = ?`, p).t;
++    const res = Dominio.Resultado.doPeriodo(db, de, ate, r.id);
++    const despesas = res.cmv + res.variaveis + res.fixas;
++    return {
++      id: r.id, nome: r.nome, motorista: r.motorista,
++      aguas: v.aguas, dias: v.dias, aguas_por_dia: v.dias ? Math.round(v.aguas / v.dias) : 0,
++      faturamento_centavos: v.faturamento, pedidos: v.pedidos, ticket_medio_centavos: v.pedidos ? Math.round(v.faturamento / v.pedidos) : 0,
++      clientes: v.clientes, recebido_na_hora_centavos: v.na_hora, pct_na_hora: pct(v.na_hora, v.faturamento),
++      fiado_aberto_centavos: fiado, pct_fiado: pct(fiado, v.faturamento),
++      vales_centavos: res.vales, pct_vales: pct(res.vales, v.faturamento), despesas_centavos: despesas, pct_despesas: pct(despesas, v.faturamento),
++      resultado_centavos: v.faturamento - res.vales - despesas,
++      avariadas_trocadas: v.trocadas, cheias_faltaram: faltaram, diferenca_caixa_centavos: caixa,
++    };
++  }
++
++  // o aviso da rota que destoa: o fiado em aberto, os vales ou as despesas da rota bem acima da média das rotas que venderam, e as faltas
++  function avisosDasRotas(rotas) {
++    const com = rotas.filter((r) => r.faturamento_centavos > 0), avisos = [];
++    const media = (k) => (com.length ? Math.round((com.reduce((t, r) => t + r[k], 0) / com.length) * 10) / 10 : 0);
++    [["pct_fiado", "de fiado em aberto"], ["pct_vales", "do faturamento em vales"], ["pct_despesas", "do faturamento em despesas da rota"]].forEach(([k, oQue]) => {
++      const m = media(k);
++      com.filter((r) => r[k] >= 2 * m && r[k] - m >= 1).forEach((r) => avisos.push({ rota_id: r.id, tipo: k,
++        frase: `${r.nome}: ${pctTexto(r[k])} ${oQue}, a média das rotas é ${pctTexto(m)}.` }));
++    });
++    rotas.filter((r) => r.cheias_faltaram > 0).forEach((r) => avisos.push({ rota_id: r.id, tipo: "carga",
++      frase: `${r.nome}: faltaram ${r.cheias_faltaram} água${r.cheias_faltaram === 1 ? "" : "s"} cheia${r.cheias_faltaram === 1 ? "" : "s"} na volta do caminhão.` }));
++    rotas.filter((r) => r.diferenca_caixa_centavos < 0).forEach((r) => avisos.push({ rota_id: r.id, tipo: "caixa",
++      frase: `${r.nome}: faltaram ${reais(-r.diferenca_caixa_centavos)} no caixa fechado.` }));
++    return avisos;
++  }
++
++  function desempenhoRotas(db, q) {
++    const per = periodo(q);
++    const rotas = db.all("SELECT * FROM rotas ORDER BY id").map((r) => daRota(db, r, per.de, per.ate))
++      .sort((a, b) => b.resultado_centavos - a.resultado_centavos || a.id - b.id);
++    const soma = (k) => rotas.reduce((t, r) => t + r[k], 0);
++    const total = { aguas: soma("aguas"), faturamento_centavos: soma("faturamento_centavos"), resultado_centavos: soma("resultado_centavos"),
++      fiado_aberto_centavos: soma("fiado_aberto_centavos"), vales_centavos: soma("vales_centavos"), pedidos: soma("pedidos") };
++    total.pct_fiado = pct(total.fiado_aberto_centavos, total.faturamento_centavos);
++    return Object.assign(per, { rotas, total, avisos: avisosDasRotas(rotas) });
++  }
++
++  // ── os clientes ───────────────────────────────────────────────────────────────────
++  // "comprava toda semana", "comprava todo dia", "comprava a cada 12 dias"
++  function frequencia(intervalo) {
++    if (intervalo <= 1.5) return "comprava todo dia";
++    if (intervalo >= 6 && intervalo <= 8) return "comprava toda semana";
++    if (intervalo >= 13 && intervalo <= 16) return "comprava a cada 15 dias";
++    return `comprava a cada ${Math.round(intervalo)} dias`;
++  }
++
++  function desempenhoClientes(db, q) {
++    const per = periodo(q), { de, ate } = per;
++    const rota = q.rota ? rotaOuRecusa(db, q.rota) : null;
++    const rf = rota ? " AND c.rota_id = ?" : "", rp = rota ? [rota.id] : [];
++    // todo o histórico até "ate": a frequência, o comodato e o fiado em aberto não começam no período
++    const hist = db.all(`SELECT c.id, c.nome, c.rota_id, r.nome AS rota,
++        c.comodato_inicial_crystal + c.comodato_inicial_iaia + COALESCE(SUM(p.crystal - p.vazios_crystal + p.iaia - p.vazios_iaia),0) AS comodato,
++        COUNT(DISTINCT v.data) AS dias_com_pedido, MIN(v.data) AS primeiro, MAX(v.data) AS ultimo
++      FROM clientes c JOIN rotas r ON r.id = c.rota_id
++      LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.viagem_id IN (SELECT id FROM viagens WHERE data <= ?)
++      LEFT JOIN viagens v ON v.id = p.viagem_id
++      WHERE 1 = 1${rf} GROUP BY c.id ORDER BY c.id`, [ate, ...rp]);
++    const noPeriodo = {};
++    db.all(`SELECT p.cliente_id AS id, SUM(p.crystal + p.iaia) AS aguas, SUM(p.total_centavos) AS faturamento, COUNT(p.id) AS pedidos,
++        SUM(CASE WHEN p.forma = 'fiado' OR p.situacao IN ('pendente','parcial') THEN 1 ELSE 0 END) AS fiados
++      FROM pedidos p JOIN viagens v ON v.id = p.viagem_id JOIN clientes c ON c.id = p.cliente_id
++      WHERE v.data BETWEEN ? AND ?${rf} GROUP BY p.cliente_id`, [de, ate, ...rp]).forEach((x) => { noPeriodo[x.id] = x; });
++    // o fiado em aberto no fim do período, desde quando, e o que estava aberto no começo dele (pra ver se cresce)
++    const aberto = {}, antes = {};
++    db.all(`SELECT p.cliente_id AS id, SUM(${SALDO}) AS saldo, MIN(v.data) AS desde FROM pedidos p JOIN viagens v ON v.id = p.viagem_id
++      JOIN clientes c ON c.id = p.cliente_id WHERE v.data <= ? AND ${SALDO} > 0${rf} GROUP BY p.cliente_id`, [ate, ate, ate, ...rp])
++      .forEach((x) => { aberto[x.id] = x; });
++    const vespera = somar(de, -1);
++    db.all(`SELECT p.cliente_id AS id, SUM(${SALDO}) AS saldo FROM pedidos p JOIN viagens v ON v.id = p.viagem_id
++      JOIN clientes c ON c.id = p.cliente_id WHERE v.data <= ? AND ${SALDO} > 0${rf} GROUP BY p.cliente_id`, [vespera, vespera, vespera, ...rp])
++      .forEach((x) => { antes[x.id] = x.saldo; });
++
++    const clientes = hist.map((h) => {
++      const n = noPeriodo[h.id] || { aguas: 0, faturamento: 0, pedidos: 0, fiados: 0 }, a = aberto[h.id];
++      const intervalo = h.dias_com_pedido >= 3 ? dias(h.primeiro, h.ultimo) / (h.dias_com_pedido - 1) : null;
++      return {
++        id: h.id, nome: h.nome, rota_id: h.rota_id, rota: h.rota,
++        aguas: n.aguas, faturamento_centavos: n.faturamento, pedidos: n.pedidos,
++        ticket_medio_centavos: n.pedidos ? Math.round(n.faturamento / n.pedidos) : 0,
++        ultimo_pedido: h.ultimo, dias_sem_pedido: h.ultimo ? dias(h.ultimo, ate) : null,
++        intervalo_medio_dias: intervalo == null ? null : Math.round(intervalo * 10) / 10,
++        fiado_aberto_centavos: a ? a.saldo : 0, fiado_desde: a ? a.desde : null, fiado_dias: a ? dias(a.desde, ate) : null,
++        fiado_inicio_centavos: antes[h.id] || 0, pedidos_fiado: n.fiados, comodato: h.comodato,
++      };
++    });
++    const avisos = [];
++    // parou de comprar: comprava com frequência (3 dias de pedido ou mais) e já passou do dobro do intervalo dele
++    clientes.filter((c) => c.intervalo_medio_dias && c.dias_sem_pedido >= 10 && c.dias_sem_pedido > 2 * c.intervalo_medio_dias)
++      .sort((a, b) => b.dias_sem_pedido - a.dias_sem_pedido)
++      .forEach((c) => avisos.push({ cliente_id: c.id, tipo: "parou", frase: `${c.nome}: sem pedido há ${c.dias_sem_pedido} dias, ${frequencia(c.intervalo_medio_dias)}.` }));
++    // fiado que cresce: mais em aberto no fim do período que no começo, com 2 pedidos sem pagar ou mais no período
++    clientes.filter((c) => c.pedidos_fiado >= 2 && c.fiado_aberto_centavos > c.fiado_inicio_centavos)
++      .sort((a, b) => (b.fiado_aberto_centavos - b.fiado_inicio_centavos) - (a.fiado_aberto_centavos - a.fiado_inicio_centavos))
++      .forEach((c) => avisos.push({ cliente_id: c.id, tipo: "fiado", frase: `${c.nome}: o fiado subiu de ${reais(c.fiado_inicio_centavos)} pra ${reais(c.fiado_aberto_centavos)} no período, ${c.pedidos_fiado} pedidos sem pagar.` }));
++    // comodato alto pra pouca compra: 10 garrafões ou mais na casa dele e menos da metade disso em águas no período
++    clientes.filter((c) => c.comodato >= 10 && c.aguas * 2 < c.comodato)
++      .sort((a, b) => b.comodato - a.comodato)
++      .forEach((c) => avisos.push({ cliente_id: c.id, tipo: "comodato", frase: `${c.nome}: ${c.comodato} garrafões em comodato e ${c.aguas ? `só ${c.aguas} águas compradas` : "nenhuma água comprada"} no período.` }));
++    const ranking = clientes.filter((c) => c.pedidos > 0).sort((a, b) => b.faturamento_centavos - a.faturamento_centavos || a.id - b.id);
++    ranking.forEach((c, i) => { c.posicao = i + 1; });
++    return Object.assign(per, { rota: rota ? { id: rota.id, nome: rota.nome } : null, rotas: db.all("SELECT id, nome FROM rotas ORDER BY id"),
++      clientes: ranking, sem_compra: clientes.length - ranking.length, avisos });
++  }
++
++  // ── a demonstração: um cliente que parou e uma rota que destoa (sem pendência nova: o Quem cobrar fica igual) ───────────────────────────
++  // O Mercado Bom Preço compra no pix confirmado: nada novo no Quem cobrar. Os dias da demonstração já foram conferidos e fechados: o pedido novo entra direto no banco, a carga daquele dia
++  // sobe o mesmo tanto (o confronto continua batendo) e nada mexe no dinheiro do dia (o fechamento continua certo).
++  function pedidoNoDia(db, rotaId, data, clienteId, crystal, iaia, pix) {
++    let v = db.get("SELECT id FROM viagens WHERE rota_id = ? AND data = ?", [rotaId, data]);
++    if (!v) { // antes do histórico da demonstração: um dia só com esse pedido, conferido
++      db.run(`INSERT INTO viagens (rota_id, data, placa, carga_conferida, volta_cheias_crystal, volta_cheias_iaia, volta_baixa_crystal, volta_baixa_iaia,
++        volta_verde_crystal, volta_verde_iaia, volta_vazios_crystal, volta_vazios_iaia, conferida_em)
++        SELECT id, ?, placa, 1, 0, 0, 0, 0, 0, 0, 0, 0, ? FROM rotas WHERE id = ?`, [data, data + "T21:00:00.000Z", rotaId]);
++      v = db.get("SELECT id FROM viagens WHERE rota_id = ? AND data = ?", [rotaId, data]);
++    }
++    const precos = {}; db.all("SELECT id, preco_centavos FROM produtos").forEach((x) => { precos[x.id] = x.preco_centavos; });
++    const total = crystal * precos.crystal + iaia * precos.iaia;
++    db.run(`INSERT INTO pedidos (viagem_id, cliente_id, crystal, iaia, vazios_crystal, vazios_iaia, total_centavos, recebido_centavos, forma,
++      situacao, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [v.id, clienteId, crystal, iaia, pix ? crystal : 0, pix ? iaia : 0, total,
++      pix ? total : 0, pix ? "pix" : "fiado", pix ? "pago" : "pendente", data + "T10:00:00.000Z"]);
++    if (pix) {
++      const p = db.get("SELECT MAX(id) AS id FROM pedidos").id;
++      db.run("INSERT INTO recebimentos (pedido_id, valor_centavos, forma, quem, observacao, data, criado_em) VALUES (?, ?, 'pix_confirmado', 'financeiro', '', ?, ?)",
++        [p, total, data, data + "T18:00:00.000Z"]);
++      // os vazios que ele devolveu voltaram no caminhão
++      db.run("UPDATE viagens SET volta_vazios_crystal = volta_vazios_crystal + ?, volta_vazios_iaia = volta_vazios_iaia + ? WHERE id = ? AND conferida_em IS NOT NULL",
++        [crystal, iaia, v.id]);
++    }
++    db.run("UPDATE viagens SET saida_crystal = saida_crystal + ?, saida_iaia = saida_iaia + ? WHERE id = ?", [crystal, iaia, v.id]);
++    return true;
++  }
++  function novo(db, rotaId, nome, endereco) {
++    db.run("INSERT INTO clientes (rota_id, nome, endereco) VALUES (?, ?, ?)", [rotaId, nome, endereco]);
++    return db.get("SELECT MAX(id) AS id FROM clientes").id;
++  }
++  function semear(db, data) {
++    // o Mercado Bom Preço (Rota 2) comprava toda semana, no pix, e sumiu há uns 24 dias
++    const bom = novo(db, 2, "Mercado Bom Preço", "Rua B, 412");
++    for (let n = 66; n >= 24; n -= 7) {
++      const dia = somar(data, -n);
++      pedidoNoDia(db, 2, new Date(dia + "T12:00:00Z").getUTCDay() === 0 ? somar(dia, -1) : dia, bom, 12, 6, true); // domingo, o sábado
++    }
++    // a Rota 5 (zona rural, estrada de terra) trocou a embreagem do caminhão: destoa nas despesas da rota nos 30 dias.
++    // Cai no último dia do mês anterior (ou 25 dias atrás, no fim do mês): o mês atual, ainda curto, segue com lucro na DRE
++    const dia = Number(data.slice(8)) >= 26 ? somar(data, -25) : somar(data.slice(0, 8) + "01", -1);
++    db.run(`INSERT INTO despesas (descricao, categoria, tipo, valor_centavos, vencimento, paga_em, rota_id, recorrente, criado_em)
++      VALUES ('Troca da embreagem do caminhão', 'manutencao', 'variavel', 650000, ?, ?, 5, 0, ?)`, [dia, dia, dia + "T12:00:00.000Z"]);
++  }
++
++  Dominio.Desempenho = { periodo, desempenhoRotas, desempenhoClientes };
++  Dominio.estender({
++    semear,
++    rotas: [
++      ["GET", /^\/api\/desempenho\/rotas$/, (db, m, q) => desempenhoRotas(db, q)],
++      ["GET", /^\/api\/desempenho\/clientes$/, (db, m, q) => desempenhoClientes(db, q)],
++    ],
++  });
++  if (typeof module !== "undefined" && module.exports) module.exports = Dominio;
++})(typeof self !== "undefined" ? self : this);
+diff --git a/test/desempenho.test.js b/test/desempenho.test.js
+new file
+--- /dev/null
++++ b/test/desempenho.test.js
+@@ -0,0 +1,146 @@
++"use strict";
++// O desempenho das rotas e dos clientes (public/shared/desempenho.js): o servidor de verdade, com banco em memória.
++// Os números são feitos à mão em junho de 2026, um mês sem a demonstração de vendas (o "hoje" da demo é março).
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const { criarApp } = require("../server.js");
++
++const HOJE = "2026-03-10";
++const FOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==";
++async function subir() {
++  const app = criarApp({ banco: ":memory:", demo: true, data: HOJE });
++  const srv = await new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
++  const base = `http://localhost:${srv.address().port}`;
++  const chamar = async (metodo, url, corpo) => {
++    const r = await fetch(base + url, { method: metodo, headers: { "Content-Type": "application/json" }, body: corpo ? JSON.stringify(corpo) : undefined });
++    return { status: r.status, corpo: await r.json() };
++  };
++  const ok = async (metodo, url, corpo) => { const r = await chamar(metodo, url, corpo); assert.ok(r.status < 300, JSON.stringify(r.corpo)); return r.corpo; };
++  return { chamar, ok, fechar: () => srv.close() };
++}
++
++test("desempenho por rota soma vendas, fiado, vales e diferenças de cada rota", async () => {
++  const a = await subir();
++  const dia = "2026-06-02";
++  // Rota 3 no dia 2: sai com 30 Crystal e 10 Iaiá
++  await a.ok("POST", "/api/rotas/3/carga", { data: dia, placa: "UIO-7C89", crystal: 30, iaia: 10 });
++  // Metalúrgica Forte: 10 Crystal + 5 Iaiá = 140,00 + 60,00 = R$ 200,00 em dinheiro
++  await a.ok("POST", "/api/rotas/3/pedidos", { data: dia, cliente_id: 7, crystal: 10, iaia: 5, vazios_crystal: 10, vazios_iaia: 5, pagamento: { tipo: "total", forma: "dinheiro" } });
++  // Oficina do Beto: 5 Crystal = R$ 70,00 fiado, trocou 1 verde; paga R$ 30,00 depois → ficam R$ 40,00 em aberto
++  const fiado = (await a.ok("POST", "/api/rotas/3/pedidos", { data: dia, cliente_id: 8, crystal: 5, vazios_crystal: 5, troca_verde_crystal: 1, pagamento: { tipo: "fiado" } })).pedido;
++  await a.ok("POST", `/api/pedidos/${fiado.id}/recebimento`, { valor: 3000, forma: "dinheiro", quem: "dono", data: "2026-06-10" });
++  // vale de combustível: R$ 50,00
++  await a.ok("POST", "/api/rotas/3/vales", { data: dia, tipo: "combustivel", valor: 5000, foto: FOTO });
++  // a volta: deviam voltar 15 Crystal (30 − 15 vendidas), 14 boas + 1 verde; voltaram 12 boas + 1 verde → faltaram 2.
++  // Iaiá: deviam voltar 5, voltaram 5.
++  await a.ok("POST", "/api/rotas/3/conferencia", { data: dia, cheias_crystal: 12, verde_crystal: 1, cheias_iaia: 5, vazios_crystal: 15, vazios_iaia: 5 });
++  // o caixa: dinheiro 200,00 − vale 50,00 = 150,00 a entregar; contou 140,00 → faltando 10,00
++  await a.ok("POST", "/api/rotas/3/fechamento", { data: dia, contado: 14000 });
++  // Rota 5, dia 3: Sítio Boa Esperança, 10 Iaiá = R$ 120,00 no pix
++  await a.ok("POST", "/api/rotas/5/pedidos", { data: "2026-06-03", cliente_id: 11, iaia: 10, vazios_iaia: 10, pagamento: { tipo: "total", forma: "pix" } });
++  // uma despesa de manutenção lançada pra Rota 3: R$ 20,00
++  await a.ok("POST", "/api/despesas", { descricao: "Lâmpada do farol", categoria: "manutencao", valor: 2000, vencimento: "2026-06-05", rota_id: 3 });
++
++  const d = await a.ok("GET", "/api/desempenho/rotas?de=2026-06-01&ate=2026-06-30");
++  assert.equal(d.rotas.length, 7);
++  const r3 = d.rotas.find((r) => r.id === 3), r5 = d.rotas.find((r) => r.id === 5);
++  assert.equal(r3.aguas, 20); // 15 Crystal + 5 Iaiá
++  assert.equal(r3.dias, 1);
++  assert.equal(r3.aguas_por_dia, 20);
++  assert.equal(r3.faturamento_centavos, 27000); // 200,00 + 70,00
++  assert.equal(r3.pedidos, 2);
++  assert.equal(r3.ticket_medio_centavos, 13500);
++  assert.equal(r3.clientes, 2);
++  assert.equal(r3.recebido_na_hora_centavos, 20000);
++  assert.equal(r3.pct_na_hora, 74.1); // 200 / 270
++  assert.equal(r3.fiado_aberto_centavos, 4000); // 70,00 − 30,00
++  assert.equal(r3.pct_fiado, 14.8); // 40 / 270
++  assert.equal(r3.vales_centavos, 5000);
++  assert.equal(r3.pct_vales, 18.5); // 50 / 270
++  assert.equal(r3.despesas_centavos, 2000);
++  assert.equal(r3.resultado_centavos, 27000 - 5000 - 2000); // R$ 200,00
++  assert.equal(r3.avariadas_trocadas, 1);
++  assert.equal(r3.cheias_faltaram, 2);
++  assert.equal(r3.diferenca_caixa_centavos, -1000);
++  assert.deepEqual([r5.faturamento_centavos, r5.recebido_na_hora_centavos, r5.fiado_aberto_centavos, r5.resultado_centavos], [12000, 12000, 0, 12000]);
++  // ordenadas pelo resultado: Rota 3 (200,00), Rota 5 (120,00), as outras com zero, pela ordem
++  assert.deepEqual(d.rotas.map((r) => r.id), [3, 5, 1, 2, 4, 6, 7]);
++  assert.equal(d.total.faturamento_centavos, 39000);
++  // a Rota 3 destoa: fiado 14,8% contra a média 7,4% das duas que venderam; faltaram cheias e dinheiro
++  const frases = d.avisos.filter((x) => x.rota_id === 3).map((x) => x.frase);
++  assert.ok(frases.includes("Rota 3 — Vila Industrial: 14,8% de fiado em aberto, a média das rotas é 7,4%."), frases.join(" | "));
++  assert.ok(frases.includes("Rota 3 — Vila Industrial: faltaram 2 águas cheias na volta do caminhão."));
++  assert.ok(frases.includes("Rota 3 — Vila Industrial: faltaram R$ 10,00 no caixa fechado."));
++  assert.equal(d.avisos.some((x) => x.rota_id === 5), false);
++  // fora do período não conta
++  const julho = await a.ok("GET", "/api/desempenho/rotas?de=2026-07-01&ate=2026-07-31");
++  assert.equal(julho.total.faturamento_centavos, 0);
++  // período ao contrário é recusado em frase
++  const ruim = await a.chamar("GET", "/api/desempenho/rotas?de=2026-07-01&ate=2026-06-01");
++  assert.equal(ruim.status, 400);
++  assert.match(ruim.corpo.erro, /começo do período/);
++  a.fechar();
++});
++
++test("desempenho por cliente mostra quem parou de comprar", async () => {
++  const a = await subir();
++  const pedido = (data, cliente, crystal, pagamento) => a.ok("POST", "/api/rotas/3/pedidos", { data, cliente_id: cliente, crystal, vazios_crystal: crystal, pagamento });
++  const dinheiro = { tipo: "total", forma: "dinheiro" };
++  // Metalúrgica Forte (7) comprava toda semana: 1, 8 e 15 de junho, 10 Crystal cada (R$ 140,00); depois sumiu
++  for (const d of ["2026-06-01", "2026-06-08", "2026-06-15"]) await pedido(d, 7, 10, dinheiro);
++  // Oficina do Beto (8): fiado em 22 e 29 de junho, 5 Crystal (R$ 70,00) cada, nada pago → fiado de R$ 140,00
++  for (const d of ["2026-06-22", "2026-06-29"]) await pedido(d, 8, 5, { tipo: "fiado" });
++  // olhando de 16 de junho a 10 de julho: a Metalúrgica está há 25 dias sem pedido (o último foi 15/6) e comprava a cada
++  // 7 dias → parou. A Oficina comprou 2 vezes, ainda não tem 3 pedidos pra ter frequência.
++  const d = await a.ok("GET", "/api/desempenho/clientes?de=2026-06-16&ate=2026-07-10&rota=3");
++  const metal = d.avisos.find((x) => x.cliente_id === 7 && x.tipo === "parou");
++  assert.ok(metal, JSON.stringify(d.avisos));
++  assert.equal(metal.frase, "Metalúrgica Forte: sem pedido há 25 dias, comprava toda semana.");
++  assert.equal(d.avisos.some((x) => x.cliente_id === 8 && x.tipo === "parou"), false);
++  // o fiado da Oficina cresceu de R$ 0,00 pra R$ 140,00 no período
++  const oficina = d.avisos.find((x) => x.cliente_id === 8 && x.tipo === "fiado");
++  assert.equal(oficina.frase, "Oficina do Beto: o fiado subiu de R$ 0,00 pra R$ 140,00 no período, 2 pedidos sem pagar.");
++  // o ranking do período: só quem comprou nele (a Oficina, R$ 140,00 em 2 pedidos)
++  assert.deepEqual(d.clientes.map((c) => c.nome), ["Oficina do Beto"]);
++  const c = d.clientes[0];
++  assert.deepEqual([c.aguas, c.faturamento_centavos, c.pedidos, c.ticket_medio_centavos, c.dias_sem_pedido, c.fiado_aberto_centavos, c.fiado_dias],
++    [10, 14000, 2, 7000, 11, 14000, 18]);
++  // o comodato da Oficina: 2 Crystal + 2 Iaiá do saldo anterior, os vazios voltaram → 4
++  assert.equal(c.comodato, 4);
++  // a Metalúrgica, com 10 garrafões em comodato e nenhuma água no período: comodato alto pra pouca compra
++  assert.ok(d.avisos.some((x) => x.cliente_id === 7 && x.tipo === "comodato"));
++  // no período da compra, a Metalúrgica não parou: é a 1ª do ranking (R$ 420,00)
++  const antes = await a.ok("GET", "/api/desempenho/clientes?de=2026-06-01&ate=2026-06-15&rota=3");
++  assert.equal(antes.avisos.some((x) => x.cliente_id === 7 && x.tipo === "parou"), false);
++  assert.deepEqual([antes.clientes[0].nome, antes.clientes[0].faturamento_centavos], ["Metalúrgica Forte", 42000]);
++  a.fechar();
++});
++
++test("a demonstração mostra um cliente que parou e uma rota que destoa", async () => {
++  const a = await subir();
++  const r = await a.ok("GET", `/api/desempenho/rotas?hoje=${HOJE}`);
++  assert.ok(r.avisos.some((x) => x.rota_id === 5 && x.tipo === "pct_despesas"), JSON.stringify(r.avisos));
++  const c = await a.ok("GET", `/api/desempenho/clientes?hoje=${HOJE}`);
++  assert.ok(c.avisos.some((x) => x.tipo === "parou" && x.frase.startsWith("Mercado Bom Preço: sem pedido há 24 dias")), JSON.stringify(c.avisos.slice(0, 3)));
++  a.fechar();
++});
++
++test("desempenho dos clientes filtra a rota e recusa rota e data que não existem, com frase", async () => {
++  const a = await subir();
++  // o dono filtra a Rota 2: o Mercado Bom Preço (que parou) continua no aviso, e só clientes da Rota 2 no ranking
++  const r2 = await a.ok("GET", `/api/desempenho/clientes?hoje=${HOJE}&rota=2`);
++  assert.ok(r2.avisos.some((x) => x.tipo === "parou" && x.frase.startsWith("Mercado Bom Preço")));
++  assert.ok(r2.clientes.length > 0 && r2.clientes.every((c) => c.rota_id === 2));
++  const r3 = await a.ok("GET", `/api/desempenho/clientes?hoje=${HOJE}&rota=3`);
++  assert.equal(r3.avisos.some((x) => x.frase.startsWith("Mercado Bom Preço")), false);
++  const rota = await a.chamar("GET", "/api/desempenho/clientes?rota=99");
++  assert.equal(rota.status, 404);
++  assert.match(rota.corpo.erro, /\w+ \w+/);
++  const data = await a.chamar("GET", "/api/desempenho/rotas?de=ontem");
++  assert.equal(data.status, 400);
++  assert.match(data.corpo.erro, /\w+ \w+/);
++  const longo = await a.chamar("GET", "/api/desempenho/rotas?de=2024-01-01&ate=2026-01-01");
++  assert.equal(longo.status, 400);
++  assert.match(longo.corpo.erro, /até um ano/);
++  a.fechar();
++});
+diff --git a/test/e2e-desempenho.js b/test/e2e-desempenho.js
+new file
+--- /dev/null
++++ b/test/e2e-desempenho.js
+@@ -0,0 +1,61 @@
++"use strict";
++// O caminho do dono até o desempenho, no Chromium a 327px: chega pelo topo da tela dele (Quem cobrar), compara as 7
++// rotas ordenadas pelo resultado, lê o aviso da rota que destoa, abre o detalhe de uma rota com um toque, passa pra aba
++// Clientes, vê quem parou de comprar e abre a conta do cliente. Chamado pelo test/e2e.js, no app e na demonstração.
++module.exports = async function desempenho(pagina, base, conferir, rotulo) {
++  const txt = async (sel) => (await pagina.textContent(sel)).replace(/\s+/g, " ").trim();
++  const reaisDe = (t) => Math.round(parseFloat(t.replace(/[^\d,]/g, "").replace(",", ".")) * 100) * (/−/.test(t) ? -1 : 1);
++  await pagina.goto("about:blank");
++  await pagina.goto(base + "/#/pendencias");
++  await pagina.waitForSelector(".pendencias li");
++  const topo = await pagina.evaluate(() => {
++    const r = (s) => document.querySelector(s).getBoundingClientRect();
++    return { des: r("#ir-desempenho"), lista: r(".pendencias li"), h: innerHeight };
++  });
++  conferir(`${rotulo}: o atalho Desempenho fica no topo do dono, sem tirar a 1ª pendência da tela`,
++    topo.des.bottom < topo.lista.top && topo.des.height >= 48 && topo.lista.bottom <= topo.h);
++  await pagina.locator("#ir-desempenho").click();
++  await pagina.waitForSelector("#rota-1");
++  // as 7 rotas, ordenadas pelo resultado, cada uma com o resultado e os números-chave na linha
++  const rotas = await pagina.evaluate(() => [...document.querySelectorAll(".ranking > li")].map((li) => ({
++    id: li.id, valor: li.querySelector(".valor").textContent.trim(), chaves: li.querySelector(".chaves").textContent,
++    alto: li.querySelector("summary").getBoundingClientRect().height })));
++  const valores = rotas.map((r) => reaisDe(r.valor));
++  const aviso = await txt("#avisos-rotas");
++  conferir("dono compara o desempenho das 7 rotas", (await txt("h1")) === "Desempenho" && rotas.length === 7
++    && valores.every((v, i) => i === 0 || valores[i - 1] >= v) && rotas.every((r) => /águas\/dia · ticket R\$\s.* · fiado [\d,]+% · vales [\d,]+%/.test(r.chaves))
++    && /Rota 5 — Zona Rural: [\d,]+% do faturamento em despesas da rota, a média das rotas é [\d,]+%\./.test(aviso));
++  conferir(`${rotulo}: cada rota numa linha compacta a 327px (nome, resultado e 4 números em até 4 linhas de texto)`, rotas.every((r) => r.alto <= 136));
++  await pagina.locator("#rota-3 summary").click();
++  const det = await pagina.evaluate(() => [...document.querySelectorAll("#rota-3 dt")].map((d) => d.textContent));
++  conferir(`${rotulo}: o toque na rota abre o detalhe com todos os indicadores`, det.length === 14 && det.includes("Cheias que faltaram na volta") && det.includes("Diferença do caixa")
++    && (await pagina.isVisible("#rota-3 dl")));
++  conferir(`${rotulo}: desempenho das rotas sem rolagem lateral a 327px`, await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++  // o período: hoje mostra menos vendas que os 30 dias
++  const total30 = reaisDe(await txt("#faixa-desempenho p:nth-child(2)"));
++  await pagina.locator('label[for="f-per-dia"]').click();
++  await pagina.waitForFunction(() => /hoje/.test(document.querySelector(".cab-tela .apoio").textContent));
++  conferir(`${rotulo}: o período "Hoje" mostra só as vendas do dia`, reaisDe(await txt("#faixa-desempenho p:nth-child(2)")) < total30
++    && (await pagina.evaluate(() => document.activeElement.id)) === "f-per-dia");
++  await pagina.locator('label[for="f-per-mes"]').click();
++  await pagina.waitForFunction(() => /30 dias/.test(document.querySelector(".cab-tela .apoio").textContent));
++  // a aba Clientes: os avisos em frase no topo e o ranking; o toque abre a conta
++  await pagina.locator("#aba-clientes").click();
++  await pagina.waitForSelector("#avisos-clientes");
++  const avisos = await txt("#avisos-clientes");
++  const primeiro = await pagina.evaluate(() => document.querySelector("#avisos-clientes li").getBoundingClientRect().bottom <= innerHeight);
++  conferir("dono vê os clientes que pararam de comprar", /Mercado Bom Preço: sem pedido há \d+ dias, comprava toda semana\./.test(avisos)
++    && primeiro && (await pagina.locator(".ranking.clientes > li").count()) === 20);
++  // Teste (dono, 327px): a faixa dizia "1 pararam de comprar"; a frase concorda com o número
++  conferir(`${rotulo}: a faixa dos clientes diz "1 parou de comprar" no singular`, /· 1 parou de comprar$/.test(await txt("#faixa-clientes p:nth-child(2)")));
++  conferir(`${rotulo}: desempenho dos clientes sem rolagem lateral a 327px`, await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++  await pagina.locator("#avisos-clientes a", { hasText: "Mercado Bom Preço" }).click();
++  await pagina.waitForSelector("#saldo-crystal");
++  conferir(`${rotulo}: tocar no cliente do aviso abre a conta dele`, (await txt("h1")) === "Mercado Bom Preço");
++  // o financeiro também chega pelo topo da tela dele
++  await pagina.goto(base + "/#/financeiro");
++  await pagina.waitForSelector(".rotas li");
++  await pagina.locator("#ir-desempenho").click();
++  await pagina.waitForSelector("#rota-1");
++  conferir(`${rotulo}: financeiro abre o desempenho pelo topo da tela dele`, (await pagina.evaluate(() => location.hash)) === "#/financeiro/desempenho");
++};

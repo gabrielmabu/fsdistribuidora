@@ -19,7 +19,8 @@
     fs.conteudo.innerHTML = `
       ${fs.cabecalho("Quem cobrar")}
       <nav class="atalhos" aria-label="Outras telas do ${papel}"><a class="botao pequeno" id="ir-dre" href="${papel === "dono" ? "#/dre" : "#/financeiro/dre"}">${fs.ic("resultado")}DRE do mês</a>
-        <a class="botao pequeno" id="ir-a-pagar" href="${papel === "dono" ? "#/despesas" : "#/financeiro/despesas"}">${fs.ic("recibo")}Despesas a pagar</a></nav>
+        <a class="botao pequeno" id="ir-a-pagar" href="${papel === "dono" ? "#/despesas" : "#/financeiro/despesas"}">${fs.ic("recibo")}Despesas a pagar</a>
+        <a class="botao pequeno" id="ir-desempenho" href="${papel === "dono" ? "#/desempenho" : "#/financeiro/desempenho"}">${fs.ic("resultado")}Desempenho</a></nav>
       <section class="faixa" aria-label="Total das pendências">
         <p class="faixa-total"><span>${fs.ic("relogio")}A receber${filtrado ? " (no filtro)" : ""}</span> <strong id="p-total">${fs.reais(p.a_receber_centavos)}</strong></p>
         <p>${p.quantos.fiado} fiado · ${p.quantos.parcial} em parte · ${p.clientes} cliente${p.clientes === 1 ? "" : "s"}</p>

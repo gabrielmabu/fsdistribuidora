@@ -85,9 +85,8 @@
         <a class="papel" href="#/motorista">${bola("caminhao")}<strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
         <a class="papel" href="#/conferente">${bola("prancheta")}<strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
         <a class="papel" href="#/financeiro">${bola("dinheiro")}<strong>Financeiro</strong><span>Fechamento do caixa de cada rota, as pendências a receber, as despesas a pagar e a DRE do mês</span></a>
-        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>O lucro do mês na DRE, quem cobrar (fiado, pago em parte, pix a confirmar) e as despesas a pagar</span></a>
-      </nav>
-      <p class="apoio">A DRE do mês e o desempenho de cada rota chegam nas próximas versões.</p>`;
+        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>O lucro do mês na DRE, o desempenho das rotas e dos clientes, quem cobrar e as despesas a pagar</span></a>
+      </nav>`;
   }
 
   async function escolherRota(papel) {
@@ -545,6 +544,8 @@
       else if (partes[0] === "financeiro" && partes[1] === "despesas") await (partes[2] === "nova" ? window.TelasDespesas.lancar(FS, "financeiro") : window.TelasDespesas.aPagar(FS, "financeiro"));
       else if (partes[0] === "dre") await window.TelasResultado.tela(FS, "dono");
       else if (partes[0] === "financeiro" && partes[1] === "dre") await window.TelasResultado.tela(FS, "financeiro");
+      else if (partes[0] === "desempenho") await window.TelasDesempenho[partes[1] === "clientes" ? "clientes" : "rotas"](FS, "dono");
+      else if (partes[0] === "financeiro" && partes[1] === "desempenho") await window.TelasDesempenho[partes[2] === "clientes" ? "clientes" : "rotas"](FS, "financeiro");
       else if (partes[0] === "pendencias") await window.TelasPendencias.tela(FS, "dono");
       else if (partes[0] === "financeiro" && partes[1] === "pendencias") await window.TelasPendencias.tela(FS, "financeiro");
       else if (partes[0] === "financeiro") await window.TelasFinanceiro.rota(FS, Number(partes[1]));

@@ -362,6 +362,34 @@
             "esperar": "#dre-lucro"
           }
         ]
+      },
+      {
+        "arquivo": "14-desempenho-rotas.jpg",
+        "nome": "Desempenho das rotas",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/desempenho"
+          },
+          {
+            "esperar": "#rota-1"
+          }
+        ]
+      },
+      {
+        "arquivo": "15-desempenho-clientes.jpg",
+        "nome": "Desempenho dos clientes",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/desempenho/clientes"
+          },
+          {
+            "esperar": "#avisos-clientes"
+          }
+        ]
       }
     ]
   },
@@ -404,7 +432,9 @@
         "/api/pedidos/:id/confirmar-pix",
         "/api/despesas",
         "/api/despesas/:id/pagamento",
-        "/api/resultado"
+        "/api/resultado",
+        "/api/desempenho/rotas",
+        "/api/desempenho/clientes"
       ]
     },
     "extensoes": [
@@ -467,7 +497,9 @@
       "Caixa fechado com diferença": "conteudo-detalhe",
       "Quem cobrar": "painel-operador",
       "A pagar": "painel-operador",
-      "DRE do mês": "conteudo-detalhe"
+      "DRE do mês": "conteudo-detalhe",
+      "Desempenho das rotas": "ranking",
+      "Desempenho dos clientes": "ranking"
     },
     "acabamento": "acabamento-visual"
   }

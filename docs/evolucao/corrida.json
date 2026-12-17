@@ -11,6 +11,30 @@
    "apoio": "teste",
    "item": "Desempenho das rotas e dos clientes (pedido do dono)",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T13:31:01.065Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, loop verificar na main",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T13:33:14.385Z",
+   "tipo": "passo",
+   "texto": "Passo 2: dev do desempenho das rotas e dos clientes (módulo, API, tela, testes)",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T13:40:08.746Z",
+   "tipo": "passo",
+   "texto": "Passo 2: testes da API e do e2e do desempenho; loop verificar",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T13:52:18.893Z",
+   "tipo": "passo",
+   "texto": "Passo 3: loop verificar, registrar e portão",
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -32,5 +56,5 @@
   }
  ],
  "id": "2026-12-17T13:30:34.748Z",
- "atualizado": "2026-12-17T13:30:37.459Z"
+ "atualizado": "2026-12-17T13:52:18.893Z"
 }

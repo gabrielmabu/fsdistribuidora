@@ -9,6 +9,7 @@ const { chromium } = require("playwright");
 const { criarApp } = require("../server.js");
 const despesas = require("./e2e-despesas.js");
 const resultado = require("./e2e-resultado.js");
+const desempenho = require("./e2e-desempenho.js");
 
 let falhas = 0;
 function conferir(nome, ok) {
@@ -426,6 +427,7 @@ async function tarefaPedido(pagina, base, rotulo) {
     await cobranca(pagina, base);
     await despesas(pagina, base, conferir, "servidor");
     await resultado(pagina, base, conferir, "servidor");
+    await desempenho(pagina, base, conferir, "servidor");
   } finally { srv.close(); }
 
   // 4. a demonstração estática (o que o dono abre no Pages), sem servidor de API
@@ -455,6 +457,7 @@ async function tarefaPedido(pagina, base, rotulo) {
       && (await pagina.locator(".pendencias li").count()) === nDemo - 1);
     await despesas(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
     await resultado(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
+    await desempenho(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
   } finally {
     srv2.close();
     require("node:fs").rmSync(pasta, { recursive: true, force: true });

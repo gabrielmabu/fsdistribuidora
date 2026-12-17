@@ -3,6 +3,33 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-17 10:52 — Dev + Teste: Desempenho das rotas e dos clientes
+
+Commit `2243b36 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Dono pediu a visão de desempenho de cada rota e também dos clientes (básico de ERP)
+- Teste: dono a 327px na aba Clientes — a faixa dizia "1 pararam de comprar"; virou "1 parou de comprar" com conferência no e2e que falhava antes, e o filtro por rota e as recusas de rota e data ganharam teste da API
+
+**Implementado**
+
+- public/shared/desempenho.js: indicadores das 7 rotas (águas e por dia, faturamento, ticket, clientes, recebido na hora × fiado, vales, despesas, resultado, avariadas, cheias que faltaram, diferença de caixa) e aviso da rota que destoa
+- ranking dos clientes com avisos: parou de comprar, fiado que cresce, comodato alto pra pouca compra
+- GET /api/desempenho/rotas e /api/desempenho/clientes
+- tela #/desempenho com abas Rotas e Clientes, período Hoje, 7 dias, 30 dias, atalho no topo do dono e do financeiro
+- demonstração: Mercado Bom Preço parou há 24 dias, Rota 5 destoa nas despesas da rota
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/#/desempenho — toque numa rota pra ver todos os indicadores; aba Clientes mostra quem parou de comprar
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 9 tamanhos de letra fora da escala · 45 espaços fora da grade
+
+**Saúde do código:** 2846 linhas · maior arquivo public/js/app.js (560) · 43 testes do servidor · 104 conferências no navegador · 18 rotas (0 sem teste aparente)
+
+**Código:** +628 −14 em 15 arquivo(s) ([o que mudou](2026-12-17-1052-dev/mudancas.diff))
+
+<img src="2026-12-17-1052-dev/8-caixa-rotas.jpg" width="160" alt="Caixa das rotas"> <img src="2026-12-17-1052-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença"> <img src="2026-12-17-1052-dev/11-pendencias.jpg" width="160" alt="Quem cobrar"> <img src="2026-12-17-1052-dev/13-dre.jpg" width="160" alt="DRE do mês"> <img src="2026-12-17-1052-dev/14-desempenho-rotas.jpg" width="160" alt="Desempenho das rotas"> <img src="2026-12-17-1052-dev/15-desempenho-clientes.jpg" width="160" alt="Desempenho dos clientes">
+
 ## 2026-12-17 10:18 — Dev + Designer: DRE do mês, Confronto da volta e padrões comuns
 
 Commit `1d32d58 (a rodada sobe no commit seguinte)`

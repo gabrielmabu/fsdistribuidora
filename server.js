@@ -9,6 +9,7 @@ require("./public/shared/caixa.js");
 require("./public/shared/cobranca.js");
 require("./public/shared/despesas.js");
 require("./public/shared/resultado.js");
+require("./public/shared/desempenho.js");
 
 function abrirBanco(arquivo) {
   const bruto = new DatabaseSync(arquivo || ":memory:");

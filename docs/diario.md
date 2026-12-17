@@ -3,6 +3,47 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-17 10:52 — Desempenho das rotas e dos clientes (Dev + Teste)
+
+- **Pedido do dono** (`produto.decidido_pelo_dono.gestao` e `.desempenho`): "uma visão de performance pra entender os
+  indicadores de desempenho de cada rota" e "Esse desempenho tem que ser das rotas mas também tem que ser dos clientes".
+- **Entrou:**
+  - `public/shared/desempenho.js` (215 linhas), por `Dominio.estender`, reaproveitando `Dominio.Resultado.doPeriodo`:
+    por rota no período — águas vendidas e por dia de rota, faturamento, pedidos e ticket médio, clientes atendidos,
+    recebido na hora × fiado em aberto (%), vales e despesas da rota (% do faturamento), resultado (vendas − vales −
+    despesas da rota), avariadas trocadas, cheias que faltaram na volta e diferença do caixa; ordenadas pelo resultado,
+    com o aviso em frase da rota que destoa da média (fiado, vales ou despesas ≥ 2× a média e 1 ponto acima) e das faltas
+    de carga e de caixa. Por cliente: ranking pelo faturamento (geral ou de uma rota) com águas, pedidos, ticket, dias
+    desde o último pedido, fiado em aberto e há quantos dias, comodato; avisos de quem parou de comprar (dias sem pedido
+    > 2× o intervalo médio dele, com 3 dias de pedido ou mais e 10 dias ou mais), fiado que cresce e comodato alto pra
+    pouca compra (10 ou mais garrafões e menos da metade disso em águas no período);
+  - **API** `GET /api/desempenho/rotas?de&ate` e `GET /api/desempenho/clientes?de&ate&rota` (em `saude.rotas.lista`);
+  - **tela** `#/desempenho` e `#/desempenho/clientes` (e `#/financeiro/desempenho…`, `public/js/desempenho.js`):
+    abas Rotas | Clientes, período em pílulas (Hoje, 7 dias, 30 dias), faixa com o resultado das 7 rotas, avisos em
+    frase, uma linha por rota com o resultado e 4 números-chave; o toque abre o detalhe com os 14 indicadores
+    (`details`/`summary`). Clientes: 20 no ranking e "Ver os outros", tocar no cliente ou no aviso abre a conta;
+  - atalho "Desempenho" no topo do dono (Quem cobrar) e do financeiro, embaixo de "DRE do mês" e "Despesas a pagar";
+  - **demonstração**: o Mercado Bom Preço (Rota 2) comprava toda semana no pix e está há 24 dias sem pedido; a Rota 5
+    trocou a embreagem (R$ 6.500,00, no último dia do mês anterior, pra não virar prejuízo no mês curto da DRE) e
+    destoa nas despesas da rota. Nada entra no Quem cobrar (os testes dele contam as pendências da demonstração).
+  - Telas novas em `app.telas` ("Desempenho das rotas", "Desempenho dos clientes", padrão `ranking`);
+    `capacidades.json`: `vendas-por-rota` vira "tem" e entra `desempenho-clientes`, as duas com prova literal.
+  - Caso congelado `pedido-com-vazios` mudou de propósito (os pedidos da demonstração nova sobem o id: 1170 → 1177):
+    conferido com `repetir --ver` e congelado de novo.
+- **Apoio Teste** (dono, 327px, aba Clientes): a faixa dizia "1 pararam de comprar" → agora "1 parou de comprar";
+  conferência nova no e2e que falhava antes (desfeito o conserto, acusa). Ampliado: teste da API do filtro por rota e
+  das recusas em frase (rota 99, data inválida, período de mais de um ano).
+- **Testes:** "desempenho por rota soma vendas, fiado, vales e diferenças de cada rota" e "desempenho por cliente mostra
+  quem parou de comprar", com os números feitos à mão em junho de 2026; e2e "dono compara o desempenho das 7 rotas",
+  "dono vê os clientes que pararam de comprar" e sem rolagem lateral a 327px, no servidor e na demonstração.
+- Guia web: details-summary (não consultada nesta rodada pelo limite do plano; `details`/`summary` é Baseline).
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/#/desempenho — toque numa rota pra ver todos os
+  indicadores; a aba Clientes mostra quem parou de comprar.
+- **Portão:** PASSA (testes do servidor 39 → 43, conferências 93 → 104, capacidades 24.5 → 27). Rodada em
+  `docs/evolucao/2026-12-17-1052-dev`.
+- **Prova:** `node loop/cli.js verificar` → VERDE npm test · VERDE npm run e2e ("tudo certo") · VERDE repetir · tudo verde.
+- Commit desta entrada.
+
 ## 2026-12-17 10:18 — DRE do mês, Confronto da volta e padrões comuns (Dev + Designer)
 
 - **Pedido do dono** (`produto.decidido_pelo_dono.gestao` e `.prioridade`): "ainda não temos uma tela tipo uma DRE,
