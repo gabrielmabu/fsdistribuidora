@@ -35,6 +35,20 @@
    "tipo": "passo",
    "texto": "Passo 3: loop verificar, registrar e portão",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T13:54:03.804Z",
+   "tipo": "fim_rodada",
+   "commit": "56631de",
+   "portao": "PASSA",
+   "tokens": 211427,
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T13:54:03.885Z",
+   "tipo": "fim",
+   "motivo": "limite de uso do plano perto (zera em 20/12)",
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -56,5 +70,5 @@
   }
  ],
  "id": "2026-12-17T13:30:34.748Z",
- "atualizado": "2026-12-17T13:52:18.893Z"
+ "atualizado": "2026-12-17T13:54:03.885Z"
 }
