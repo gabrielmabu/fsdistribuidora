@@ -3,6 +3,74 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-17 09:53 — Despesas fixas, variáveis e futuras: o A pagar (Dev + Arquiteto, chamado pelo vigia)
+
+- **Pedido do dono** (`produto.decidido_pelo_dono.despesas` e `.gestao`): "precisamos ter também despesas fixas,
+  variáveis, e pagamento ou despesas futuras" / "nem vi o lançamento das despesas fixas e variáveis inclusive as
+  despesas futuras que estão programadas para a gente ter previsibilidade".
+- **Entrou:**
+  - `public/shared/despesas.js` (192 linhas), ligado por `Dominio.estender` como `caixa.js` e `cobranca.js`, no
+    servidor e na demonstração (sql.js). O `Dominio.estender` agora aceita também o `esquema` do módulo: a tabela
+    `despesas` nasce com `CREATE TABLE IF NOT EXISTS` e o banco antigo ganha a tabela ao abrir;
+  - **o modelo já pensado pra DRE e pro Desempenho das rotas:** cada despesa guarda a categoria e o tipo dela
+    (fixa: aluguel, salários, energia, internet, contador; **custo da mercadoria**: compra de água Crystal e Iaiá,
+    separada por marca pra margem da DRE; variável: combustível, manutenção, impostos/IPVA, outras), o valor em
+    centavos, o **vencimento** (competência), a data em que foi **paga** (caixa), e de quem é (empresa ou uma das
+    7 rotas). `Dominio.Despesas.doPeriodo(db, de, ate, rota)` já devolve as do mês pra DRE somar;
+  - **a fixa que repete todo mês**: ao lançar, a do mês seguinte já fica programada (dia 31 cai no último dia do
+    mês curto); ao abrir o A pagar, a série se completa até o fim dos próximos 30 dias, sem repetir
+    (`UNIQUE (origem_id, vencimento)`) — sem tarefa agendada;
+  - **API**: `GET /api/despesas` (o a pagar, com filtro empresa ou rota), `POST /api/despesas`,
+    `POST /api/despesas/:id/pagamento` (a baixa, com a data); as duas rotas novas em `saude.rotas.lista`;
+  - **tela "A pagar"** (`#/despesas` pro dono, `#/financeiro/despesas` pro financeiro; o botão "Despesas a pagar"
+    em Quem cobrar e no Caixa das rotas): a faixa do resumo no topo (total até o fim dos 30 dias, quantas vencidas,
+    a semana, os 30 dias e o que já está programado depois), e três listas em linhas — **Vencidas, Esta semana,
+    Próximos 30 dias** — com o total de cada uma; cada linha diz quando vence em palavras ("venceu há 3 dias",
+    "vence em 12 dias (29/12)") e tem UMA ação, "Pagar", que abre a data (hoje) e confirma;
+  - **"Lançar despesa"**: descrição, categoria (select agrupado: Fixas, Custo da mercadoria, Variáveis), valor,
+    vencimento, de quem é (empresa ou a rota) e "Repete todo mês" (a categoria fixa já marca);
+  - **demonstração** de uma distribuidora de 7 caminhões: energia do galpão vencida há 3 dias, troca de pneu da
+    Rota 3, aluguel do galpão, compra de água Crystal e Iaiá, combustível da frota, salários, internet, IPVA das
+    Rotas 5 e 7 (a da 7 depois dos 30 dias) e o contador já pago.
+- **Os vales do motorista** continuam no caixa da rota: entram como despesa da rota na DRE e no Desempenho.
+- **Teste:** API "despesa futura aparece a pagar até a baixa", "despesa fixa mensal gera a do mês seguinte" (os dois
+  conferidos ao contrário: sem a geração da série e sem a baixa, falham), recusas com frase inteira, o a pagar da
+  demonstração com o total de cada faixa e o filtro, e "um banco antigo (arquivo sem a tabela de despesas) ganha a
+  tabela ao abrir"; o teste da lista de rotas da saúde agora compara os caminhos sem repetir (GET e POST
+  `/api/despesas` são uma linha só) e confere que a lista não repete caminho. E2e (`test/e2e-despesas.js`, no
+  servidor e na demonstração): **"dono lança despesa fixa e vê nos próximos 30 dias"**, a baixa da vencida, o
+  financeiro chegando pela tela dele e as duas telas sem rolagem lateral a 327px.
+- **Arquiteto (apoio):** o vigia acusou as mesmas 3 medidas da rodada de arquiteto anterior — nenhum juiz cego mediu
+  desde a proposta de padrões comuns (atrito anotado). Proposta `docs/decisoes/2026-12-17-0952-confronto-no-padrao-comum.md`:
+  o Confronto da volta (8 itens que não atendem, a pior tela, e os 4 só dele nenhum passo cobre) no padrão comum;
+  número: juiz no Confronto 8 → ≤ 3, total nas mesmas 11 telas 43 → ≤ 38. **O passo 1 entrou na Prioridade alta
+  logo depois dos três itens do dono** (despesas, DRE, desempenho das rotas), não no topo, porque o dono decidiu que
+  os dele vêm primeiro. Vereditos: domínio em módulos segue aberta (passo 4 feito aqui; `dominio.js` 430, falta o
+  passo 3); padrões comuns sem veredito (sem medida). Placar atualizado. `legacy-scan`: 0 achados.
+- **Capacidades:** `despesas` falta → tem (prova "despesa futura aparece a pagar até a baixa"); cobertura 64% → 73%,
+  essenciais 3 → 4 de 7.
+- **Guia web:** `forms` (checkbox com o rótulo depois, `accent-color`, select pra lista longa, validação no envio),
+  `capture-location-agnostic-data` (vencimento como dia do calendário em texto, sem fuso; o mês seguinte "aperta" o
+  dia 31 no último dia — o Temporal ainda não é Baseline).
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/#/despesas — toque em "Lançar despesa" (escolha
+  "Aluguel": o "Repete todo mês" já vem marcado) ou em "Pagar" na conta de energia vencida. Pasta:
+  `docs/evolucao/2026-12-17-0953-dev` (print novo `12-a-pagar.jpg`).
+- **Portão:** PASSA — nada piorou em relação a 2026-12-16-1924-dev (testes do servidor 30 → 35, conferências no
+  navegador 71 → 81, rotas da API 13 → 15, capacidades essenciais 3 → 4; acessibilidade, toque, contraste, texto
+  cortado, rolagem lateral e arquivos acima de 600 linhas 0).
+- **Prova** (`node loop/cli.js verificar`, commit desta entrada):
+
+```
+VERDE — npm run e2e
+  ok — demonstração: financeiro também abre as despesas a pagar
+  ok — nenhum erro de JavaScript na página
+  tudo certo
+VERDE — node loop/cli.js repetir
+  IGUAL — pedido-com-vazios
+  nada mexeu
+tudo verde
+```
+
 ## 2026-12-16 19:24 — Troca de água avariada no cliente (Dev + Produto)
 
 - **Pedido do dono** (`produto.decidido_pelo_dono.avariadas`): "Água baixa e verde pode ser identificada no ato da

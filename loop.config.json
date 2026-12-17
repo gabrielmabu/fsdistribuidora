@@ -60,6 +60,11 @@
           "faz": "o financeiro conta o dinheiro da rota (dinheiro − vales) e vê se bate, sobra ou falta"
         },
         {
+          "caminho": "/#/despesas",
+          "nome": "A pagar",
+          "faz": "o dono e o financeiro lançam as despesas fixas, variáveis e futuras e veem as vencidas, as da semana e as dos próximos 30 dias, com a baixa em cada uma"
+        },
+        {
           "caminho": "/#/pendencias",
           "nome": "Quem cobrar",
           "faz": "o dono e o financeiro veem o fiado, o pago em parte e o pix a confirmar de todas as rotas, registram o recebimento e confirmam o pix"
@@ -327,6 +332,20 @@
             "esperar": ".pendencias li"
           }
         ]
+      },
+      {
+        "arquivo": "12-a-pagar.jpg",
+        "nome": "A pagar",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/despesas"
+          },
+          {
+            "esperar": "#faixa-mes"
+          }
+        ]
       }
     ]
   },
@@ -366,7 +385,9 @@
         "/api/clientes",
         "/api/pendencias",
         "/api/pedidos/:id/recebimento",
-        "/api/pedidos/:id/confirmar-pix"
+        "/api/pedidos/:id/confirmar-pix",
+        "/api/despesas",
+        "/api/despesas/:id/pagamento"
       ]
     },
     "extensoes": [
@@ -427,7 +448,8 @@
       "Caixa das rotas": "painel-operador",
       "Fechamento de caixa": "formulario-curto",
       "Caixa fechado com diferença": "conteudo-detalhe",
-      "Quem cobrar": "painel-operador"
+      "Quem cobrar": "painel-operador",
+      "A pagar": "painel-operador"
     },
     "acabamento": "acabamento-visual"
   }

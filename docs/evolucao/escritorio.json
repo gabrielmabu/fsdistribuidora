@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-16T22:24:19.537Z",
+  "atualizado": "2026-12-17T12:53:28.368Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 11,
+      "rodadas": 12,
       "pastas": [
+        "2026-12-17-0953-dev",
         "2026-12-16-1924-dev",
         "2026-12-16-1918-dev",
         "2026-12-16-1859-dev",
@@ -34,9 +35,9 @@
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Troca de água avariada no cliente",
-        "data": "2026-12-16T22:24:07.111Z",
-        "pasta": "2026-12-16-1924-dev",
+        "titulo": "Despesas fixas, variáveis e futuras: o A pagar",
+        "data": "2026-12-17T12:53:13.711Z",
+        "pasta": "2026-12-17-0953-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -78,20 +79,21 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 2,
+      "rodadas": 3,
       "pastas": [
+        "2026-12-17-0953-dev",
         "2026-12-16-1918-dev",
         "2026-12-16-1536-dev"
       ],
       "ultima": {
-        "titulo": "Padrões comuns de tela e Quem cobrar compacto",
-        "data": "2026-12-16T22:18:06.423Z",
-        "pasta": "2026-12-16-1918-dev",
+        "titulo": "Despesas fixas, variáveis e futuras: o A pagar",
+        "data": "2026-12-17T12:53:13.711Z",
+        "pasta": "2026-12-17-0953-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 2,
-        "propostas": 2,
+        "rodadas": 3,
+        "propostas": 3,
         "nada_a_propor": 0,
         "acertou": 0,
         "em_parte": 0,

@@ -16,6 +16,7 @@
     fs.conteudo.innerHTML = `
       ${fs.cabecalho("Caixa das rotas de hoje", prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora.")}
       <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">${fs.ic("relogio")}Pendências a receber de todas as rotas</a></p>
+      <p><a class="botao" id="ir-despesas" href="#/financeiro/despesas">${fs.ic("recibo")}Despesas a pagar</a></p>
       <ul class="lista rotas com-ic com-valor">${rotas.map((r) => {
         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
         // o ícone da etapa na frente e o dinheiro a entregar à direita, alinhado com as outras rotas

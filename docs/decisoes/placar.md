@@ -7,8 +7,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 2 |
-| propostas | 2 |
+| rodadas | 3 |
+| propostas | 3 |
 | nada a propor | 0 |
 | acertou | 0 |
 | cumpriu em parte | 0 |
@@ -18,8 +18,9 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
-| [domínio em módulos](2026-12-16-1840-dominio-em-modulos.md) | maior arquivo de public/shared (linhas) | 457 | ≤ 300 | (aberta — passo 2 feito: 395) |
-| [padrões comuns de tela](2026-12-16-1925-padroes-comuns-de-tela.md) | juiz cego: itens que não atendem (11 telas) | 43 | ≤ 30 | (aberta — passo 1 feito; mede o próximo juiz) |
+| [domínio em módulos](2026-12-16-1840-dominio-em-modulos.md) | maior arquivo de public/shared (linhas) | 457 | ≤ 300 | (aberta — passos 2 e 4 feitos; dominio.js 430 em 2026-12-17, falta o passo 3) |
+| [padrões comuns de tela](2026-12-16-1925-padroes-comuns-de-tela.md) | juiz cego: itens que não atendem (11 telas) | 43 | ≤ 30 | (aberta — passo 1 feito; nenhum juiz mediu desde então) |
+| [Confronto no padrão comum](2026-12-17-0952-confronto-no-padrao-comum.md) | juiz cego: não atende no Confronto da volta (total nas 11 telas) | 8 (43) | ≤ 3 (≤ 38) | (aberta — passo 1 na alta, logo depois dos 3 itens do dono) |
 
 ## Designer
 

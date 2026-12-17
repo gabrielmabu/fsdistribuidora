@@ -480,12 +480,14 @@ test("pendências de todas as rotas, da mais antiga, com filtro por rota e por t
 });
 
 test("a lista de rotas da saúde (loop.config.json) é a mesma que a API atende", () => {
-  require("../public/shared/caixa.js"); require("../public/shared/cobranca.js");
+  require("../public/shared/caixa.js"); require("../public/shared/cobranca.js"); require("../public/shared/despesas.js");
   const Dominio = require("../public/shared/dominio.js");
   const lista = require("../loop.config.json").saude.rotas.lista;
   // cada rota da API vira o caminho com ":id" no lugar do número, como está na lista
   const daApi = Dominio.rotasDaApi.map((r) => r.split(" ")[1].replace(/^\^/, "").replace(/\$$/, "").replace(/\\\//g, "/").replace(/\(\\d\+\)/g, ":id"));
-  assert.deepEqual([...daApi].sort(), [...lista].sort());
+  // o mesmo caminho com dois métodos (GET e POST /api/despesas) é uma linha só na lista; a lista não repete caminho
+  assert.deepEqual([...new Set(daApi)].sort(), [...lista].sort());
+  assert.equal(new Set(lista).size, lista.length);
 });
 
 // ── troca de água avariada no cliente (pedido do dono: "Água baixa e verde pode ser identificada no ato da entrega do

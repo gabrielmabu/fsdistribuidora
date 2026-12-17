@@ -55,6 +55,8 @@
   const TROCAS = ["troca_baixa_crystal", "troca_baixa_iaia", "troca_verde_crystal", "troca_verde_iaia"];
   function preparar(db) {
     db.exec(ESQUEMA);
+    // as tabelas dos módulos (despesas…): CREATE TABLE IF NOT EXISTS, então o banco antigo ganha a tabela ao abrir
+    EXTENSOES.forEach((x) => { if (x.esquema) db.exec(x.esquema); });
     const tem = db.all("PRAGMA table_info(pedidos)").map((c) => c.name);
     TROCAS.filter((col) => !tem.includes(col))
       .forEach((col) => db.exec(`ALTER TABLE pedidos ADD COLUMN ${col} INTEGER NOT NULL DEFAULT 0`));
@@ -387,7 +389,7 @@
   }
 
   // ── a API ──────────────────────────────────────────────────────────────────────────
-  // um módulo de fora (public/shared/caixa.js, cobranca.js…) acrescenta as rotas dele e o que semeia: o mesmo nos dois lados
+  // um módulo de fora (public/shared/caixa.js, cobranca.js, despesas.js…) acrescenta as tabelas, as rotas e o que semeia: o mesmo nos dois lados
   const EXTENSOES = [];
   const ROTAS_API = [
     ["GET", /^\/api\/produtos$/, (db) => ({ marcas: MARCAS, produtos: db.all("SELECT * FROM produtos ORDER BY id") })],

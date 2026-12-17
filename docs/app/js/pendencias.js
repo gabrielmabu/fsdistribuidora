@@ -34,7 +34,8 @@
       <h2 id="t-pend" class="t-lista">${n} pendência${n === 1 ? "" : "s"}<span class="ajuda">, a mais antiga primeiro</span></h2>
       ${n ? `<ul class="lista pendencias com-valor" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
         : fs.vazio(`Nenhuma pendência${filtrado ? " neste filtro" : ""}: ninguém pra cobrar.`)}
-      <p><a class="botao" href="${papel === "dono" ? "#/" : "#/financeiro"}">${papel === "dono" ? "Voltar ao início" : "Caixa das rotas"}</a></p>`;
+      <p class="botoes"><a class="botao" id="ir-a-pagar" href="${papel === "dono" ? "#/despesas" : "#/financeiro/despesas"}">${fs.ic("recibo")}Despesas a pagar</a>
+        <a class="botao" href="${papel === "dono" ? "#/" : "#/financeiro"}">${papel === "dono" ? "Voltar ao início" : "Caixa das rotas"}</a></p>`;
     fs.$("#filtro-pend").addEventListener("change", (e) => { 
       filtro[e.target.name] = e.target.value; const quem = e.target.id;
       tela(fs, papel).then(() => document.getElementById(quem).focus()).catch(() => {}); // o foco fica no filtro tocado

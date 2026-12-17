@@ -11,6 +11,42 @@
    "apoio": "arquiteto",
    "item": "Despesas fixas, variáveis e futuras (pedido do dono)",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T12:42:36.929Z",
+   "tipo": "passo",
+   "texto": "Passo 0/1: lendo papéis, visão, backlog e rodando o verificar",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T12:43:49.804Z",
+   "tipo": "passo",
+   "texto": "Passo 2: lendo o juiz e as propostas do arquiteto antes de desenhar o modelo de despesas",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T12:44:45.463Z",
+   "tipo": "passo",
+   "texto": "Passo 2: escrevendo public/shared/despesas.js (tabela, regras, a pagar, recorrência e demonstração)",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T12:51:59.533Z",
+   "tipo": "passo",
+   "texto": "Passo 2: conferindo as telas A pagar e Lançar despesa a 327px",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T12:52:25.565Z",
+   "tipo": "passo",
+   "texto": "Apoio arquiteto: julgando as propostas abertas e escrevendo a proposta do Confronto no padrão comum",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T12:52:59.474Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar e portão",
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -24,5 +60,5 @@
   }
  ],
  "id": "2026-12-17T12:42:09.588Z",
- "atualizado": "2026-12-17T12:42:13.545Z"
+ "atualizado": "2026-12-17T12:52:59.474Z"
 }

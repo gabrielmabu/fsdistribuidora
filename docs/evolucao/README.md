@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-17 09:53 — Dev + Arquiteto: Despesas fixas, variáveis e futuras: o A pagar
+
+Commit `27a2424 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Pedido do dono (gestao e despesas): lançar despesas fixas, variáveis e futuras e ter previsibilidade do que vence
+- Arquiteto: o vigia acusou as mesmas 3 medidas do juiz (nenhum juiz mediu desde a proposta anterior); o Confronto da volta é a tela com mais itens que não atendem (8) e nenhum passo cobre — proposta 2026-12-17-0952, passo 1 logo depois dos 3 itens do dono
+
+**Implementado**
+
+- public/shared/despesas.js (tabela despesas com categoria, tipo fixa/variável/mercadoria, valor, vencimento, paga_em, rota ou empresa, recorrência mensal) pelo Dominio.estender
+- A pagar: vencidas, esta semana e próximos 30 dias com o total de cada faixa e a baixa Pagar em cada linha
+- Lançar despesa: formulário curto; categoria fixa já marca repete todo mês e a do mês seguinte fica programada
+- dados de demonstração de 7 caminhões (galpão, salários, água das duas marcas, combustível, IPVA, uma vencida)
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/#/despesas — toque em Lançar despesa ou em Pagar na conta vencida
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 8 tamanhos de letra fora da escala · 31 espaços fora da grade
+
+**Saúde do código:** 2096 linhas · maior arquivo public/js/app.js (514) · 35 testes do servidor · 81 conferências no navegador · 15 rotas (0 sem teste aparente)
+
+**Código:** +654 −26 em 19 arquivo(s) ([o que mudou](2026-12-17-0953-dev/mudancas.diff))
+
+<img src="2026-12-17-0953-dev/2-pedido.jpg" width="160" alt="Pedido do motorista"> <img src="2026-12-17-0953-dev/3-conta-cliente.jpg" width="160" alt="Conta de garrafões do cliente"> <img src="2026-12-17-0953-dev/5-carga.jpg" width="160" alt="Carga da manhã"> <img src="2026-12-17-0953-dev/6-volta.jpg" width="160" alt="Conferência da volta"> <img src="2026-12-17-0953-dev/7-confronto.jpg" width="160" alt="Confronto da volta com as vendas"> <img src="2026-12-17-0953-dev/8-caixa-rotas.jpg" width="160" alt="Caixa das rotas"> <img src="2026-12-17-0953-dev/9-fechamento.jpg" width="160" alt="Fechamento de caixa"> <img src="2026-12-17-0953-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença"> <img src="2026-12-17-0953-dev/11-pendencias.jpg" width="160" alt="Quem cobrar"> <img src="2026-12-17-0953-dev/12-a-pagar.jpg" width="160" alt="A pagar">
+
 ## 2026-12-16 19:24 — Dev + Produto: Troca de água avariada no cliente
 
 Commit `6f1f50a (a rodada sobe no commit seguinte)`

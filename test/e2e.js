@@ -7,6 +7,7 @@ const { execFileSync } = require("node:child_process");
 const express = require("express");
 const { chromium } = require("playwright");
 const { criarApp } = require("../server.js");
+const despesas = require("./e2e-despesas.js");
 
 let falhas = 0;
 function conferir(nome, ok) {
@@ -402,6 +403,7 @@ async function tarefaPedido(pagina, base, rotulo) {
     await pagina.waitForSelector("#caixa-fechado");
     conferir("rota fechada não aceita mais vale na tela do motorista", (await pagina.locator("#form-vale").count()) === 0 && (await pagina.locator("#form-pedido").count()) === 0);
     await cobranca(pagina, base);
+    await despesas(pagina, base, conferir, "servidor");
   } finally { srv.close(); }
 
   // 4. a demonstração estática (o que o dono abre no Pages), sem servidor de API
@@ -429,6 +431,7 @@ async function tarefaPedido(pagina, base, rotulo) {
     await pagina.waitForSelector("#aviso .sucesso");
     conferir("demonstração: dono vê quem cobrar e confirma um pix", nDemo >= 30 && (await pagina.textContent(".pendencias li")).includes("Salão Bela Flor")
       && (await pagina.locator(".pendencias li").count()) === nDemo - 1);
+    await despesas(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
   } finally {
     srv2.close();
     require("node:fs").rmSync(pasta, { recursive: true, force: true });

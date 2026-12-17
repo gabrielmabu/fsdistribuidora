@@ -1,0 +1,949 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index c10919d..937c4d8 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -6,9 +6,10 @@ cadastro ou decisão do dono — a linha diz o quê).
+ 
+ ## Prioridade alta
+ 
+-- [ ] Despesas fixas, variáveis e futuras (pedido do dono, básico de ERP): o dono ou o financeiro lança a despesa com descrição, categoria (fixa: aluguel, salário, internet…; variável: compra de água do fornecedor, manutenção, imposto…), valor, vencimento e de quem é (empresa ou uma das 7 rotas); a fixa pode repetir todo mês (gera as próximas); a lista "A pagar" mostra as vencidas, as da semana e as dos próximos 30 dias com o total de cada faixa (previsibilidade), e a baixa marca paga com a data. Os vales do motorista continuam no caixa da rota e entram como despesa da rota no resultado. Serve: tarefa 5 e o pedido do dono (`produto.decidido_pelo_dono.gestao` e `.despesas`). Pronto quando: teste da API "despesa futura aparece a pagar até a baixa" e "despesa fixa mensal gera a do mês seguinte", e conferência no e2e "dono lança despesa fixa e vê nos próximos 30 dias". A prova vai pro `capacidades.json` (despesas).
++- [~] Despesas fixas, variáveis e futuras (pedido do dono, básico de ERP): o dono ou o financeiro lança a despesa com descrição, categoria (fixa: aluguel, salário, internet…; variável: compra de água do fornecedor, manutenção, imposto…), valor, vencimento e de quem é (empresa ou uma das 7 rotas); a fixa pode repetir todo mês (gera as próximas); a lista "A pagar" mostra as vencidas, as da semana e as dos próximos 30 dias com o total de cada faixa (previsibilidade), e a baixa marca paga com a data. Os vales do motorista continuam no caixa da rota e entram como despesa da rota no resultado. Serve: tarefa 5 e o pedido do dono (`produto.decidido_pelo_dono.gestao` e `.despesas`). Pronto quando: teste da API "despesa futura aparece a pagar até a baixa" e "despesa fixa mensal gera a do mês seguinte", e conferência no e2e "dono lança despesa fixa e vê nos próximos 30 dias". A prova vai pro `capacidades.json` (despesas).
+ - [ ] DRE do mês (pedido do dono, básico de ERP): receita de vendas (por marca) − compra de água (custo da mercadoria) = margem; − despesas variáveis e vales das rotas; − despesas fixas = **lucro ou prejuízo do mês**, com o mês anterior ao lado; regime de competência (venda conta no dia do pedido, despesa no vencimento) e, embaixo, o caixa do mês (o que entrou de fato e o que foi pago). Filtro empresa toda ou uma rota (a rota leva as suas vendas, vales e despesas; as da empresa ficam só no total). Serve: tarefa 5 e o pedido do dono (`gestao`). Pronto quando: teste da API "DRE do mês: vendas menos custos e despesas dá o lucro" e conferência no e2e "dono vê o lucro do mês na DRE". A prova vai pro `capacidades.json` (dre — capacidade nova: o estudo do ramo não tinha).
+ - [ ] Desempenho das rotas pro dono (pedido do dono, básico de ERP): as 7 rotas lado a lado no período (dia, semana, mês) com os indicadores — águas vendidas e por dia de rota, faturamento, ticket médio por pedido, clientes atendidos, % recebido na hora × fiado em aberto, vales sobre o faturamento, resultado da rota (vendas − vales − despesas da rota), avariadas trocadas, diferença de carga (cheias que faltaram) e de caixa; ordenadas pelo resultado, a rota que destoa da média com o aviso em frase ("Rota 3: 12% de fiado em aberto, a média é 5%"). Serve: tarefa 5 e o pedido do dono (`gestao`). Pronto quando: teste da API "desempenho por rota soma vendas, fiado, vales e diferenças de cada rota" e conferência no e2e "dono compara o desempenho das 7 rotas". A prova vai pro `capacidades.json` (vendas-por-rota e indicadores-por-rota).
++- [ ] (arquitetura) O Confronto da volta no padrão comum: a `.faixa` no topo com o resultado ("Tudo bate" ou "2 linhas não batem: faltando 1 Crystal"), uma tabela por marca com esperado | contado | diferença lado a lado (a diferença em palavras, na cor de erro só quando não bate), as linhas que não batem primeiro, e "de onde vem" com o link pra carga da manhã e os pedidos do dia. Passo 1 da proposta `docs/decisoes/2026-12-17-0952-confronto-no-padrao-comum.md` (fica logo depois dos 3 itens do dono, por decisão dele). Pronto quando: o juiz cego cai de 8 pra no máximo 3 itens que não atendem no Confronto e o e2e confere "confronto mostra o resultado no topo e a linha que não bate primeiro".
+ - [x] (2026-12-16, commit "Troca de água avariada no cliente") Troca de água avariada no cliente: no pedido, o motorista lança quantas águas baixas ou verdes o cliente devolveu (por marca e tipo) e trocou na hora por uma boa da carga, sem cobrar; na conferência da volta, o confronto separa as avariadas que vieram de troca (lançadas nos pedidos) das achadas na própria carga, e as cheias boas esperadas descontam as trocas (boas esperadas = saída − vendidas − trocas; avariadas esperadas = trocas; total cheio = saída − vendidas). Serve: pedido do dono ("Água baixa e verde pode ser identificada no ato da entrega do cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e ambas devem passar pela conferência no final da rota"), tarefas 1 e 2. Pronto quando: teste da API "troca de avariada no cliente entra no confronto da volta" e conferência no e2e "motorista lança troca de água verde no pedido".
+ - [ ] (arquitetura) Padrões comuns, passo 2: a lista em linhas (`.lista.com-valor`, fio entre as linhas, nome que quebra entre palavras) também nas Rotas do conferente e no extrato da conta do cliente, com UMA ação por item na linha ("Conferir", "Abrir") e a faixa de resumo (`.faixa`) no topo das Rotas do conferente (quantas na rua, sem carga, conferidas). Passo 2 da proposta `docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md`. Pronto quando: o juiz cego deixa de acusar "uma ação principal por item" e "estado no topo" nas Rotas do conferente e o e2e confere "rotas do conferente mostram o resumo no topo e uma ação em cada rota".
+ - [x] (2026-12-16, commit "Padrões comuns de tela e Quem cobrar compacto") (design) Quem cobrar compacto: o resumo numa faixa só (A receber grande e os contadores numa linha), os filtros de tipo em pílulas numa fileira (radio de 44px), a rota num select; cada pendência numa linha dividida por fio (ícone da situação, nome, rota e há quantos dias, valor à direita) com a ação ("Receber" ou "Confirmar pix") num botão pequeno de 44px que abre o formulário só quando tocado. Passo 1 da proposta `docs/decisoes/2026-12-16-1905-design-quem-cobrar-compacto.md`. Pronto quando: o juiz cego cai de 7 pra no máximo 3 itens que não atendem em "Quem cobrar" e o e2e confere "quem cobrar mostra 5 pendências na primeira tela" a 327px. Entregue junto com o passo 1 da proposta do arquiteto `docs/decisoes/2026-12-16-1925-padroes-comuns-de-tela.md`; o e2e confere "quem cobrar mostra a primeira pendência sem rolar e 5 pendências numa tela" (a 327×740 cabem 3 na primeira tela com o botão de 48px em cada linha; 5 cabem numa tela de rolagem).
+diff --git a/docs/capacidades.json b/docs/capacidades.json
+index cde0902..a235a5a 100644
+--- a/docs/capacidades.json
++++ b/docs/capacidades.json
+@@ -1,6 +1,6 @@
+ {
+   "nicho": "ERP de distribuidora de água (garrafões retornáveis 20L, rotas, comodato, caixa)",
+-  "atualizado": "2026-12-16",
++  "atualizado": "2026-12-17",
+   "apps": 8,
+   "fontes": [
+     { "id": "sigo", "nome": "Sigo Water (Sigosoft) — app de entrega de água", "url": "https://sigosoft.com/pt/solu%C3%A7%C3%B5es/aplicativos-de-entrega-de-%C3%A1gua/" },
+@@ -20,7 +20,7 @@
+     { "id": "nota-fiscal", "nome": "Emissão de nota fiscal", "problema": "vender com nota sem digitar tudo de novo", "apps_com": 7, "reclamada": 1, "estado": "bloqueado", "motivo": "pede certificado digital e credenciamento na SEFAZ (cadastro e custo): decisão do dono", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "distributal", "sigo", "ra-rede-agua"] },
+     { "id": "vendas-por-rota", "nome": "Vendas por rota e da empresa toda", "problema": "o dono não sabe quanto cada rota vendeu nem o total", "apps_com": 7, "reclamada": 1, "estado": "parcial", "prova": "lista as 7 rotas com a etapa do dia", "fontes": ["sigo", "actana-gas", "actana-bebidas", "odoo", "maxima", "distributal", "totvs", "ra-rede-agua"], "serve": "tarefa 5" },
+     { "id": "contas-a-receber", "nome": "Fiado e pagamento parcial a receber", "problema": "o fiado anotado no caderno some e ninguém cobra", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "receber pendência baixa o saldo do cliente", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 4" },
+-    { "id": "despesas", "nome": "Despesas fixas, variáveis e contas a pagar futuras", "problema": "não saber o lucro real nem o que vence na semana", "apps_com": 6, "reclamada": 0, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 5" },
++    { "id": "despesas", "nome": "Despesas fixas, variáveis e contas a pagar futuras", "problema": "não saber o lucro real nem o que vence na semana", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "despesa futura aparece a pagar até a baixa", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 5" },
+     { "id": "acesso-por-papel", "nome": "Acesso por papel (motorista, conferente, financeiro, dono)", "problema": "motorista vendo o caixa da empresa; ninguém sabe quem lançou o quê", "apps_com": 6, "reclamada": 1, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "senior", "ra-rede-agua"] },
+     { "id": "cobranca", "nome": "Lista de cobrança dos pendentes e parciais", "problema": "o dono não sabe quem cobrar nem quanto", "apps_com": 5, "reclamada": 0, "estado": "tem", "prova": "dono vê quem cobrar", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal"], "serve": "tarefa 4" },
+     { "id": "fechamento-caixa", "nome": "Fechamento de caixa por rota/entregador", "problema": "o dinheiro que o motorista entrega não bate e ninguém sabe por quê", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "fechamento de caixa mostra a diferença entre o esperado e o contado", "fontes": ["actana-gas", "actana-bebidas", "maxima", "distributal"], "serve": "tarefa 4" },
+diff --git a/docs/decisoes/atritos-do-loop.md b/docs/decisoes/atritos-do-loop.md
+index e07b856..275b737 100644
+--- a/docs/decisoes/atritos-do-loop.md
++++ b/docs/decisoes/atritos-do-loop.md
+@@ -26,3 +26,4 @@ Uma linha por atrito: o que travou, o comando e a mensagem. `node loop/cli.js co
+ - 2026-12-17 · (o dono perguntou por que DRE, despesas e desempenho das rotas não saíram em 10 rodadas) As despesas e o painel do dono estavam na Prioridade alta desde a montagem, mas a regra "a proposta do designer/arquiteto vai pro TOPO da alta" (`loop/papeis/designer.md` 26, `arquiteto.md` 25) e o vigia ("o juiz não melhora" → rodada de arquiteto) puseram 4 itens de visual/estrutura na frente: das 10 rodadas, 4 foram de tela ou estrutura (caixa.js, ícones, ilustração, padrões comuns), 3 pedidos do dono no chat (700 águas, logo, avariada) e 3 tarefas da visão (vales, fechamento de caixa, pendências). Uma tarefa inteira da visão (tarefa 5: vendas e despesas, o resultado) ficou sem nenhuma entrega enquanto as telas prontas eram polidas. Sugestão: proposta de design/arquitetura entra no topo só depois que toda tarefa da visão tiver uma primeira entrega (ou alterna: uma rodada de tarefa sem entrega, uma de proposta).
+ - 2026-12-17 · `docs/capacidades.json` (papel produto): o estudo olha 8 apps do ramo (entrega de água/gás) e conta o que eles têm; DRE e indicadores por rota não apareceram como capacidade, e o "Painel do dono" do backlog saiu raso ("vendas menos vales e despesas por rota"). Com `nicho: "ERP"`, o básico de um ERP (contas a pagar com vencimento, DRE, indicadores) devia entrar no estudo como essencial mesmo que os apps do ramo não mostrem. Sugestão: o papel produto juntar ao estudo do ramo uma lista do básico do nicho (aqui: ERP).
+ - 2026-12-17 · `docs/visao.md` ficou só com as perguntas a corrida toda (a montagem decidiu as tarefas em `docs/decisoes/…-montagem.md`) e nenhum comando pediu ao dono pra preencher; sem as tarefas do dono numeradas, o loop não tem como saber que uma delas está há 10 rodadas sem entrega. Sugestão: o `loop proxima` avisar "tarefa N da visão sem nenhuma entrega há X rodadas" e a PARTIDA pedir ao dono as 3 a 5 tarefas logo no começo.
++- 2026-12-17 · `loop proxima` (vigia): chamou o arquiteto de novo por "o juiz não melhora há 3 medidas (35 → 50 → 43)" — as MESMAS três medidas da rodada de arquiteto anterior (2026-12-16-1918). Nenhum juiz cego rodou desde a proposta dele, então o sinal não tinha como mudar: o vigia devia esperar uma medida nova depois da proposta antes de chamar o arquiteto de novo (ou chamar o designer/juiz pra medir).
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index caccc88..8465423 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,8 +7,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 2 |
+-| propostas | 2 |
++| rodadas | 3 |
++| propostas | 3 |
+ | nada a propor | 0 |
+ | acertou | 0 |
+ | cumpriu em parte | 0 |
+@@ -18,8 +18,9 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
+-| [domínio em módulos](2026-12-16-1840-dominio-em-modulos.md) | maior arquivo de public/shared (linhas) | 457 | ≤ 300 | (aberta — passo 2 feito: 395) |
+-| [padrões comuns de tela](2026-12-16-1925-padroes-comuns-de-tela.md) | juiz cego: itens que não atendem (11 telas) | 43 | ≤ 30 | (aberta — passo 1 feito; mede o próximo juiz) |
++| [domínio em módulos](2026-12-16-1840-dominio-em-modulos.md) | maior arquivo de public/shared (linhas) | 457 | ≤ 300 | (aberta — passos 2 e 4 feitos; dominio.js 430 em 2026-12-17, falta o passo 3) |
++| [padrões comuns de tela](2026-12-16-1925-padroes-comuns-de-tela.md) | juiz cego: itens que não atendem (11 telas) | 43 | ≤ 30 | (aberta — passo 1 feito; nenhum juiz mediu desde então) |
++| [Confronto no padrão comum](2026-12-17-0952-confronto-no-padrao-comum.md) | juiz cego: não atende no Confronto da volta (total nas 11 telas) | 8 (43) | ≤ 3 (≤ 38) | (aberta — passo 1 na alta, logo depois dos 3 itens do dono) |
+ 
+ ## Designer
+ 
+diff --git a/loop.config.json b/loop.config.json
+index f96c5b5..81799e9 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -59,6 +59,11 @@
+           "nome": "Fechamento de caixa",
+           "faz": "o financeiro conta o dinheiro da rota (dinheiro − vales) e vê se bate, sobra ou falta"
+         },
++        {
++          "caminho": "/#/despesas",
++          "nome": "A pagar",
++          "faz": "o dono e o financeiro lançam as despesas fixas, variáveis e futuras e veem as vencidas, as da semana e as dos próximos 30 dias, com a baixa em cada uma"
++        },
+         {
+           "caminho": "/#/pendencias",
+           "nome": "Quem cobrar",
+@@ -327,6 +332,20 @@
+             "esperar": ".pendencias li"
+           }
+         ]
++      },
++      {
++        "arquivo": "12-a-pagar.jpg",
++        "nome": "A pagar",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/#/despesas"
++          },
++          {
++            "esperar": "#faixa-mes"
++          }
++        ]
+       }
+     ]
+   },
+@@ -366,7 +385,9 @@
+         "/api/clientes",
+         "/api/pendencias",
+         "/api/pedidos/:id/recebimento",
+-        "/api/pedidos/:id/confirmar-pix"
++        "/api/pedidos/:id/confirmar-pix",
++        "/api/despesas",
++        "/api/despesas/:id/pagamento"
+       ]
+     },
+     "extensoes": [
+@@ -427,7 +448,8 @@
+       "Caixa das rotas": "painel-operador",
+       "Fechamento de caixa": "formulario-curto",
+       "Caixa fechado com diferença": "conteudo-detalhe",
+-      "Quem cobrar": "painel-operador"
++      "Quem cobrar": "painel-operador",
++      "A pagar": "painel-operador"
+     },
+     "acabamento": "acabamento-visual"
+   }
+diff --git a/public/app.css b/public/app.css
+index e849444..b2d800e 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -129,7 +129,8 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+   border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; width: fit-content; }
+ .receber[open] summary { margin-bottom: .75rem; }
+ .form-receber { display: grid; }
+-#ir-pendencias { width: 100%; }
++#ir-pendencias, #ir-despesas { width: 100%; }
++.botoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+ /* os ícones do conjunto (public/icones.svg): traço na cor do texto em volta, azul da marca nos rótulos;
+    decorativos (aria-hidden) e nunca menores que o texto; o alvo de toque continua sendo o botão inteiro (48px) */
+ .ic { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; margin-right: .4em; color: var(--primaria); }
+@@ -181,7 +182,7 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ /* a lista em linhas: um cartão só, as linhas divididas por um fio; o nome quebra entre palavras, nunca no meio */
+ .lista.com-valor { gap: 0; background: var(--cartao); border: 1px solid #c1c7ce; border-radius: 12px; }
+ .lista.com-valor > li + li { border-top: 1px solid #e1e2e8; }
+-.lista.com-valor > li > a, .lista.com-valor > li > div, .lista .pendencia > div { border: 0; border-radius: 0; background: none;
++.lista.com-valor > li > a, .lista.com-valor > li > div, .lista :is(.pendencia, .despesa) > div { border: 0; border-radius: 0; background: none;
+   padding: .5rem .75rem; grid-template-columns: 36px 1fr auto; column-gap: .625rem; row-gap: 0; overflow-wrap: break-word; }
+ .lista.com-valor .ic-bola { width: 36px; height: 36px; grid-row: 1 / span 2; }
+ .lista.com-valor .ic-bola .ic { width: 20px; height: 20px; }
+@@ -209,17 +210,17 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ .t-lista { font-size: 1rem; margin: .75rem 0 .5rem; }
+ /* a pendência: o nome e o valor na 1ª linha; o resto do valor e a situação, a rota e há quanto tempo embaixo do nome;
+    a ação, pequena (48px de altura), à direita das duas linhas de baixo */
+-.lista.com-valor > li.pendencia > div { grid-template-columns: 1fr auto; column-gap: .5rem; }
+-.lista.com-valor > li.pendencia > div > * { grid-column: 1; }
+-.lista.com-valor > li.pendencia > div > .nome { grid-row: 1; align-self: start; margin: -.5rem 0; }
++.lista.com-valor > li:is(.pendencia, .despesa) > div { grid-template-columns: 1fr auto; column-gap: .5rem; }
++.lista.com-valor > li:is(.pendencia, .despesa) > div > * { grid-column: 1; }
++.lista.com-valor > li:is(.pendencia, .despesa) > div > .nome { grid-row: 1; align-self: start; margin: -.5rem 0; }
+ .sem-quebra { white-space: nowrap; }
+ .t-lista .ajuda { font-weight: 400; }
+-.lista.com-valor > li.pendencia > div > .valor { grid-column: 2; grid-row: 1; white-space: nowrap; font-weight: 400; }
+-.lista.com-valor > li.pendencia > div > .de { grid-row: 2; color: var(--texto-2); font-size: .875rem; }
+-.lista.com-valor > li.pendencia > div > .detalhe { grid-row: 3; }
+-.lista.com-valor > li.pendencia > div > .receber, .lista.com-valor > li.pendencia > div > .confirmar-pix { grid-column: 2; grid-row: 2 / span 2;
++.lista.com-valor > li:is(.pendencia, .despesa) > div > .valor { grid-column: 2; grid-row: 1; white-space: nowrap; font-weight: 400; }
++.lista.com-valor > li:is(.pendencia, .despesa) > div > .de { grid-row: 2; color: var(--texto-2); font-size: .875rem; }
++.lista.com-valor > li:is(.pendencia, .despesa) > div > .detalhe { grid-row: 3; }
++.lista.com-valor > li:is(.pendencia, .despesa) > div > .receber, .lista.com-valor > li:is(.pendencia, .despesa) > div > .confirmar-pix { grid-column: 2; grid-row: 2 / span 2;
+   justify-self: end; align-self: end; margin: 0; }
+-.lista.com-valor > li.pendencia > div > .receber[open] { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; }
++.lista.com-valor > li:is(.pendencia, .despesa) > div > .receber[open] { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; }
+ .botao.pequeno, .receber summary { min-height: 48px; padding: 0 .875rem; width: auto; }
+ .receber[open] summary { margin: .25rem 0 .5rem auto; }
+ .faixa p .ic { margin-right: .3em; }
+@@ -229,3 +230,12 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
+ .troca summary { display: flex; align-items: center; min-height: 48px; padding: 0 1rem; border-radius: 12px;
+   border: 1px solid var(--borda); color: var(--primaria); font-weight: 600; cursor: pointer; }
+ .troca[open] summary { margin-bottom: .5rem; }
++/* despesas a pagar: o título de cada faixa com o total à direita; a linha no mesmo desenho da pendência */
++.t-faixa { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-top: 1rem; }
++.t-faixa strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
++#ir-lancar { margin-bottom: .25rem; }
++/* "repete todo mês": a caixa nativa na cor da marca (guia web: forms, accent-color), o rótulo inteiro é o alvo de 48px */
++.marcar { display: flex; align-items: center; gap: .75rem; min-height: 48px; margin: -.5rem 0 .75rem; font-weight: 600; cursor: pointer; }
++.marcar input { width: 1.5rem; height: 1.5rem; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--primaria); }
++#form-despesa .botao:not(.primario) { width: 100%; }
++.lista.com-valor > li.despesa > div > .nome { margin: 0; align-self: start; }
+diff --git a/public/index.html b/public/index.html
+index 0612354..a89a549 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -20,9 +20,11 @@
+   <script src="shared/dominio.js"></script>
+   <script src="shared/caixa.js"></script>
+   <script src="shared/cobranca.js"></script>
++  <script src="shared/despesas.js"></script>
+   <script src="js/api.js"></script>
+   <script src="js/financeiro.js"></script>
+   <script src="js/pendencias.js"></script>
++  <script src="js/despesas.js"></script>
+   <script src="js/app.js"></script>
+ </body>
+ </html>
+diff --git a/public/js/app.js b/public/js/app.js
+index 4d7f0d0..f9977ad 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -84,10 +84,10 @@
+       <nav class="papeis" aria-label="Papéis">
+         <a class="papel" href="#/motorista">${bola("caminhao")}<strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
+         <a class="papel" href="#/conferente">${bola("prancheta")}<strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
+-        <a class="papel" href="#/financeiro">${bola("dinheiro")}<strong>Financeiro</strong><span>Fechamento do caixa de cada rota e as pendências a receber</span></a>
+-        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>Quem cobrar: fiado, pago em parte e pix a confirmar de todas as rotas</span></a>
++        <a class="papel" href="#/financeiro">${bola("dinheiro")}<strong>Financeiro</strong><span>Fechamento do caixa de cada rota, as pendências a receber e as despesas a pagar</span></a>
++        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>Quem cobrar (fiado, pago em parte, pix a confirmar) e as despesas a pagar</span></a>
+       </nav>
+-      <p class="apoio">As despesas e o resultado por rota chegam nas próximas versões.</p>`;
++      <p class="apoio">A DRE do mês e o desempenho de cada rota chegam nas próximas versões.</p>`;
+   }
+ 
+   async function escolherRota(papel) {
+@@ -498,6 +498,8 @@
+       else if (partes[0] === "conferente") await diaConferente(Number(partes[1]));
+       else if (partes[0] === "cliente") await contaCliente(Number(partes[1]));
+       else if (partes[0] === "financeiro" && !partes[1]) await window.TelasFinanceiro.lista(FS);
++      else if (partes[0] === "despesas") await (partes[1] === "nova" ? window.TelasDespesas.lancar(FS, "dono") : window.TelasDespesas.aPagar(FS, "dono"));
++      else if (partes[0] === "financeiro" && partes[1] === "despesas") await (partes[2] === "nova" ? window.TelasDespesas.lancar(FS, "financeiro") : window.TelasDespesas.aPagar(FS, "financeiro"));
+       else if (partes[0] === "pendencias") await window.TelasPendencias.tela(FS, "dono");
+       else if (partes[0] === "financeiro" && partes[1] === "pendencias") await window.TelasPendencias.tela(FS, "financeiro");
+       else if (partes[0] === "financeiro") await window.TelasFinanceiro.rota(FS, Number(partes[1]));
+diff --git a/public/js/financeiro.js b/public/js/financeiro.js
+index edb96d7..6cf8350 100644
+--- a/public/js/financeiro.js
++++ b/public/js/financeiro.js
+@@ -16,6 +16,7 @@
+     fs.conteudo.innerHTML = `
+       ${fs.cabecalho("Caixa das rotas de hoje", prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora.")}
+       <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">${fs.ic("relogio")}Pendências a receber de todas as rotas</a></p>
++      <p><a class="botao" id="ir-despesas" href="#/financeiro/despesas">${fs.ic("recibo")}Despesas a pagar</a></p>
+       <ul class="lista rotas com-ic com-valor">${rotas.map((r) => {
+         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
+         // o ícone da etapa na frente e o dinheiro a entregar à direita, alinhado com as outras rotas
+diff --git a/public/js/pendencias.js b/public/js/pendencias.js
+index 8309a8f..b9ce42d 100644
+--- a/public/js/pendencias.js
++++ b/public/js/pendencias.js
+@@ -34,7 +34,8 @@
+       <h2 id="t-pend" class="t-lista">${n} pendência${n === 1 ? "" : "s"}<span class="ajuda">, a mais antiga primeiro</span></h2>
+       ${n ? `<ul class="lista pendencias com-valor" aria-labelledby="t-pend">${p.pendencias.map((x) => linha(fs, x)).join("")}</ul>`
+         : fs.vazio(`Nenhuma pendência${filtrado ? " neste filtro" : ""}: ninguém pra cobrar.`)}
+-      <p><a class="botao" href="${papel === "dono" ? "#/" : "#/financeiro"}">${papel === "dono" ? "Voltar ao início" : "Caixa das rotas"}</a></p>`;
++      <p class="botoes"><a class="botao" id="ir-a-pagar" href="${papel === "dono" ? "#/despesas" : "#/financeiro/despesas"}">${fs.ic("recibo")}Despesas a pagar</a>
++        <a class="botao" href="${papel === "dono" ? "#/" : "#/financeiro"}">${papel === "dono" ? "Voltar ao início" : "Caixa das rotas"}</a></p>`;
+     fs.$("#filtro-pend").addEventListener("change", (e) => { 
+       filtro[e.target.name] = e.target.value; const quem = e.target.id;
+       tela(fs, papel).then(() => document.getElementById(quem).focus()).catch(() => {}); // o foco fica no filtro tocado
+diff --git a/public/shared/dominio.js b/public/shared/dominio.js
+index 12b52d2..f04fe6d 100644
+--- a/public/shared/dominio.js
++++ b/public/shared/dominio.js
+@@ -55,6 +55,8 @@
+   const TROCAS = ["troca_baixa_crystal", "troca_baixa_iaia", "troca_verde_crystal", "troca_verde_iaia"];
+   function preparar(db) {
+     db.exec(ESQUEMA);
++    // as tabelas dos módulos (despesas…): CREATE TABLE IF NOT EXISTS, então o banco antigo ganha a tabela ao abrir
++    EXTENSOES.forEach((x) => { if (x.esquema) db.exec(x.esquema); });
+     const tem = db.all("PRAGMA table_info(pedidos)").map((c) => c.name);
+     TROCAS.filter((col) => !tem.includes(col))
+       .forEach((col) => db.exec(`ALTER TABLE pedidos ADD COLUMN ${col} INTEGER NOT NULL DEFAULT 0`));
+@@ -387,7 +389,7 @@
+   }
+ 
+   // ── a API ──────────────────────────────────────────────────────────────────────────
+-  // um módulo de fora (public/shared/caixa.js, cobranca.js…) acrescenta as rotas dele e o que semeia: o mesmo nos dois lados
++  // um módulo de fora (public/shared/caixa.js, cobranca.js, despesas.js…) acrescenta as tabelas, as rotas e o que semeia: o mesmo nos dois lados
+   const EXTENSOES = [];
+   const ROTAS_API = [
+     ["GET", /^\/api\/produtos$/, (db) => ({ marcas: MARCAS, produtos: db.all("SELECT * FROM produtos ORDER BY id") })],
+diff --git a/server.js b/server.js
+index c757361..43f24b2 100644
+--- a/server.js
++++ b/server.js
+@@ -7,6 +7,7 @@ const { DatabaseSync } = require("node:sqlite");
+ const Dominio = require("./public/shared/dominio.js");
+ require("./public/shared/caixa.js");
+ require("./public/shared/cobranca.js");
++require("./public/shared/despesas.js");
+ 
+ function abrirBanco(arquivo) {
+   const bruto = new DatabaseSync(arquivo || ":memory:");
+diff --git a/test/api.test.js b/test/api.test.js
+index 4b6b22d..f4a76fc 100644
+--- a/test/api.test.js
++++ b/test/api.test.js
+@@ -480,12 +480,14 @@ test("pendências de todas as rotas, da mais antiga, com filtro por rota e por t
+ });
+ 
+ test("a lista de rotas da saúde (loop.config.json) é a mesma que a API atende", () => {
+-  require("../public/shared/caixa.js"); require("../public/shared/cobranca.js");
++  require("../public/shared/caixa.js"); require("../public/shared/cobranca.js"); require("../public/shared/despesas.js");
+   const Dominio = require("../public/shared/dominio.js");
+   const lista = require("../loop.config.json").saude.rotas.lista;
+   // cada rota da API vira o caminho com ":id" no lugar do número, como está na lista
+   const daApi = Dominio.rotasDaApi.map((r) => r.split(" ")[1].replace(/^\^/, "").replace(/\$$/, "").replace(/\\\//g, "/").replace(/\(\\d\+\)/g, ":id"));
+-  assert.deepEqual([...daApi].sort(), [...lista].sort());
++  // o mesmo caminho com dois métodos (GET e POST /api/despesas) é uma linha só na lista; a lista não repete caminho
++  assert.deepEqual([...new Set(daApi)].sort(), [...lista].sort());
++  assert.equal(new Set(lista).size, lista.length);
+ });
+ 
+ // ── troca de água avariada no cliente (pedido do dono: "Água baixa e verde pode ser identificada no ato da entrega do
+diff --git a/test/e2e.js b/test/e2e.js
+index 311f223..054eb7f 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -7,6 +7,7 @@ const { execFileSync } = require("node:child_process");
+ const express = require("express");
+ const { chromium } = require("playwright");
+ const { criarApp } = require("../server.js");
++const despesas = require("./e2e-despesas.js");
+ 
+ let falhas = 0;
+ function conferir(nome, ok) {
+@@ -402,6 +403,7 @@ async function tarefaPedido(pagina, base, rotulo) {
+     await pagina.waitForSelector("#caixa-fechado");
+     conferir("rota fechada não aceita mais vale na tela do motorista", (await pagina.locator("#form-vale").count()) === 0 && (await pagina.locator("#form-pedido").count()) === 0);
+     await cobranca(pagina, base);
++    await despesas(pagina, base, conferir, "servidor");
+   } finally { srv.close(); }
+ 
+   // 4. a demonstração estática (o que o dono abre no Pages), sem servidor de API
+@@ -429,6 +431,7 @@ async function tarefaPedido(pagina, base, rotulo) {
+     await pagina.waitForSelector("#aviso .sucesso");
+     conferir("demonstração: dono vê quem cobrar e confirma um pix", nDemo >= 30 && (await pagina.textContent(".pendencias li")).includes("Salão Bela Flor")
+       && (await pagina.locator(".pendencias li").count()) === nDemo - 1);
++    await despesas(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
+   } finally {
+     srv2.close();
+     require("node:fs").rmSync(pasta, { recursive: true, force: true });
+diff --git a/docs/decisoes/2026-12-17-0952-confronto-no-padrao-comum.md b/docs/decisoes/2026-12-17-0952-confronto-no-padrao-comum.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-17-0952-confronto-no-padrao-comum.md
+@@ -0,0 +1,60 @@
++# Proposta do Arquiteto: o Confronto da volta no padrão comum (a tela que mais falha no juiz)
++
++Data: 2026-12-17 09:52 · Rodada: Despesas fixas, variáveis e futuras (Dev + Arquiteto, chamada pelo vigia: "o juiz não
++melhora há 3 medidas (35 → 50 → 43)").
++
++## Antes: o sinal, com números
++
++- **O vigia acusou as MESMAS três medidas da rodada de arquiteto anterior** (1516: 35, 1541: 50, 1859: 43). Desde
++  a proposta `2026-12-16-1925-padroes-comuns-de-tela.md` (passo 1 entregue em 2026-12-16-1918) não houve juiz cego:
++  as rodadas 1918 e 1924 foram de Arquiteto e de Produto, e esta é de Arquiteto. O juiz ainda não mediu o passo 1,
++  então não tenho como saber se ele apagou o sinal. O vigia vai continuar acusando até uma rodada com designer medir
++  de novo (atrito anotado em `docs/decisoes/atritos-do-loop.md`).
++- O que já se sabe da última medida (1859, 11 telas, 43 "não atende"), por tela: **Confronto da volta com as vendas 8**,
++  Pedido do motorista 6, Caixa das rotas 5, as outras 4 ou menos. O passo 1 da proposta anterior (cabeçalho com o
++  caminhão, etiqueta neutra, lista em linhas) mira nos itens que se repetem entre as telas (ilustração 8 telas, cor
++  de destaque 3, acabamento 4). **Os 4 itens do Confronto que são só dele não estão em nenhum passo**:
++  - "o resultado geral (tudo bate, ou quantas linhas não batem) vem no topo, antes do detalhe";
++  - "as linhas que não batem vêm primeiro, ou dá pra filtrar só elas";
++  - "para cada linha, o esperado, o contado e a DIFERENÇA lado a lado, com a diferença em destaque";
++  - "diz de onde vem o esperado (os pedidos lançados, a carga da manhã) e leva até ele".
++- As três telas novas que o dono pediu (A pagar, DRE do mês, Desempenho das rotas) entram em `app.telas` agora: se
++  nascerem fora do padrão, o total do juiz sobe de novo como subiu de 35 pra 50 quando as telas de 7 viraram 11. O
++  "A pagar" desta rodada já nasceu no padrão (faixa do resumo no topo, lista em linhas, UMA ação "Pagar" por linha).
++
++## As opções
++
++1. Esperar o juiz medir o passo 1 e só então propor: o vigia acusa de novo na próxima rodada sem designer.
++2. Passo 3 da proposta anterior (barra de ação fixa): mira 2 itens em 3 telas, menos que o Confronto sozinho.
++3. **O Confronto da volta no padrão comum** (recomendada): a tela com mais itens que não atendem, que nenhum passo
++   cobre, e é a que o conferente usa todo fim de dia.
++
++## O plano, em passos pequenos
++
++1. **(arquitetura) O Confronto da volta no padrão comum** — entra na Prioridade alta **logo depois dos três itens
++   do dono** (Despesas, DRE do mês e Desempenho das rotas ficam no topo, por decisão dele; não no topo, como o papel
++   manda por padrão): a `.faixa` no topo com o resultado ("Tudo bate" ou "2 linhas não batem: faltando 1 Crystal"),
++   uma tabela por marca com **esperado | contado | diferença** lado a lado (a diferença em palavras e na cor de erro
++   só quando não bate), as linhas que não batem primeiro, e "de onde vem" com o link pra carga da manhã e pros pedidos
++   do dia. Pronto quando: o juiz cego deixa de acusar os 4 itens acima no Confronto e o e2e confere "confronto mostra
++   o resultado no topo e a linha que não bate primeiro".
++2. As telas da DRE e do Desempenho das rotas nascem com o cabeçalho comum, a faixa do resumo no topo e a lista em
++   linhas (vale como critério nos dois itens do dono, sem item novo).
++
++## O número que vai mudar
++
++- **Juiz cego, `design.juiz.nao_atende` na tela "Confronto da volta com as vendas": 8 → no máximo 3**, e o total nas
++  mesmas 11 telas da medida 1859: **43 → no máximo 38** com este passo sozinho (sem contar o que o passo 1 da proposta
++  anterior já tiver tirado; a tela "A pagar", nova, fica fora da comparação).
++- Saúde: `conferencias_navegador` sobe 1 (a conferência do passo 1); nenhum arquivo acima de 600 linhas.
++- Guia web (`legacy-scan` em `public/js`, `public/shared`, `public/app.css`): 0 achados nesta rodada — nada a propor
++  por ali.
++- O sinal que ela promete apagar: o vigia "o juiz não melhora", na primeira medida do juiz depois do passo 1.
++
++## Vereditos das propostas anteriores (nesta rodada)
++
++- `2026-12-16-1840-dominio-em-modulos.md`: o passo 4 entrou nesta rodada (as despesas nasceram em
++  `public/shared/despesas.js`, 192 linhas, pelo `Dominio.estender`, agora também com a tabela do módulo). O número
++  prometido (maior arquivo de `public/shared` ≤ 300) **ainda não**: `dominio.js` 395 → 430 (a troca de avariada
++  entrou nele). Falta o passo 3 (a demonstração em `demonstracao.js`). Continua aberta.
++- `2026-12-16-1925-padroes-comuns-de-tela.md`: sem veredito — nenhum juiz cego mediu depois do passo 1.
+diff --git a/public/js/despesas.js b/public/js/despesas.js
+new file
+--- /dev/null
++++ b/public/js/despesas.js
+@@ -0,0 +1,131 @@
++// As despesas do dono e do financeiro: o "A pagar" (as vencidas, as desta semana e as dos próximos 30 dias, com o
++// total de cada faixa e a baixa "Pagar" em cada linha) e o "Lançar despesa" (um formulário curto: descrição,
++// categoria, valor, vencimento, de quem é e se repete todo mês). As regras moram em public/shared/despesas.js.
++// Usa os ajudantes do app.js (fs).
++(function () {
++  "use strict";
++  const GRUPOS = [["fixa", "Fixas"], ["mercadoria", "Custo da mercadoria"], ["variavel", "Variáveis"]];
++  const raizDe = (papel) => (papel === "dono" ? "#/despesas" : "#/financeiro/despesas");
++  const curta = (rota) => rota.split(" — ")[0];
++  const dataCurta = (fs, d) => fs.dataBR(d).slice(0, 5);
++  // quando vence, em palavras: "venceu há 3 dias", "vence hoje", "vence amanhã", "vence em 12 dias (29/03)"
++  function quando(fs, x) {
++    if (x.dias < 0) return `venceu há ${-x.dias} dia${x.dias === -1 ? "" : "s"} (${dataCurta(fs, x.vencimento)})`;
++    if (x.dias === 0) return "vence hoje";
++    if (x.dias === 1) return "vence amanhã";
++    return `vence em ${x.dias} dias (${dataCurta(fs, x.vencimento)})`;
++  }
++  const VAZIO = { vencidas: "Nenhuma conta vencida.", semana: "Nada vence nesta semana.", mes: "Nada mais vence nos próximos 30 dias." };
++
++  async function aPagar(fs, papel, aviso) {
++    fs.sub(papel === "dono" ? "dono · a pagar" : "financeiro · a pagar");
++    const p = await fs.api("GET", "api/despesas?hoje=" + window.Dominio.hojeLocal());
++    const [vencidas, semana, mes] = p.faixas;
++    // a faixa do resumo (o padrão comum do Quem cobrar): o total que vence até o fim dos 30 dias, grande; as faixas numa linha
++    fs.conteudo.innerHTML = `
++      ${fs.cabecalho("A pagar", `Empresa e as 7 rotas · hoje, ${dataCurta(fs, p.hoje)}`)}
++      <section class="faixa" aria-label="Total a pagar">
++        <p class="faixa-total"><span>${fs.ic("recibo")}A pagar até ${dataCurta(fs, mes.ate)}</span> <strong id="ap-total">${fs.reais(p.total_centavos)}</strong></p>
++        <p>${vencidas.despesas.length ? `<strong>${vencidas.despesas.length} vencida${vencidas.despesas.length === 1 ? "" : "s"}</strong> · ` : ""}semana ${fs.reais(semana.total_centavos)} · 30 dias ${fs.reais(mes.total_centavos)}</p>
++        ${p.depois.quantas ? `<p id="ap-depois">Depois disso: ${p.depois.quantas} programada${p.depois.quantas === 1 ? "" : "s"}, ${fs.reais(p.depois.total_centavos)}</p>` : ""}
++      </section>
++      <p><a class="botao primario" id="ir-lancar" href="${raizDe(papel)}/nova">${fs.ic("recibo")}Lançar despesa</a></p>
++      <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
++      ${p.faixas.map((f) => `
++      <section aria-labelledby="t-${f.id}" id="faixa-${f.id}">
++        <h2 id="t-${f.id}" class="t-lista t-faixa"><span>${f.nome}${f.ate ? `<span class="ajuda"> · até ${dataCurta(fs, f.ate)}</span>` : ""}</span> <strong>${fs.reais(f.total_centavos)}</strong></h2>
++        ${f.despesas.length ? `<ul class="lista despesas com-valor" aria-labelledby="t-${f.id}">${f.despesas.map((x) => linha(fs, x, p.hoje)).join("")}</ul>`
++          : `<p class="vazio">${VAZIO[f.id]}</p>`}
++      </section>`).join("")}
++      <p><a class="botao" href="${papel === "dono" ? "#/pendencias" : "#/financeiro"}">${papel === "dono" ? "Quem cobrar" : "Caixa das rotas"}</a></p>`;
++    fs.conteudo.querySelectorAll(".form-pagar").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); pagar(fs, papel, f); }));
++  }
++
++  // uma linha por despesa (a lista em linhas do padrão comum): a descrição e o valor; embaixo a categoria e de quem é,
++  // e quando vence; a ação "Pagar" pequena à direita, que só abre a data do pagamento quando tocada
++  function linha(fs, x, hoje) {
++    const id = x.id;
++    return `<li class="despesa${x.dias < 0 ? " vencida" : ""}" id="desp-${id}"><div>
++      <strong class="nome">${fs.esc(x.descricao)}</strong>
++      <span class="valor"><strong>${fs.reais(x.valor_centavos)}</strong></span>
++      <span class="de" title="${fs.esc(x.categoria_nome)}">${fs.esc(curta(x.rota))} · ${fs.esc(x.tipo_nome)}</span>
++      <span class="detalhe"><span class="selo${x.dias < 0 ? " selo-diferenca" : ""}">${fs.ic(x.dias < 0 ? "alerta" : "relogio")}${quando(fs, x)}</span>${x.recorrente ? ` · <span class="sem-quebra">todo mês</span>` : ""}</span>
++      <details class="receber pagar"><summary>${fs.ic("dinheiro")}Pagar<span class="so-leitor"> ${fs.esc(x.descricao)}</span></summary>
++        <form class="form-pagar" data-id="${id}" data-descricao="${fs.esc(x.descricao)}" data-valor="${x.valor_centavos}" novalidate>
++          <div class="campo"><label for="pago-${id}">Pago em</label>
++            <input id="pago-${id}" name="data" type="date" value="${hoje}" required></div>
++          <p class="erro" role="alert" hidden></p>
++          <button type="submit" class="botao primario">Confirmar pagamento</button>
++        </form></details>
++    </div></li>`;
++  }
++
++  async function pagar(fs, papel, form) {
++    const erro = form.querySelector(".erro"); erro.hidden = true;
++    const data = form.elements.data.value;
++    const falhar = (msg) => { erro.textContent = msg; erro.hidden = false; form.elements.data.focus(); };
++    if (!data) return falhar("Informe o dia em que a despesa foi paga.");
++    const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
++    try {
++      await fs.api("POST", `api/despesas/${form.dataset.id}/pagamento`, { data });
++      await aPagar(fs, papel, `<p class="cartao sucesso">${fs.ic("certo")}Paga: <strong>${fs.esc(form.dataset.descricao)}</strong>, ${fs.reais(Number(form.dataset.valor))} em ${fs.dataBR(data)}. Saiu do a pagar.</p>`);
++      fs.$("#aviso").focus();
++    } catch (ex) { falhar(ex.message); botao.disabled = false; }
++  }
++
++  // "Lançar despesa": o formulário curto. A categoria fixa já marca "repete todo mês" (dá pra desmarcar)
++  async function lancar(fs, papel) {
++    fs.sub(papel === "dono" ? "dono · lançar despesa" : "financeiro · lançar despesa");
++    const [{ rotas }, p] = await Promise.all([fs.api("GET", "api/rotas"), fs.api("GET", "api/despesas?hoje=" + window.Dominio.hojeLocal())]);
++    const cats = p.categorias;
++    fs.conteudo.innerHTML = `
++      ${fs.cabecalho("Lançar despesa", "Conta da empresa ou de uma rota, paga agora ou programada")}
++      <form id="form-despesa" class="cartao" novalidate aria-label="Lançar despesa">
++        <div class="campo"><label for="d-descricao">Descrição <span aria-hidden="true">*</span></label>
++          <input id="d-descricao" name="descricao" maxlength="80" autocomplete="off" required placeholder="Ex.: Aluguel do galpão"></div>
++        <div class="campo"><label for="d-categoria">Categoria <span aria-hidden="true">*</span></label>
++          <select id="d-categoria" name="categoria" required><option value="">Escolha a categoria</option>
++            ${GRUPOS.map(([tipo, nome]) => `<optgroup label="${nome}">${cats.filter((c) => c.tipo === tipo).map((c) => `<option value="${c.id}" data-tipo="${c.tipo}">${fs.esc(c.nome)}</option>`).join("")}</optgroup>`).join("")}
++          </select></div>
++        <div class="campo"><label for="d-valor">${fs.ic("dinheiro")}Valor (R$) <span aria-hidden="true">*</span></label>
++          <input id="d-valor" name="valor" type="text" inputmode="decimal" autocomplete="off" required placeholder="0,00"></div>
++        <div class="campo"><label for="d-vencimento">${fs.ic("relogio")}Vencimento <span aria-hidden="true">*</span></label>
++          <input id="d-vencimento" name="vencimento" type="date" required value="${p.hoje}"></div>
++        <div class="campo"><label for="d-rota">De quem é</label>
++          <select id="d-rota" name="rota_id"><option value="empresa">Empresa (todas as rotas)</option>
++            ${rotas.map((r) => `<option value="${r.id}">${fs.esc(r.nome)}</option>`).join("")}</select></div>
++        <label class="marcar"><input type="checkbox" id="d-recorrente" name="recorrente" value="1"> Repete todo mês, no mesmo dia</label>
++        <p id="erro-despesa" class="erro" role="alert" hidden></p>
++        <button type="submit" class="botao primario">${fs.ic("certo")}Lançar despesa</button>
++        <a class="botao" href="${raizDe(papel)}">Cancelar</a>
++      </form>`;
++    const form = fs.$("#form-despesa"), erro = fs.$("#erro-despesa"), repete = form.elements.recorrente;
++    let mexeu = false;
++    repete.addEventListener("change", () => { mexeu = true; });
++    form.elements.categoria.addEventListener("change", (e) => {
++      const op = e.target.selectedOptions[0];
++      if (!mexeu) repete.checked = !!op && op.dataset.tipo === "fixa";
++    });
++    form.addEventListener("input", () => { erro.hidden = true; });
++    form.addEventListener("submit", async (e) => {
++      e.preventDefault();
++      const el = form.elements, valor = fs.centavos(el.valor.value);
++      const falhar = (msg, campo) => { erro.textContent = msg; erro.hidden = false; (campo || el.descricao).focus(); };
++      if (el.descricao.value.trim().length < 2) return falhar("Escreva a descrição da despesa (pelo menos 2 letras).", el.descricao);
++      if (!el.categoria.value) return falhar("Escolha a categoria da despesa.", el.categoria);
++      if (!(valor > 0)) return falhar("Informe o valor da despesa em reais, maior que zero.", el.valor);
++      if (!el.vencimento.value) return falhar("Informe o dia do vencimento.", el.vencimento);
++      const botao = form.querySelector("button[type=submit]"); botao.disabled = true;
++      try {
++        const r = await fs.api("POST", "api/despesas", { descricao: el.descricao.value, categoria: el.categoria.value, valor,
++          vencimento: el.vencimento.value, rota_id: el.rota_id.value, recorrente: repete.checked });
++        const d = r.despesa, prox = r.serie[1];
++        history.replaceState(null, "", raizDe(papel)); // sem disparar o roteador: a tela de baixo já vem com o aviso
++        await aPagar(fs, papel, `<p class="cartao sucesso">${fs.ic("certo")}Lançada: <strong>${fs.esc(d.descricao)}</strong>, ${fs.reais(d.valor_centavos)}, vence ${fs.dataBR(d.vencimento)} (${fs.esc(curta(d.rota))}).${prox ? ` Repete todo mês: a de ${fs.dataBR(prox.vencimento)} já está programada.` : ""}</p>`);
++        fs.$("#aviso").focus();
++      } catch (ex) { falhar(ex.message); botao.disabled = false; }
++    });
++  }
++
++  window.TelasDespesas = { aPagar, lancar };
++})();
+diff --git a/public/shared/despesas.js b/public/shared/despesas.js
+new file
+--- /dev/null
++++ b/public/shared/despesas.js
+@@ -0,0 +1,192 @@
++// As despesas da empresa e de cada rota: fixas (aluguel, salários…), variáveis (combustível, manutenção, impostos…)
++// e o custo da mercadoria (a compra de água do fornecedor, por marca), com o vencimento, a baixa (paga em) e a fixa que
++// repete todo mês. A lista "A pagar" separa as vencidas, as desta semana e as dos próximos 30 dias, com o total de cada
++// faixa — a previsibilidade que o dono pediu. Módulo do domínio (public/shared/dominio.js): roda igual no servidor e na
++// demonstração do navegador, sem build.
++//
++// Pensado já pra DRE do mês e pro desempenho das rotas (as próximas entregas): cada despesa guarda o TIPO (fixa,
++// variável ou mercadoria, pela categoria), o vencimento (a competência) e a data em que foi paga (o caixa), e é da
++// empresa (rota_id nulo) ou de uma rota. Os vales do motorista continuam no caixa da rota (public/shared/caixa.js) e
++// entram no resultado da rota junto com estas. Datas são texto "ano-mês-dia", sem fuso: um vencimento é um dia do
++// calendário, não um instante (guia web: capture-location-agnostic-data; o Temporal ainda não é Baseline).
++(function (raiz) {
++  "use strict";
++  const Dominio = typeof module !== "undefined" && module.exports ? require("./dominio.js") : raiz.Dominio;
++  const { Recusa, dataValida, rotaOuRecusa } = Dominio.interno;
++
++  // a categoria decide o tipo: é o tipo que a DRE separa (mercadoria → margem; variável; fixa)
++  const CATEGORIAS = [
++    { id: "aluguel", nome: "Aluguel", tipo: "fixa" },
++    { id: "salarios", nome: "Salários e encargos", tipo: "fixa" },
++    { id: "energia", nome: "Energia e água do galpão", tipo: "fixa" },
++    { id: "internet", nome: "Internet e telefone", tipo: "fixa" },
++    { id: "contador", nome: "Contador", tipo: "fixa" },
++    { id: "agua_crystal", nome: "Compra de água Crystal", tipo: "mercadoria", marca: "crystal" },
++    { id: "agua_iaia", nome: "Compra de água Iaiá", tipo: "mercadoria", marca: "iaia" },
++    { id: "combustivel", nome: "Combustível da frota", tipo: "variavel" },
++    { id: "manutencao", nome: "Manutenção dos caminhões", tipo: "variavel" },
++    { id: "impostos", nome: "Impostos e taxas (IPVA…)", tipo: "variavel" },
++    { id: "outras", nome: "Outras despesas", tipo: "variavel" },
++  ];
++  const TIPOS = { fixa: "Fixa", variavel: "Variável", mercadoria: "Custo da mercadoria" };
++  // a maior conta do mês de uma distribuidora de 7 caminhões (a folha, a compra de água) fica bem abaixo disso
++  const MAX_CENTAVOS = 50000000; // R$ 500.000,00
++  const SEMANA = 7, HORIZONTE = 30; // esta semana: hoje e os 6 dias seguintes; os próximos 30 dias: do 7º ao 30º
++
++  const ESQUEMA = `
++  CREATE TABLE IF NOT EXISTS despesas (
++    id INTEGER PRIMARY KEY, descricao TEXT NOT NULL, categoria TEXT NOT NULL, tipo TEXT NOT NULL,
++    valor_centavos INTEGER NOT NULL, vencimento TEXT NOT NULL, paga_em TEXT,
++    rota_id INTEGER REFERENCES rotas(id), recorrente INTEGER NOT NULL DEFAULT 0, origem_id INTEGER REFERENCES despesas(id),
++    criado_em TEXT NOT NULL, UNIQUE (origem_id, vencimento));
++  CREATE INDEX IF NOT EXISTS despesas_vencimento ON despesas (vencimento);`;
++
++  // ── datas do calendário, em texto ─────────────────────────────────────────────────
++  const somarDias = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
++  const diasEntre = (de, ate) => Math.round((Date.parse(ate + "T00:00:00Z") - Date.parse(de + "T00:00:00Z")) / 86400000);
++  const diasNoMes = (a, m) => new Date(Date.UTC(a, m, 0)).getUTCDate(); // m de 1 a 12
++  // o mesmo dia no mês seguinte; dia 31 (ou 29, 30) num mês mais curto cai no último dia dele
++  function mesSeguinte(d, dia) {
++    let [a, m] = d.split("-").map(Number);
++    m += 1; if (m > 12) { m = 1; a += 1; }
++    const dd = Math.min(dia, diasNoMes(a, m));
++    return `${a}-${String(m).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
++  }
++  const dataReal = (s) => { const [a, m, d] = s.split("-").map(Number); return m >= 1 && m <= 12 && d >= 1 && d <= diasNoMes(a, m); };
++
++  // ── a fixa que repete: a série gera as próximas até a data pedida ───────────────────
++  // A primeira despesa da série é a origem (origem_id = o próprio id); as do mês seguinte copiam a descrição, a
++  // categoria, o valor e a rota dela, no mesmo dia do mês. Gera-se ao lançar (a do mês seguinte já fica programada) e
++  // ao abrir o "A pagar" (até o fim dos próximos 30 dias): uma fixa lançada há meses continua aparecendo, sem tarefa
++  // agendada. UNIQUE (origem_id, vencimento) impede repetir a mesma.
++  function gerarRecorrentes(db, ate) {
++    const series = db.all("SELECT * FROM despesas WHERE recorrente = 1 AND origem_id = id");
++    series.forEach((o) => {
++      const dia = Number(o.vencimento.slice(8, 10));
++      let ultimo = db.get("SELECT MAX(vencimento) AS v FROM despesas WHERE origem_id = ?", [o.id]).v;
++      for (let n = 0; n < 60; n++) { // 5 anos de uma vez é o teto: ninguém abre o app depois de tanto tempo
++        const prox = mesSeguinte(ultimo, dia);
++        if (prox > ate) break;
++        db.run(`INSERT INTO despesas (descricao, categoria, tipo, valor_centavos, vencimento, rota_id, recorrente, origem_id, criado_em)
++          VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`, [o.descricao, o.categoria, o.tipo, o.valor_centavos, prox, o.rota_id, o.id, new Date().toISOString()]);
++        ultimo = prox;
++      }
++    });
++  }
++
++  // a linha que a tela e a DRE leem: o nome da categoria, de quem é (empresa ou a rota) e quantos dias faltam
++  const SELECAO = `SELECT d.*, r.nome AS rota FROM despesas d LEFT JOIN rotas r ON r.id = d.rota_id`;
++  function vestir(l, hoje) {
++    const c = CATEGORIAS.find((x) => x.id === l.categoria) || { nome: l.categoria };
++    return Object.assign(l, { categoria_nome: c.nome, tipo_nome: TIPOS[l.tipo], rota: l.rota || "Empresa",
++      recorrente: !!l.recorrente, dias: hoje ? diasEntre(hoje, l.vencimento) : null });
++  }
++  function despesaPorId(db, id) { return db.get(SELECAO + " WHERE d.id = ?", [Number(id)]); }
++
++  function lancar(db, c) {
++    const descricao = String(c.descricao || "").trim();
++    if (descricao.length < 2) throw new Recusa("Escreva a descrição da despesa (pelo menos 2 letras).");
++    if (descricao.length > 80) throw new Recusa("A descrição passou de 80 letras: abrevie.");
++    const cat = CATEGORIAS.find((x) => x.id === c.categoria);
++    if (!cat) throw new Recusa("Escolha a categoria da despesa.");
++    const valor = Number(c.valor);
++    if (!Number.isInteger(valor) || valor <= 0) throw new Recusa("Informe o valor da despesa em reais, maior que zero.");
++    if (valor > MAX_CENTAVOS) throw new Recusa("O valor passou de R$ 500.000,00: confira o valor digitado.");
++    if (!c.vencimento) throw new Recusa("Informe o dia do vencimento.");
++    const vencimento = dataValida(c.vencimento);
++    if (!dataReal(vencimento)) throw new Recusa("Esse dia de vencimento não existe no calendário: confira.");
++    // de quem é: da empresa (vazio ou "empresa") ou de uma das rotas
++    const daEmpresa = c.rota_id === undefined || c.rota_id === null || c.rota_id === "" || c.rota_id === "empresa";
++    const rotaId = daEmpresa ? null : rotaOuRecusa(db, c.rota_id).id;
++    const recorrente = c.recorrente === true || c.recorrente === "1" || c.recorrente === 1 || c.recorrente === "sim";
++    db.run(`INSERT INTO despesas (descricao, categoria, tipo, valor_centavos, vencimento, rota_id, recorrente, criado_em)
++      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [descricao, cat.id, cat.tipo, valor, vencimento, rotaId, recorrente ? 1 : 0, new Date().toISOString()]);
++    const id = db.get("SELECT MAX(id) AS id FROM despesas").id;
++    if (recorrente) {
++      db.run("UPDATE despesas SET origem_id = id WHERE id = ?", [id]);
++      gerarRecorrentes(db, mesSeguinte(vencimento, Number(vencimento.slice(8, 10)))); // a do mês seguinte já fica programada
++    }
++    const serie = recorrente ? db.all(SELECAO + " WHERE d.origem_id = ? ORDER BY d.vencimento", [id]).map((l) => vestir(l)) : [];
++    return { despesa: vestir(despesaPorId(db, id)), serie };
++  }
++
++  // a baixa: a despesa foi paga nesse dia (o caixa da DRE conta por esta data)
++  function pagar(db, id, c) {
++    const d = despesaPorId(db, id);
++    if (!d) throw new Recusa("Essa despesa não existe.", 404);
++    if (d.paga_em) throw new Recusa(`Essa despesa já foi paga em ${d.paga_em.split("-").reverse().join("/")}.`, 409);
++    const data = dataValida(c.data);
++    if (!dataReal(data)) throw new Recusa("Esse dia de pagamento não existe no calendário: confira.");
++    db.run("UPDATE despesas SET paga_em = ? WHERE id = ?", [data, d.id]);
++    return { despesa: vestir(despesaPorId(db, d.id)) };
++  }
++
++  // de quem: "empresa" só as da empresa; o número de uma rota só as dela; vazio todas
++  function filtroDeQuem(db, rota) {
++    if (!rota) return { sql: "", p: [] };
++    if (rota === "empresa") return { sql: " AND d.rota_id IS NULL", p: [] };
++    return { sql: " AND d.rota_id = ?", p: [rotaOuRecusa(db, rota).id] };
++  }
++
++  // o "A pagar": as em aberto, em três faixas (vencidas, esta semana, os próximos 30 dias) e o que vem depois
++  function aPagar(db, q) {
++    const hoje = dataValida(q.hoje);
++    const semana = somarDias(hoje, SEMANA - 1), mes = somarDias(hoje, HORIZONTE);
++    gerarRecorrentes(db, mes);
++    const f = filtroDeQuem(db, q.rota);
++    const abertas = db.all(SELECAO + " WHERE d.paga_em IS NULL" + f.sql + " ORDER BY d.vencimento, d.id", f.p).map((l) => vestir(l, hoje));
++    const faixa = (id, nome, ate, filtro) => {
++      const despesas = abertas.filter(filtro);
++      return { id, nome, ate, despesas, total_centavos: despesas.reduce((t, x) => t + x.valor_centavos, 0) };
++    };
++    const faixas = [
++      faixa("vencidas", "Vencidas", null, (x) => x.vencimento < hoje),
++      faixa("semana", "Esta semana", semana, (x) => x.vencimento >= hoje && x.vencimento <= semana),
++      faixa("mes", "Próximos 30 dias", mes, (x) => x.vencimento > semana && x.vencimento <= mes),
++    ];
++    const depois = abertas.filter((x) => x.vencimento > mes);
++    return {
++      hoje, categorias: CATEGORIAS, faixas,
++      total_centavos: faixas.reduce((t, x) => t + x.total_centavos, 0),
++      depois: { quantas: depois.length, total_centavos: depois.reduce((t, x) => t + x.valor_centavos, 0), primeira: depois[0] ? depois[0].vencimento : null },
++    };
++  }
++
++  // as despesas de um período pelo vencimento (a competência), pagas ou não — o que a DRE do mês vai somar
++  function doPeriodo(db, de, ate, rota) {
++    gerarRecorrentes(db, ate);
++    const f = filtroDeQuem(db, rota);
++    return db.all(SELECAO + " WHERE d.vencimento BETWEEN ? AND ?" + f.sql + " ORDER BY d.vencimento, d.id", [de, ate, ...f.p]).map((l) => vestir(l));
++  }
++
++  // a demonstração, pra uma distribuidora de 7 caminhões: o galpão, a folha, a água das duas marcas, o combustível da
++  // frota, a manutenção e o IPVA de uma rota, uma conta vencida e o contador já pago
++  function semear(db, data) {
++    const d = (n) => somarDias(data, n);
++    const l = (descricao, categoria, reais, n, extra) => lancar(db, Object.assign({ descricao, categoria, valor: Math.round(reais * 100), vencimento: d(n) }, extra)).despesa;
++    l("Conta de energia do galpão", "energia", 1184.37, -3, { recorrente: true });
++    l("Aluguel do galpão", "aluguel", 6500, 3, { recorrente: true });
++    l("Compra de água Crystal — 1.800 garrafões", "agua_crystal", 12600, 5);
++    l("Troca de pneu do caminhão", "manutencao", 1250, 1, { rota_id: 3 });
++    l("Combustível da frota — quinzena", "combustivel", 8420, 9);
++    l("Salários da equipe", "salarios", 24300, 12, { recorrente: true });
++    l("Internet e telefone", "internet", 289.9, 16, { recorrente: true });
++    l("Compra de água Iaiá — 1.650 garrafões", "agua_iaia", 9900, 19);
++    l("IPVA do caminhão — parcela", "impostos", 1380, 24, { rota_id: 5 });
++    l("IPVA do caminhão — parcela", "impostos", 1460, 45, { rota_id: 7 });
++    const contador = l("Contador", "contador", 950, -6, { recorrente: true });
++    pagar(db, contador.id, { data: d(-6) });
++  }
++
++  Dominio.Despesas = { CATEGORIAS, TIPOS, gerarRecorrentes, doPeriodo, somarDias, mesSeguinte };
++  Dominio.estender({
++    esquema: ESQUEMA,
++    semear,
++    rotas: [
++      ["GET", /^\/api\/despesas$/, (db, m, q) => aPagar(db, q)],
++      ["POST", /^\/api\/despesas$/, (db, m, q, c) => lancar(db, c), 201],
++      ["POST", /^\/api\/despesas\/(\d+)\/pagamento$/, (db, m, q, c) => pagar(db, m[1], c)],
++    ],
++  });
++  if (typeof module !== "undefined" && module.exports) module.exports = Dominio;
++})(typeof self !== "undefined" ? self : this);
+diff --git a/test/despesas.test.js b/test/despesas.test.js
+new file
+--- /dev/null
++++ b/test/despesas.test.js
+@@ -0,0 +1,133 @@
++"use strict";
++// As despesas (pedido do dono: "precisamos ter também despesas fixas, variáveis, e pagamento ou despesas futuras"):
++// o servidor de verdade, com banco em memória; cada teste sobe um app novo. A regra mora em public/shared/despesas.js.
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const { criarApp } = require("../server.js");
++
++const HOJE = "2026-03-10";
++async function subir(opcoes = { demo: true, data: HOJE }) {
++  const app = criarApp({ banco: ":memory:", ...opcoes });
++  const srv = await new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
++  const base = `http://localhost:${srv.address().port}`;
++  const chamar = async (metodo, url, corpo) => {
++    const r = await fetch(base + url, { method: metodo, headers: { "Content-Type": "application/json" }, body: corpo ? JSON.stringify(corpo) : undefined });
++    return { status: r.status, corpo: await r.json() };
++  };
++  return { chamar, fechar: () => srv.close() };
++}
++const faixa = (corpo, id) => corpo.faixas.find((f) => f.id === id);
++const acha = (corpo, descricao) => corpo.faixas.flatMap((f) => f.despesas.map((d) => Object.assign({ faixa: f.id }, d))).filter((d) => d.descricao === descricao);
++
++test("despesa futura aparece a pagar até a baixa", async () => {
++  const a = await subir();
++  const r = await a.chamar("POST", "/api/despesas", { descricao: "Pneus novos", categoria: "manutencao", valor: 320000, vencimento: "2026-03-28", rota_id: 2 });
++  assert.equal(r.status, 201);
++  assert.equal(r.corpo.despesa.tipo, "variavel");
++  assert.equal(r.corpo.despesa.rota, "Rota 2 — Bairro Novo");
++  assert.equal(r.corpo.despesa.paga_em, null);
++  const antes = (await a.chamar("GET", `/api/despesas?hoje=${HOJE}`)).corpo;
++  const [pneus] = acha(antes, "Pneus novos");
++  assert.equal(pneus.faixa, "mes"); // 18 dias pra frente: nos próximos 30 dias, não nesta semana
++  assert.equal(pneus.dias, 18);
++  // ainda a pagar no dia do vencimento (esta semana) e depois dele (vencida)
++  assert.equal(acha((await a.chamar("GET", "/api/despesas?hoje=2026-03-25")).corpo, "Pneus novos")[0].faixa, "semana");
++  assert.equal(acha((await a.chamar("GET", "/api/despesas?hoje=2026-04-02")).corpo, "Pneus novos")[0].faixa, "vencidas");
++  // a baixa: paga com a data; sai do a pagar e o total da faixa cai o valor dela
++  const paga = await a.chamar("POST", `/api/despesas/${pneus.id}/pagamento`, { data: "2026-03-27" });
++  assert.equal(paga.status, 200);
++  assert.equal(paga.corpo.despesa.paga_em, "2026-03-27");
++  const depois = (await a.chamar("GET", `/api/despesas?hoje=${HOJE}`)).corpo;
++  assert.equal(acha(depois, "Pneus novos").length, 0);
++  assert.equal(faixa(depois, "mes").total_centavos, faixa(antes, "mes").total_centavos - 320000);
++  assert.equal(depois.total_centavos, antes.total_centavos - 320000);
++  // pagar de novo é recusado com frase inteira
++  const deNovo = await a.chamar("POST", `/api/despesas/${pneus.id}/pagamento`, { data: "2026-03-28" });
++  assert.equal(deNovo.status, 409);
++  assert.equal(deNovo.corpo.erro, "Essa despesa já foi paga em 27/03/2026.");
++  a.fechar();
++});
++
++test("despesa fixa mensal gera a do mês seguinte", async () => {
++  const a = await subir();
++  const r = await a.chamar("POST", "/api/despesas", { descricao: "Seguro da frota", categoria: "outras", valor: 210000, vencimento: "2026-01-31", recorrente: true });
++  assert.equal(r.status, 201);
++  assert.equal(r.corpo.despesa.recorrente, true);
++  assert.equal(r.corpo.despesa.rota, "Empresa");
++  // ao lançar, a do mês seguinte já fica programada; dia 31 num mês mais curto cai no último dia dele
++  assert.deepEqual(r.corpo.serie.map((d) => d.vencimento), ["2026-01-31", "2026-02-28"]);
++  // aberto o a pagar em 10/03, a série chega até os próximos 30 dias, sem repetir nenhuma: 31/03 entra
++  const ap = (await a.chamar("GET", `/api/despesas?hoje=${HOJE}`)).corpo;
++  const seguro = acha(ap, "Seguro da frota");
++  assert.deepEqual(seguro.map((d) => [d.vencimento, d.faixa]), [["2026-01-31", "vencidas"], ["2026-02-28", "vencidas"], ["2026-03-31", "mes"]]);
++  assert.ok(seguro.every((d) => d.valor_centavos === 210000 && d.recorrente && d.categoria === "outras"));
++  // abrir de novo não duplica
++  assert.equal(acha((await a.chamar("GET", `/api/despesas?hoje=${HOJE}`)).corpo, "Seguro da frota").length, 3);
++  // a fixa (aluguel) já marca o tipo pela categoria; a compra de água é custo da mercadoria
++  const aluguel = (await a.chamar("POST", "/api/despesas", { descricao: "Aluguel do depósito 2", categoria: "aluguel", valor: 150000, vencimento: "2026-03-15", recorrente: true })).corpo;
++  assert.equal(aluguel.despesa.tipo, "fixa");
++  assert.equal(aluguel.serie[1].vencimento, "2026-04-15");
++  const agua = (await a.chamar("POST", "/api/despesas", { descricao: "Água Crystal", categoria: "agua_crystal", valor: 700000, vencimento: "2026-03-20" })).corpo;
++  assert.equal(agua.despesa.tipo, "mercadoria");
++  assert.deepEqual(agua.serie, []); // a que não repete não gera nada
++  a.fechar();
++});
++
++test("lançar despesa sem descrição, categoria, valor ou vencimento é recusado com frase inteira", async () => {
++  const a = await subir();
++  const base = { descricao: "Conta de luz", categoria: "energia", valor: 50000, vencimento: "2026-03-20" };
++  const tenta = async (muda) => (await a.chamar("POST", "/api/despesas", Object.assign({}, base, muda))).corpo.erro;
++  assert.equal(await tenta({ descricao: " " }), "Escreva a descrição da despesa (pelo menos 2 letras).");
++  assert.equal(await tenta({ categoria: "festa" }), "Escolha a categoria da despesa.");
++  assert.equal(await tenta({ valor: 0 }), "Informe o valor da despesa em reais, maior que zero.");
++  assert.equal(await tenta({ valor: 60000000 }), "O valor passou de R$ 500.000,00: confira o valor digitado.");
++  assert.equal(await tenta({ vencimento: "" }), "Informe o dia do vencimento.");
++  assert.equal(await tenta({ vencimento: "2026-02-30" }), "Esse dia de vencimento não existe no calendário: confira.");
++  assert.equal(await tenta({ rota_id: 9 }), "Essa rota não existe.");
++  const nada = await a.chamar("POST", "/api/despesas/9999/pagamento", { data: HOJE });
++  assert.equal(nada.status, 404);
++  assert.equal(nada.corpo.erro, "Essa despesa não existe.");
++  a.fechar();
++});
++
++test("a pagar da demonstração: uma vencida, a semana e os 30 dias com o total de cada faixa; filtro empresa ou rota", async () => {
++  const a = await subir();
++  const ap = (await a.chamar("GET", `/api/despesas?hoje=${HOJE}`)).corpo;
++  assert.deepEqual(faixa(ap, "vencidas").despesas.map((d) => d.descricao), ["Conta de energia do galpão"]);
++  assert.equal(faixa(ap, "vencidas").total_centavos, 118437);
++  assert.deepEqual(faixa(ap, "semana").despesas.map((d) => d.descricao), ["Troca de pneu do caminhão", "Aluguel do galpão", "Compra de água Crystal — 1.800 garrafões"]);
++  assert.equal(faixa(ap, "semana").ate, "2026-03-16");
++  assert.equal(faixa(ap, "semana").total_centavos, 125000 + 650000 + 1260000);
++  const mes = faixa(ap, "mes");
++  assert.equal(mes.ate, "2026-04-09");
++  assert.ok(["Salários da equipe", "Compra de água Iaiá — 1.650 garrafões", "IPVA do caminhão — parcela", "Contador"].every((n) => mes.despesas.some((d) => d.descricao === n)));
++  assert.equal(mes.total_centavos, mes.despesas.reduce((t, d) => t + d.valor_centavos, 0));
++  assert.equal(ap.total_centavos, 118437 + 2035000 + mes.total_centavos);
++  // o contador deste mês já foi pago (fica fora); o do mês que vem já está programado
++  assert.deepEqual(acha(ap, "Contador").map((d) => d.vencimento), ["2026-04-04"]);
++  // o IPVA da Rota 7 vence daqui a 45 dias: fica no "depois disso"
++  assert.ok(ap.depois.quantas >= 1 && ap.depois.total_centavos >= 146000);
++  // as da empresa e as de uma rota
++  const r3 = (await a.chamar("GET", `/api/despesas?hoje=${HOJE}&rota=3`)).corpo;
++  assert.deepEqual(r3.faixas.flatMap((f) => f.despesas.map((d) => d.descricao)), ["Troca de pneu do caminhão"]);
++  const empresa = (await a.chamar("GET", `/api/despesas?hoje=${HOJE}&rota=empresa`)).corpo;
++  assert.ok(empresa.faixas.every((f) => f.despesas.every((d) => d.rota === "Empresa")));
++  assert.equal(empresa.categorias.find((c) => c.id === "agua_iaia").tipo, "mercadoria");
++  a.fechar();
++});
++
++test("um banco antigo (arquivo sem a tabela de despesas) ganha a tabela ao abrir", async () => {
++  const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
++  const { DatabaseSync } = require("node:sqlite");
++  const Dominio = require("../public/shared/dominio.js");
++  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "fs-banco-")), arquivo = path.join(pasta, "antigo.db");
++  const antigo = new DatabaseSync(arquivo);
++  antigo.exec(Dominio.ESQUEMA); // só as tabelas de antes: rotas, pedidos, vales, fechamentos, recebimentos
++  antigo.close();
++  const a = await subir({ banco: arquivo, data: HOJE });
++  const r = await a.chamar("POST", "/api/despesas", { descricao: "Aluguel do depósito novo", categoria: "aluguel", valor: 650000, vencimento: "2026-03-15", recorrente: true });
++  assert.equal(r.status, 201);
++  assert.deepEqual(acha((await a.chamar("GET", `/api/despesas?hoje=${HOJE}`)).corpo, "Aluguel do depósito novo").map((d) => d.faixa), ["semana"]);
++  a.fechar();
++  fs.rmSync(pasta, { recursive: true, force: true });
++});
+diff --git a/test/e2e-despesas.js b/test/e2e-despesas.js
+new file
+--- /dev/null
++++ b/test/e2e-despesas.js
+@@ -0,0 +1,63 @@
++"use strict";
++// O caminho do dono (e do financeiro) nas despesas, no Chromium a 327px: abre o "A pagar" pela tela dele, lança uma
++// despesa fixa que repete todo mês e a vê nos próximos 30 dias, e dá baixa na conta vencida. Chamado pelo test/e2e.js,
++// no app de verdade e na demonstração estática.
++const Dominio = require("../public/shared/dominio.js");
++require("../public/shared/despesas.js");
++
++module.exports = async function despesas(pagina, base, conferir, rotulo) {
++  const txt = async (sel) => (await pagina.textContent(sel)).replace(/\s+/g, " ").trim();
++  const reaisDe = (t) => Math.round(parseFloat(t.replace(/[^\d,]/g, "").replace(",", ".")) * 100);
++  const hoje = Dominio.hojeLocal(), daqui = (n) => Dominio.Despesas.somarDias(hoje, n);
++  const br = (d) => d.split("-").reverse().join("/");
++
++  // o dono chega pela tela dele (Quem cobrar); a página carrega do zero (na demonstração, os dados voltam ao começo)
++  await pagina.goto("about:blank");
++  await pagina.goto(base + "/#/");
++  await pagina.getByRole("link", { name: /Dono/ }).click();
++  await pagina.waitForSelector(".pendencias li");
++  await pagina.getByRole("link", { name: "Despesas a pagar" }).click();
++  await pagina.waitForSelector("#faixa-mes");
++  const total = reaisDe(await txt("#ap-total"));
++  conferir(`${rotulo}: dono vê as despesas a pagar separadas em vencidas, esta semana e próximos 30 dias`, (await txt("h1")) === "A pagar"
++    && (await txt("#t-vencidas")).startsWith("Vencidas R$ 1.184,37") && (await txt("#faixa-vencidas")).includes("Conta de energia do galpão")
++    && (await txt("#faixa-semana")).includes("Aluguel do galpão") && (await txt("#faixa-mes")).includes("Salários da equipe") && total > 0);
++  conferir(`${rotulo}: a vencida diz há quantos dias venceu`, (await txt("#faixa-vencidas .despesa")).includes("venceu há 3 dias"));
++  conferir(`${rotulo}: a pagar sem rolagem lateral a 327px`, await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++
++  // lança uma despesa fixa: a categoria fixa já marca "repete todo mês"
++  await pagina.getByRole("link", { name: "Lançar despesa" }).click();
++  await pagina.waitForSelector("#form-despesa");
++  await pagina.click("#form-despesa button[type=submit]");
++  conferir(`${rotulo}: lançar despesa sem descrição avisa com frase inteira`, (await txt("#erro-despesa")) === "Escreva a descrição da despesa (pelo menos 2 letras).");
++  conferir(`${rotulo}: lançar despesa sem rolagem lateral a 327px`, await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
++  await pagina.fill("#d-descricao", "Sistema de rastreio da frota");
++  await pagina.selectOption("#d-categoria", "internet");
++  conferir(`${rotulo}: categoria fixa já marca "repete todo mês"`, await pagina.isChecked("#d-recorrente"));
++  await pagina.fill("#d-valor", "1.290,50");
++  await pagina.fill("#d-vencimento", daqui(20));
++  await pagina.click("#form-despesa button[type=submit]");
++  await pagina.waitForSelector("#aviso .sucesso");
++  const linha = pagina.locator("#faixa-mes .despesa", { hasText: "Sistema de rastreio da frota" });
++  conferir("dono lança despesa fixa e vê nos próximos 30 dias" + (rotulo === "servidor" ? "" : ` (${rotulo})`), (await linha.count()) === 1
++    && (await linha.textContent()).replace(/\s+/g, " ").includes("R$ 1.290,50") && (await linha.textContent()).includes("todo mês")
++    && (await txt("#aviso")).includes(`Repete todo mês: a de ${br(Dominio.Despesas.mesSeguinte(daqui(20), Number(daqui(20).slice(8))))} já está programada`)
++    && reaisDe(await txt("#ap-total")) === total + 129050 && (await pagina.evaluate(() => location.hash)) === "#/despesas");
++
++  // a baixa da conta vencida: "Pagar" abre a data (hoje), e ela sai do a pagar
++  const vencida = pagina.locator("#faixa-vencidas .despesa").first();
++  await vencida.locator("summary").click();
++  conferir(`${rotulo}: o pagar já vem com a data de hoje`, (await vencida.locator("input[type=date]").inputValue()) === hoje);
++  await vencida.locator("button[type=submit]").click();
++  await pagina.waitForFunction(() => /Paga:/.test(document.querySelector("#aviso").textContent));
++  conferir(`${rotulo}: dono dá baixa na conta vencida e ela sai do a pagar`, (await txt("#aviso")).includes(`Paga: Conta de energia do galpão, R$ 1.184,37 em ${br(hoje)}`)
++    && (await pagina.locator("#faixa-vencidas .despesa").count()) === 0 && (await txt("#faixa-vencidas")).includes("Nenhuma conta vencida")
++    && reaisDe(await txt("#ap-total")) === total + 129050 - 118437);
++
++  // o financeiro chega pela tela dele (Caixa das rotas)
++  await pagina.goto(base + "/#/financeiro");
++  await pagina.getByRole("link", { name: "Despesas a pagar" }).click();
++  await pagina.waitForSelector("#faixa-mes");
++  conferir(`${rotulo}: financeiro também abre as despesas a pagar`, (await txt("h1")) === "A pagar" && (await txt("#topo-sub")).includes("financeiro")
++    && (await pagina.getAttribute("#ir-lancar", "href")) === "#/financeiro/despesas/nova");
++};

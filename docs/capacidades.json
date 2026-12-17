@@ -1,6 +1,6 @@
 {
   "nicho": "ERP de distribuidora de água (garrafões retornáveis 20L, rotas, comodato, caixa)",
-  "atualizado": "2026-12-16",
+  "atualizado": "2026-12-17",
   "apps": 8,
   "fontes": [
     { "id": "sigo", "nome": "Sigo Water (Sigosoft) — app de entrega de água", "url": "https://sigosoft.com/pt/solu%C3%A7%C3%B5es/aplicativos-de-entrega-de-%C3%A1gua/" },
@@ -20,7 +20,7 @@
     { "id": "nota-fiscal", "nome": "Emissão de nota fiscal", "problema": "vender com nota sem digitar tudo de novo", "apps_com": 7, "reclamada": 1, "estado": "bloqueado", "motivo": "pede certificado digital e credenciamento na SEFAZ (cadastro e custo): decisão do dono", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "distributal", "sigo", "ra-rede-agua"] },
     { "id": "vendas-por-rota", "nome": "Vendas por rota e da empresa toda", "problema": "o dono não sabe quanto cada rota vendeu nem o total", "apps_com": 7, "reclamada": 1, "estado": "parcial", "prova": "lista as 7 rotas com a etapa do dia", "fontes": ["sigo", "actana-gas", "actana-bebidas", "odoo", "maxima", "distributal", "totvs", "ra-rede-agua"], "serve": "tarefa 5" },
     { "id": "contas-a-receber", "nome": "Fiado e pagamento parcial a receber", "problema": "o fiado anotado no caderno some e ninguém cobra", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "receber pendência baixa o saldo do cliente", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 4" },
-    { "id": "despesas", "nome": "Despesas fixas, variáveis e contas a pagar futuras", "problema": "não saber o lucro real nem o que vence na semana", "apps_com": 6, "reclamada": 0, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 5" },
+    { "id": "despesas", "nome": "Despesas fixas, variáveis e contas a pagar futuras", "problema": "não saber o lucro real nem o que vence na semana", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "despesa futura aparece a pagar até a baixa", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 5" },
     { "id": "acesso-por-papel", "nome": "Acesso por papel (motorista, conferente, financeiro, dono)", "problema": "motorista vendo o caixa da empresa; ninguém sabe quem lançou o quê", "apps_com": 6, "reclamada": 1, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "senior", "ra-rede-agua"] },
     { "id": "cobranca", "nome": "Lista de cobrança dos pendentes e parciais", "problema": "o dono não sabe quem cobrar nem quanto", "apps_com": 5, "reclamada": 0, "estado": "tem", "prova": "dono vê quem cobrar", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal"], "serve": "tarefa 4" },
     { "id": "fechamento-caixa", "nome": "Fechamento de caixa por rota/entregador", "problema": "o dinheiro que o motorista entrega não bate e ninguém sabe por quê", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "fechamento de caixa mostra a diferença entre o esperado e o contado", "fontes": ["actana-gas", "actana-bebidas", "maxima", "distributal"], "serve": "tarefa 4" },
