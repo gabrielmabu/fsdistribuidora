@@ -24,7 +24,8 @@
       "nome": "F.S. Distribuidora",
       "logo": "refaz a logo em SVG e coloca o nome da empresa F.S. Distribuidora (referência enviada pelo dono: docs/decisoes/referencias/logo-fs-distribuidora-original.jpg — gota de água com gota menor dentro, ondas azuis em círculo, gotinha ao lado, azul e prata)",
       "avariadas": "Água baixa e verde pode ser identificada no ato da entrega do cliente, onde é substituída na hora por uma boa que está na carga, ou na carga, essa volta no carro e ambas devem passar pela conferência no final da rota",
-      "gestao": "ainda não temos uma tela tipo uma DRE, receitas e despesas para saber se deu lucro, nem vi o lançamento das despesas fixas e variáveis inclusive as despesas futuras que estão programadas para a gente ter previsibilidade, também senti falta de no gestor uma visão de performance pra entender os indicadores de desempenho de cada rota (...) eu considero isso básico de um ERP simples"
+      "gestao": "ainda não temos uma tela tipo uma DRE, receitas e despesas para saber se deu lucro, nem vi o lançamento das despesas fixas e variáveis inclusive as despesas futuras que estão programadas para a gente ter previsibilidade, também senti falta de no gestor uma visão de performance pra entender os indicadores de desempenho de cada rota (...) eu considero isso básico de um ERP simples",
+      "prioridade": "Só vai anotando isso pra a gente subir no loop para os próximos apps e faz nesse se ainda for economizar crédito por que o meu limite semanal tá próximo (sobre: funcionalidades primeiro, visual no fim da fase — rodada de designer e juiz cego só depois que toda tarefa tiver a primeira entrega; o portão de usabilidade segue em toda rodada)"
     }
   },
   "projeto": {

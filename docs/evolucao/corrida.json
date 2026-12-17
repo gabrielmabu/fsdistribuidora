@@ -55,6 +55,14 @@
    "portao": "PASSA",
    "tokens": 240376,
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-17T12:55:47.357Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "nenhum (dono: funcionalidades primeiro)",
+   "item": "DRE do mês (pedido do dono)",
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -68,5 +76,5 @@
   }
  ],
  "id": "2026-12-17T12:42:09.588Z",
- "atualizado": "2026-12-17T12:54:38.592Z"
+ "atualizado": "2026-12-17T12:55:47.357Z"
 }
