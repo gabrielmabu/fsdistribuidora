@@ -1,109 +1,27 @@
 {
  "eventos": [
   {
-   "hora": "2026-12-17T12:42:09.588Z",
+   "hora": "2026-12-17T13:30:34.748Z",
    "tipo": "inicio"
   },
   {
-   "hora": "2026-12-17T12:42:13.545Z",
+   "hora": "2026-12-17T13:30:37.459Z",
    "tipo": "rodada",
    "entrega": "dev",
-   "apoio": "arquiteto",
-   "item": "Despesas fixas, variáveis e futuras (pedido do dono)",
+   "apoio": "teste",
+   "item": "Desempenho das rotas e dos clientes (pedido do dono)",
    "rodada": 1
-  },
-  {
-   "hora": "2026-12-17T12:42:36.929Z",
-   "tipo": "passo",
-   "texto": "Passo 0/1: lendo papéis, visão, backlog e rodando o verificar",
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-17T12:43:49.804Z",
-   "tipo": "passo",
-   "texto": "Passo 2: lendo o juiz e as propostas do arquiteto antes de desenhar o modelo de despesas",
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-17T12:44:45.463Z",
-   "tipo": "passo",
-   "texto": "Passo 2: escrevendo public/shared/despesas.js (tabela, regras, a pagar, recorrência e demonstração)",
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-17T12:51:59.533Z",
-   "tipo": "passo",
-   "texto": "Passo 2: conferindo as telas A pagar e Lançar despesa a 327px",
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-17T12:52:25.565Z",
-   "tipo": "passo",
-   "texto": "Apoio arquiteto: julgando as propostas abertas e escrevendo a proposta do Confronto no padrão comum",
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-17T12:52:59.474Z",
-   "tipo": "passo",
-   "texto": "Passo 3: verificar, registrar e portão",
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-17T12:54:38.592Z",
-   "tipo": "fim_rodada",
-   "commit": "574978e",
-   "portao": "PASSA",
-   "tokens": 240376,
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-17T12:55:47.357Z",
-   "tipo": "rodada",
-   "entrega": "dev",
-   "apoio": "nenhum (dono: funcionalidades primeiro)",
-   "item": "DRE do mês (pedido do dono)",
-   "rodada": 2
-  },
-  {
-   "hora": "2026-12-17T12:56:12.056Z",
-   "tipo": "passo",
-   "texto": "Passo 1: sanidade, loop verificar",
-   "rodada": 2
-  },
-  {
-   "hora": "2026-12-17T12:57:53.915Z",
-   "tipo": "passo",
-   "texto": "Passo 2: DRE do mês — public/shared/resultado.js, API e demonstração de 2 meses",
-   "rodada": 2
-  },
-  {
-   "hora": "2026-12-17T13:12:41.329Z",
-   "tipo": "passo",
-   "texto": "Passo 2: DRE pronta e testada; verificar antes do polimento do designer",
-   "rodada": 2
-  },
-  {
-   "hora": "2026-12-17T13:18:33.865Z",
-   "tipo": "passo",
-   "texto": "Passo 3: verificar, registrar e portão (Dev + Designer)",
-   "rodada": 2
-  },
-  {
-   "hora": "2026-12-17T13:24:25.163Z",
-   "tipo": "fim_rodada",
-   "commit": "64be052",
-   "portao": "PASSA",
-   "tokens": 609299,
-   "rodada": 2
-  },
-  {
-   "hora": "2026-12-17T13:24:25.246Z",
-   "tipo": "fim",
-   "motivo": "limite de uso do plano perto (dono pediu pra poupar; zera em 20/12)",
-   "rodada": 2
   }
  ],
  "anteriores": [
+  {
+   "id": "2026-12-17T12:42:09.588Z",
+   "inicio": "2026-12-17T12:42:09.588Z",
+   "fim": "2026-12-17T13:24:25.246Z",
+   "motivo": "limite de uso do plano perto (dono pediu pra poupar; zera em 20/12)",
+   "rodadas": 2,
+   "tokens": 849675
+  },
   {
    "id": "2026-12-16T17:55:32.629Z",
    "inicio": "2026-12-16T17:55:32.629Z",
@@ -113,6 +31,6 @@
    "tokens": 756269
   }
  ],
- "id": "2026-12-17T12:42:09.588Z",
- "atualizado": "2026-12-17T13:24:25.246Z"
+ "id": "2026-12-17T13:30:34.748Z",
+ "atualizado": "2026-12-17T13:30:37.459Z"
 }
