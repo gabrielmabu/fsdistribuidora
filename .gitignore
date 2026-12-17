@@ -4,3 +4,4 @@ node_modules/
 demo/
 demo-e2e/
 sistema-e2e/
+__pycache__/
