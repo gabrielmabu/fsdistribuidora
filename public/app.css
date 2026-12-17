@@ -129,7 +129,7 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
   border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; width: fit-content; }
 .receber[open] summary { margin-bottom: .75rem; }
 .form-receber { display: grid; }
-#ir-pendencias, #ir-despesas { width: 100%; }
+#ir-pendencias { width: 100%; }
 .botoes { display: flex; flex-wrap: wrap; gap: .5rem; }
 /* os ícones do conjunto (public/icones.svg): traço na cor do texto em volta, azul da marca nos rótulos;
    decorativos (aria-hidden) e nunca menores que o texto; o alvo de toque continua sendo o botão inteiro (48px) */
@@ -239,3 +239,49 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .marcar input { width: 1.5rem; height: 1.5rem; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--primaria); }
 #form-despesa .botao:not(.primario) { width: 100%; }
 .lista.com-valor > li.despesa > div > .nome { margin: 0; align-self: start; }
+/* atalhos do topo (dono e financeiro): a DRE e as despesas, dois botões pequenos numa fileira, sem empurrar a lista */
+.atalhos { display: flex; flex-wrap: nowrap; gap: .5rem; margin: -.5rem 0 .75rem; }
+.atalhos .botao { flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; font-size: .875rem; padding: 0 .625rem; }
+.atalhos .ic { margin-right: .3em; }
+/* a DRE: uma linha por conta, valor à direita; o subtotal em negrito com fundo; o resultado em destaque */
+.lista.dre > li > div { grid-template-columns: 1fr auto; column-gap: .5rem; }
+.lista.dre > li > div > * { grid-column: 1; }
+.lista.dre > li > div > .nome { grid-column: 1; grid-row: 1; font-weight: 400; align-self: start; }
+.lista.dre > li > div > .valor { grid-column: 2; grid-row: 1; max-width: none; white-space: nowrap; font-weight: 600; }
+.lista.dre > li > div > .de { grid-column: 1 / -1; grid-row: 2; color: var(--texto-2); }
+.lista.dre > li.subtotal > div { background: #eef2f8; }
+.lista.dre > li.subtotal .nome { font-weight: 700; }
+.lista.dre > li.resultado > div { background: var(--sucesso); color: var(--sucesso-texto); }
+.lista.dre > li.resultado .nome, .lista.dre > li.resultado .valor { font-weight: 700; font-size: 1.1rem; color: inherit; }
+.lista.dre > li.resultado .de { color: inherit; }
+.lista.dre > li.resultado.prejuizo > div { background: #fde7e7; color: var(--erro); }
+.faixa.prejuizo { background: #fde7e7; color: #7a1010; }
+#filtro-dre .filtro-rota label { min-width: 4.5rem; }
+/* o confronto da volta: o resultado na faixa do topo (verde quando bate, vermelho quando não), a tabela lado a lado */
+.faixa.bate { background: var(--sucesso); color: var(--sucesso-texto); }
+.faixa.nao-bate { background: #fde7e7; color: #7a1010; }
+.faixa h2.faixa-total { margin: 0; font-size: 1.125rem; display: block; }
+.lado-a-lado { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0 0 1rem; background: var(--cartao); font-size: .875rem; font-variant-numeric: tabular-nums;
+  border: 1px solid #c1c7ce; border-radius: 12px; }
+.lado-a-lado th, .lado-a-lado td { padding: .5rem .25rem; border-bottom: 1px solid #e1e2e8; text-align: right; }
+.lado-a-lado thead th { font-weight: 600; color: var(--texto-2); font-size: .75rem; }
+.lado-a-lado th[scope=row], .lado-a-lado thead th:first-child { text-align: left; font-weight: 600; }
+.lado-a-lado th:first-child { width: 26%; overflow-wrap: anywhere; }
+.lado-a-lado thead th:nth-child(2), .lado-a-lado thead th:nth-child(3) { width: 23%; }
+.lado-a-lado th:last-child, .lado-a-lado td:last-child { width: 28%; }
+.lado-a-lado tr.nao-bate { background: #fde7e7; }
+.lado-a-lado .selo .ic { margin-right: .2em; }
+.de-onde .t-lista { margin-top: 0; }
+.lado-a-lado td small { display: block; font-size: .75rem; color: var(--texto-2); }
+/* rotas do conferente e do motorista: uma ação por rota, pequena, à direita da linha */
+.lista.com-acao > li > a > :not(.ic-bola):not(.acao):not(.nome):not(.valor) { grid-column: 2; }
+.lista.com-acao > li > a > .nome { grid-column: 2 / -1; }
+.lista.com-acao > li > a > .acao { grid-column: 3; grid-row: 2 / span 2; align-self: center; justify-self: end; display: inline-flex; align-items: center; min-height: 40px;
+  padding: 0 .75rem; border-radius: 999px; border: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; font-size: .875rem; white-space: nowrap; }
+.lista.com-acao .nome { font-weight: 700; }
+.faixa-total strong span { font-size: inherit; }
+.lista.com-acao.fin > li > a > .nome { grid-column: 2; }
+.lista.com-acao > li > a > .acao.principal { background: var(--primaria); color: var(--na-primaria); }
+/* conferência da volta: o número contado grande; o botão de gravar fica no alcance do polegar enquanto se conta */
+.contador input { font-size: 1.375rem; font-weight: 700; }
+#form-volta > button[type=submit] { position: sticky; bottom: .5rem; z-index: 1; box-shadow: 0 2px 8px rgb(0 0 0 / .2); }

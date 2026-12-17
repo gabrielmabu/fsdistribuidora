@@ -3,6 +3,37 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-17 10:18 — Dev + Designer: DRE do mês, Confronto da volta e padrões comuns
+
+Commit `1d32d58 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Dono: não havia tela de DRE pra saber se o mês deu lucro, e o botão Despesas a pagar ficava no fim do Quem cobrar, depois de 30 pendências
+- Produto: a DRE pedia vendas, compra de água, variáveis, vales e fixas no mesmo mês, por competência, com o mês anterior e o caixa
+- Designer: o juiz 1859 acusava no Confronto o resultado fora do topo, a linha que não bate depois e esperado/contado empilhados; nas Rotas do conferente e no Caixa das rotas, nenhuma ação por rota nem resumo no topo
+
+**Implementado**
+
+- public/shared/resultado.js: a DRE do mês por competência (receita por marca, compra de água, margem, variáveis, vales, fixas, lucro) e o caixa do mês, empresa toda ou uma rota, GET /api/resultado
+- public/js/resultado.js: a tela DRE do mês a 327px com o lucro numa frase inteira na faixa, filtro de mês e rota e uma linha por conta com o mês anterior
+- dono e financeiro chegam pela fileira DRE do mês + Despesas a pagar no topo da tela deles
+- demonstração com 2 meses de 7 caminhões de ~700 águas (revendas, compra de água, imposto, folha) e lucro positivo
+- Confronto no padrão comum: resultado na faixa, esperado
+- contado
+- diferença lado a lado, as que não batem primeiro, de onde vem com link
+- Rotas do conferente e Caixa das rotas com a faixa de etapas e uma ação por rota; conta do cliente com a faixa e a lista em linhas; caixa fechado com o próximo passo no topo; contagem da volta com o progresso, número grande e o botão ao alcance do polegar
+
+**Pra ver no app:** https://gabrielmabu.github.io/fsdistribuidora/app/#/pendencias — toque em DRE do mês, no topo
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 9 tamanhos de letra fora da escala · 36 espaços fora da grade
+
+**Saúde do código:** 2473 linhas · maior arquivo public/js/app.js (559) · 39 testes do servidor · 93 conferências no navegador · 16 rotas (0 sem teste aparente)
+
+**Código:** +644 −36 em 17 arquivo(s) ([o que mudou](2026-12-17-1018-dev/mudancas.diff))
+
+<img src="2026-12-17-1018-dev/2-pedido.jpg" width="160" alt="Pedido do motorista"> <img src="2026-12-17-1018-dev/3-conta-cliente.jpg" width="160" alt="Conta de garrafões do cliente"> <img src="2026-12-17-1018-dev/4-rotas-conferente.jpg" width="160" alt="Rotas do conferente"> <img src="2026-12-17-1018-dev/5-carga.jpg" width="160" alt="Carga da manhã"> <img src="2026-12-17-1018-dev/6-volta.jpg" width="160" alt="Conferência da volta"> <img src="2026-12-17-1018-dev/7-confronto.jpg" width="160" alt="Confronto da volta com as vendas"> <img src="2026-12-17-1018-dev/8-caixa-rotas.jpg" width="160" alt="Caixa das rotas"> <img src="2026-12-17-1018-dev/9-fechamento.jpg" width="160" alt="Fechamento de caixa"> <img src="2026-12-17-1018-dev/10-caixa-fechado.jpg" width="160" alt="Caixa fechado com diferença"> <img src="2026-12-17-1018-dev/11-pendencias.jpg" width="160" alt="Quem cobrar"> <img src="2026-12-17-1018-dev/13-dre.jpg" width="160" alt="DRE do mês">
+
 ## 2026-12-17 09:53 — Dev + Arquiteto: Despesas fixas, variáveis e futuras: o A pagar
 
 Commit `27a2424 (a rodada sobe no commit seguinte)`

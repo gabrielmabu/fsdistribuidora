@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-17T12:53:28.368Z",
+  "atualizado": "2026-12-17T13:19:19.939Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 12,
+      "rodadas": 13,
       "pastas": [
+        "2026-12-17-1018-dev",
         "2026-12-17-0953-dev",
         "2026-12-16-1924-dev",
         "2026-12-16-1918-dev",
@@ -35,9 +36,9 @@
         "2026-12-16-1507-dev"
       ],
       "ultima": {
-        "titulo": "Despesas fixas, variáveis e futuras: o A pagar",
-        "data": "2026-12-17T12:53:13.711Z",
-        "pasta": "2026-12-17-0953-dev",
+        "titulo": "DRE do mês, Confronto da volta e padrões comuns",
+        "data": "2026-12-17T13:18:53.973Z",
+        "pasta": "2026-12-17-1018-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -139,16 +140,17 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 3,
+      "rodadas": 4,
       "pastas": [
+        "2026-12-17-1018-dev",
         "2026-12-16-1859-dev",
         "2026-12-16-1541-dev",
         "2026-12-16-1516-dev"
       ],
       "ultima": {
-        "titulo": "Ilustração do ramo: o caminhão com os garrafões nos respiros, e o valor à direita nas listas",
-        "data": "2026-12-16T21:59:33.819Z",
-        "pasta": "2026-12-16-1859-dev",
+        "titulo": "DRE do mês, Confronto da volta e padrões comuns",
+        "data": "2026-12-17T13:18:53.973Z",
+        "pasta": "2026-12-17-1018-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

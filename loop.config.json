@@ -347,6 +347,20 @@
             "esperar": "#faixa-mes"
           }
         ]
+      },
+      {
+        "arquivo": "13-dre.jpg",
+        "nome": "DRE do mês",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/#/dre"
+          },
+          {
+            "esperar": "#dre-lucro"
+          }
+        ]
       }
     ]
   },
@@ -388,7 +402,8 @@
         "/api/pedidos/:id/recebimento",
         "/api/pedidos/:id/confirmar-pix",
         "/api/despesas",
-        "/api/despesas/:id/pagamento"
+        "/api/despesas/:id/pagamento",
+        "/api/resultado"
       ]
     },
     "extensoes": [
@@ -450,7 +465,8 @@
       "Fechamento de caixa": "formulario-curto",
       "Caixa fechado com diferença": "conteudo-detalhe",
       "Quem cobrar": "painel-operador",
-      "A pagar": "painel-operador"
+      "A pagar": "painel-operador",
+      "DRE do mês": "conteudo-detalhe"
     },
     "acabamento": "acabamento-visual"
   }

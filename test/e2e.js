@@ -8,6 +8,7 @@ const express = require("express");
 const { chromium } = require("playwright");
 const { criarApp } = require("../server.js");
 const despesas = require("./e2e-despesas.js");
+const resultado = require("./e2e-resultado.js");
 
 let falhas = 0;
 function conferir(nome, ok) {
@@ -340,6 +341,16 @@ async function tarefaPedido(pagina, base, rotulo) {
     await pagina.goto(base + "/#/conferente");
     await pagina.waitForSelector(".rotas li");
     conferir("conferente vê a etapa de cada rota", (await pagina.textContent(".rotas")).includes("Sem carga lançada"));
+    // padrões comuns, passo 2: a faixa com as etapas no topo, antes da lista, e UMA ação em cada rota, à direita
+    const pc = await pagina.evaluate(() => {
+      const f = document.querySelector("#faixa-rotas"), l = document.querySelector(".rotas");
+      const li = [...document.querySelectorAll(".rotas li")];
+      return { faixa: f ? f.textContent.replace(/\s+/g, " ") : "", antes: !!(f && f.getBoundingClientRect().bottom <= l.getBoundingClientRect().top),
+        acoes: li.map((x) => x.querySelectorAll(".acao").length), direita: li.every((x) => { const a = x.querySelector(".acao"), n = x.querySelector(".nome");
+          return a && a.getBoundingClientRect().left > n.getBoundingClientRect().left + 100; }), textos: li.map((x) => x.querySelector(".acao").textContent) };
+    });
+    conferir("rotas do conferente mostram o resumo no topo e uma ação em cada rota", pc.antes && /Na rua agora \d de 7/.test(pc.faixa) && pc.faixa.includes("sem carga")
+      && pc.acoes.length === 7 && pc.acoes.every((n) => n === 1) && pc.direita && pc.textos.includes("Lançar carga") && pc.textos.includes("Conferir"));
     await pagina.getByRole("link", { name: /Rota 3/ }).click();
     await pagina.waitForSelector("#form-carga");
     // a carga real (~700 por caminhão) se digita direto: o toque no campo seleciona o 0 e o número o substitui
@@ -365,6 +376,16 @@ async function tarefaPedido(pagina, base, rotulo) {
     await pagina.click("#form-volta button[type=submit]");
     await pagina.waitForSelector("#t-conf");
     conferir("conferência da volta aponta a diferença com as vendas", (await pagina.textContent("#t-conf")).includes("não bate") && (await pagina.textContent(".confronto")).includes("Faltando 1"));
+    // o confronto no padrão comum: o resultado na faixa do topo, antes da tabela; a linha que não bate é a primeira,
+    // com esperado, contado e a diferença em palavra lado a lado
+    const topoConf = await pagina.evaluate(() => {
+      const f = document.querySelector(".faixa.nao-bate"), t = document.querySelector(".lado-a-lado");
+      const l1 = t && t.querySelector("tbody tr");
+      return { faixa: f ? f.textContent.replace(/\s+/g, " ") : "", antes: !!(f && t && f.getBoundingClientRect().bottom <= t.getBoundingClientRect().top),
+        primeira: l1 ? [...l1.children].map((c) => c.textContent.trim()) : [], deOnde: !!document.querySelector(".de-onde a[href='#/motorista/3']") };
+    });
+    conferir("confronto mostra o resultado no topo e a linha que não bate primeiro", topoConf.antes && topoConf.faixa.includes("1 linha não bate: faltando 1 Crystal cheia")
+      && topoConf.primeira.join("|") === "Crystal cheias|400|399|Falta 1" && topoConf.deOnde);
     conferir("conferente digita 700 cheias", /Saiu cheia de manhã\s*400/.test(await pagina.textContent(".confronto")) && /Voltou cheia \(398 boas, 0 baixa, 1 verde\)\s*399/.test(await pagina.textContent(".confronto")));
     conferir("conferência mostra avariadas baixa e verde", (await pagina.textContent(".confronto")).includes("1 verde"));
     conferir("conferência sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
@@ -404,6 +425,7 @@ async function tarefaPedido(pagina, base, rotulo) {
     conferir("rota fechada não aceita mais vale na tela do motorista", (await pagina.locator("#form-vale").count()) === 0 && (await pagina.locator("#form-pedido").count()) === 0);
     await cobranca(pagina, base);
     await despesas(pagina, base, conferir, "servidor");
+    await resultado(pagina, base, conferir, "servidor");
   } finally { srv.close(); }
 
   // 4. a demonstração estática (o que o dono abre no Pages), sem servidor de API
@@ -432,6 +454,7 @@ async function tarefaPedido(pagina, base, rotulo) {
     conferir("demonstração: dono vê quem cobrar e confirma um pix", nDemo >= 30 && (await pagina.textContent(".pendencias li")).includes("Salão Bela Flor")
       && (await pagina.locator(".pendencias li").count()) === nDemo - 1);
     await despesas(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
+    await resultado(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
   } finally {
     srv2.close();
     require("node:fs").rmSync(pasta, { recursive: true, force: true });

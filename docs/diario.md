@@ -3,6 +3,69 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-17 10:18 — DRE do mês, Confronto da volta e padrões comuns (Dev + Designer)
+
+- **Pedido do dono** (`produto.decidido_pelo_dono.gestao` e `.prioridade`): "ainda não temos uma tela tipo uma DRE,
+  receitas e despesas para saber se deu lucro". E, no meio da rodada, o rumo corrigido pelo dono: o designer
+  continua, mas pole TUDO o que está pendente na própria rodada (só volta se entrar tela nova).
+- **Entrou (DRE):**
+  - `public/shared/resultado.js` (181 linhas), por `Dominio.estender`: `Dominio.Resultado.doPeriodo(db, de, ate, rota)`
+    soma por **competência** (a venda no dia do pedido, a despesa no vencimento, paga ou não, o vale no dia dele,
+    como variável da rota) e o **caixa** (dinheiro e pix confirmado na hora, recebimentos depois na data deles,
+    despesas pagas por `paga_em`, vales). Rota filtrada: só as vendas, os vales e as despesas dela. Serve já ao
+    Desempenho das rotas (qualquer intervalo, qualquer rota);
+  - **API** `GET /api/resultado?mes=AAAA-MM&rota=…` (também em `saude.rotas.lista`), com o mês anterior ao lado;
+  - **tela "DRE do mês"** (`#/dre` do dono, `#/financeiro/dre` do financeiro, `public/js/resultado.js`): a faixa
+    com o lucro grande e a frase inteira ("Lucro de R$ 120.171,10 em dezembro (o mês ainda não fechou). Em novembro,
+    lucro de R$ 313.213,32."), em vermelho e "Prejuízo" quando é prejuízo; o filtro de mês (12 meses) e de quem
+    (empresa toda ou uma rota); uma linha por conta na ordem do dono — Vendas Crystal, Vendas Iaiá, Receita,
+    Compra de água, Margem (com % da receita), Despesas variáveis, Vales dos motoristas, Despesas fixas, Lucro — com
+    o valor à direita (`.lista.com-valor`) e o mês anterior embaixo; e o caixa do mês (entrou, saiu, saldo);
+  - **o topo do dono**: "DRE do mês" e "Despesas a pagar" numa fileira só, compactos, logo abaixo do título do
+    Quem cobrar (saiu o botão do fim da lista); o financeiro tem a mesma fileira no Caixa das rotas;
+  - **demonstração**: dois meses de rota (o anterior inteiro e o atual até ontem), 7 caminhões de ~700 águas de
+    segunda a sábado, as vendas grandes em 4 revendas por rota (os clientes da porta não mudam de extrato), um vale
+    de diesel por dia, o caixa fechado batendo, e por semana a compra de água (R$ 9,00 a Crystal, R$ 7,80 a Iaiá) e
+    o Simples (6%); a folha de 14 pessoas e as fixas do mês anterior. Tudo pago: o A pagar e o Quem cobrar continuam
+    os mesmos. DRE de hoje: lucro de R$ 120 mil em dezembro (até 17/12) e R$ 313 mil em novembro (21% da receita);
+  - o caso congelado `pedido-com-vazios` aceito de propósito (`loop congelar`): só os ids do pedido e da viagem
+    mudaram (90 → 1170), porque a demonstração agora tem o histórico.
+- **Designer (polimento desta rodada, sem proposta nova):**
+  - **Confronto da volta no padrão comum** (passo 1 da proposta `2026-12-17-0952-confronto-no-padrao-comum.md`): a
+    faixa no topo com o resultado ("1 linha não bate: faltando 1 Crystal cheia"), verde ou vermelha; a tabela
+    Linha | Esperado | Contado | Diferença com as que não batem primeiro e a diferença em palavra e ícone
+    ("Falta 1", "Bate", "+1 achada na carga"); embaixo "De onde vem o esperado", com a carga da manhã e o link pros
+    pedidos do dia, e as contas de cada marca como eram;
+  - **Padrões comuns, passo 2**: Rotas do conferente (e do motorista) com a faixa "Na rua agora 2 de 7 · 3 sem
+    carga · 2 com a volta conferida" e UMA ação por rota à direita ("Lançar carga", "Conferir", "Ver"); conta do
+    cliente com a faixa (garrafões com o cliente, o que deve, quantos pedidos e o último) e o extrato em linhas
+    com o saldo à direita;
+  - **da lista do juiz 1859**: Caixa das rotas com a faixa do dia ("A entregar hoje") e uma ação por rota ("Fechar
+    caixa" cheia na que espera o fechamento); caixa fechado com o resultado e o próximo passo no topo ("Agora:
+    acertar a falta de R$ 20,00 com Wellington antes da rota de amanhã"); "Observação (opcional)" no fechamento;
+    contagem da volta com o número grande, "3 de 8 campos contados" e o botão de gravar preso no alcance do polegar;
+  - o que ficou da lista virou UM item "(design) Resto do polimento" logo depois dos itens do dono. O juiz cego
+    desta rodada quem roda é o orquestrador, sobre a pasta `docs/evolucao/2026-12-17-1018-dev`; o "Pronto quando"
+    do Confronto e do passo 2 também pede o veredito dele.
+- **Guia web:** responsive-table (a 327px o mês anterior desce pra 2ª linha de cada conta, junto do valor; na
+  tabela do confronto, `table-layout: fixed` com as colunas medidas).
+- **Testes novos:** `test/resultado.test.js` — "DRE do mês: vendas menos custos e despesas dá o lucro" (junho de
+  2026 feito à mão: receita 390,00 − água 90,00 = margem 300,00; − freio 40,00 − vale 150,00 − fixas 33.224,27 =
+  prejuízo de 33.114,27; caixa: entrou 230,00, saiu 240,00, o pix só no caixa de julho), "DRE da rota: só as
+  vendas, os vales e as despesas dela" (Rota 3: lucro de R$ 80,00), a demonstração com lucro e ~630 águas por
+  caminhão por dia, e as recusas com frase. No navegador (`test/e2e-resultado.js`, no servidor e na demonstração):
+  "dono vê o lucro do mês na DRE", a ordem das contas, a conta que fecha na tela, os valores alinhados à direita,
+  "DRE sem rolagem lateral a 327px", a rota filtrada, os dois atalhos no topo sem tirar a 1ª pendência da tela,
+  "financeiro abre a DRE pelo topo da tela dele", o caixa das rotas e o caixa fechado; no `test/e2e.js`, "confronto
+  mostra o resultado no topo e a linha que não bate primeiro" e "rotas do conferente mostram o resumo no topo e uma
+  ação em cada rota". Nenhum teste apagado nem afrouxado. `capacidades.json`: `dre` falta → tem.
+- **Pra ver:** https://gabrielmabu.github.io/fsdistribuidora/app/#/pendencias — toque em "DRE do mês", no topo (e
+  troque "De quem" pra Rota 3). O Confronto: https://gabrielmabu.github.io/fsdistribuidora/app/#/conferente/6
+- **Prova:** `node loop/cli.js verificar` → VERDE `npm test` (39 testes, 0 falhas), VERDE `npm run e2e` ("tudo
+  certo", 93 conferências), VERDE `loop repetir` ("nada mexeu"); "tudo verde". Portão: **PASSA** — "nada piorou em
+  relação a 2026-12-17-0953-dev" (testes do servidor 35 → 39, conferências no navegador 81 → 93, rotas da API 15 →
+  16, capacidades com prova 23.5 → 24.5). Commit desta entrada.
+
 ## 2026-12-17 09:53 — Despesas fixas, variáveis e futuras: o A pagar (Dev + Arquiteto, chamado pelo vigia)
 
 - **Pedido do dono** (`produto.decidido_pelo_dono.despesas` e `.gestao`): "precisamos ter também despesas fixas,

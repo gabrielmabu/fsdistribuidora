@@ -84,8 +84,8 @@
       <nav class="papeis" aria-label="Papéis">
         <a class="papel" href="#/motorista">${bola("caminhao")}<strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
         <a class="papel" href="#/conferente">${bola("prancheta")}<strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
-        <a class="papel" href="#/financeiro">${bola("dinheiro")}<strong>Financeiro</strong><span>Fechamento do caixa de cada rota, as pendências a receber e as despesas a pagar</span></a>
-        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>Quem cobrar (fiado, pago em parte, pix a confirmar) e as despesas a pagar</span></a>
+        <a class="papel" href="#/financeiro">${bola("dinheiro")}<strong>Financeiro</strong><span>Fechamento do caixa de cada rota, as pendências a receber, as despesas a pagar e a DRE do mês</span></a>
+        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>O lucro do mês na DRE, quem cobrar (fiado, pago em parte, pix a confirmar) e as despesas a pagar</span></a>
       </nav>
       <p class="apoio">A DRE do mês e o desempenho de cada rota chegam nas próximas versões.</p>`;
   }
@@ -93,12 +93,21 @@
   async function escolherRota(papel) {
     sub(papel === "motorista" ? "motorista" : "conferente de carga");
     const { rotas } = await api("GET", "api/rotas");
+    // o padrão comum: a faixa com quantas rotas há em cada etapa no topo; uma linha por rota com UMA ação à direita
+    const quantas = (e) => rotas.filter((r) => e.includes(r.etapa)).length;
+    const ACAO = papel === "motorista" ? { sem_carga: "Abrir", na_rua: "Pedidos", conferida: "Abrir", fechada: "Abrir" }
+      : { sem_carga: "Lançar carga", na_rua: "Conferir", conferida: "Ver", fechada: "Ver" };
     conteudo.innerHTML = `
       ${cabecalho(papel === "motorista" ? "Qual é a sua rota hoje?" : "Rotas de hoje")}
-      <ul class="lista rotas com-ic">${rotas.map((r) => `
+      <section class="faixa" aria-label="Rotas em cada etapa" id="faixa-rotas">
+        <p class="faixa-total"><span>${ic("caminhao")}Na rua agora</span> <strong>${quantas(["na_rua"])} de ${rotas.length}</strong></p>
+        <p>${quantas(["sem_carga"])} sem carga · ${quantas(["conferida", "fechada"])} com a volta conferida${quantas(["fechada"]) ? ` (${quantas(["fechada"])} com o caixa fechado)` : ""}</p>
+      </section>
+      <ul class="lista rotas com-ic com-valor com-acao">${rotas.map((r) => `
         <li><a href="#/${papel}/${r.id}">
-          ${bola("caminhao")}<strong>${esc(r.nome)}</strong>
-          <span>${esc(r.motorista)} · ${esc(r.placa)}</span>
+          ${bola("caminhao")}<strong class="nome">${esc(r.nome)}</strong>
+          <span class="acao">${ACAO[r.etapa]}</span>
+          <span>${esc(r.motorista)} · <span class="sem-quebra">${esc(r.placa)}</span></span>
           <span>${seloEtapa(r.etapa, r.pedidos ? ` · ${r.pedidos} pedido${r.pedidos > 1 ? "s" : ""}` : "")}</span>
         </a></li>`).join("")}</ul>`;
   }
@@ -363,17 +372,17 @@
     sub("conta do cliente");
     conteudo.innerHTML = `
       ${cabecalho(esc(c.nome), esc(c.rota) + (c.endereco ? " · " + esc(c.endereco) : ""))}
-      <section class="resumo" aria-label="Garrafões em comodato">
-        <div><span>${ic("garrafao")}Crystal com o cliente</span><strong id="saldo-crystal">${c.comodato.crystal}</strong></div>
-        <div><span>${ic("garrafao")}Iaiá com o cliente</span><strong id="saldo-iaia">${c.comodato.iaia}</strong></div>
-        <div class="largo"><span>${ic("relogio")}Devendo</span><strong>${reais(c.devendo_centavos)}</strong></div>
+      <section class="faixa" aria-label="Garrafões em comodato e o que deve">
+        <p class="faixa-total"><span>${ic("garrafao")}Com o cliente</span> <strong><span id="saldo-crystal">${c.comodato.crystal}</span> Crystal · <span id="saldo-iaia">${c.comodato.iaia}</span> Iaiá</strong></p>
+        <p>${ic("relogio")}${c.devendo_centavos ? `Devendo <strong>${reais(c.devendo_centavos)}</strong>` : "Não deve nada"}</p>
+        <p id="cli-pedidos">${(() => { const p = c.extrato.filter((m) => m.data); return p.length ? `${p.length} pedido${p.length > 1 ? "s" : ""} · o último em ${dataBR(p[p.length - 1].data)}` : "Nenhum pedido ainda"; })()}</p>
       </section>
-      <h2>${ic("garrafao")}Movimento dos garrafões</h2>
-      <ul class="lista extrato com-ic">${c.extrato.toReversed().map((m) => `
+      <h2 id="t-extrato" class="t-lista">Movimento dos garrafões<span class="ajuda">, o mais novo primeiro</span></h2>
+      <ul class="lista extrato com-ic com-valor" aria-labelledby="t-extrato">${c.extrato.toReversed().map((m) => `
         <li><div>
-          ${bola(m.data ? "garrafao" : "cliente")}<strong>${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
+          ${bola(m.data ? "garrafao" : "cliente")}<strong class="nome">${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
+          <span class="valor"><small>ficou com</small>${m.saldo_crystal} Crystal<br>${m.saldo_iaia} Iaiá</span>
           ${m.data ? `<span>Entregou ${m.entregue_crystal} Crystal e ${m.entregue_iaia} Iaiá · voltaram ${m.vazios_crystal} e ${m.vazios_iaia} vazios</span>` : ""}
-          <span>Ficou com ${m.saldo_crystal} Crystal e ${m.saldo_iaia} Iaiá</span>
         </div></li>`).join("")}</ul>
       <p><a class="botao" href="#/motorista/${c.rota_id}">Voltar à rota</a></p>`;
   }
@@ -409,7 +418,12 @@
         let t = 0;
         ["cheias", "baixa", "verde", "vazios"].forEach((k) => MARCAS.forEach((m) => { t += num(fv, `${k}_${m.id}`); }));
         $("#total-volta").textContent = `${milhar(t)} garrafões`;
+        const campos = [...fv.querySelectorAll(".contador input")];
+        $("#progresso-volta").textContent = `· ${campos.filter((c) => c.dataset.contado).length} de ${campos.length} campos contados`;
       };
+      // o que já foi contado e o que falta: o campo conta como contado quando a pessoa mexe nele (o zero também vale)
+      fv.addEventListener("change", (e) => { if (e.target.matches(".contador input")) { e.target.dataset.contado = "1"; somar(); } });
+      fv.addEventListener("click", (e) => { const b = e.target.closest(".menos, .mais"); if (b) { $("#" + b.dataset.alvo).dataset.contado = "1"; somar(); } });
       ligarContadores(fv, somar);
       fv.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -454,18 +468,47 @@
         ${contador("verde_" + m.id, "Avariadas — verde", 0, MAX.caminhao, "alerta")}
         ${contador("vazios_" + m.id, "Vazios", 0, MAX.caminhao, "garrafao")}
       </fieldset>`).join("")}
-      <p class="total" aria-live="polite">Contados no caminhão: <strong id="total-volta">0 garrafões</strong></p>
+      <p class="total" aria-live="polite">Contados no caminhão: <strong id="total-volta">0 garrafões</strong>
+        <span class="ajuda" id="progresso-volta">· 0 de ${MARCAS.length * 4} campos contados</span></p>
       <p id="erro-volta" class="erro" role="alert" hidden></p>
       <button class="botao primario" type="submit">${ic("prancheta")}Conferir com as vendas</button>
     </form>`;
   }
 
+  // o confronto no padrão comum: o resultado numa faixa no topo; esperado | contado | diferença lado a lado, as linhas
+  // que não batem primeiro, a diferença em palavra e ícone; embaixo, de onde vem o esperado (a carga e os pedidos)
   function telaConfronto(d) {
     const c = d.confronto;
     const dif = (n) => n === 0 ? `<span class="selo selo-pago">${ic("certo")}Bate</span>` : `<span class="selo selo-diferenca">${ic("alerta")}${n > 0 ? "Sobrando " + n : "Faltando " + -n}</span>`;
+    const curta = (n) => n === 0 ? `<span class="selo selo-pago">${ic("certo")}Bate</span>` : `<span class="selo selo-diferenca">${ic("alerta")}${n > 0 ? "Sobra " + n : "Falta " + -n}</span>`;
+    const marca = (l) => l.nome.split(" ")[0];
+    const linhas = [];
+    c.linhas.forEach((l) => {
+      linhas.push({ nome: `${marca(l)} cheias`, esp: l.esperado_cheias, cont: l.contado_cheias, dif: l.diferenca_cheias, falta: "cheia" });
+      if (l.trocadas + l.avariadas) linhas.push({ nome: `${marca(l)} avariadas`, esp: l.trocadas, cont: l.avariadas, dif: l.diferenca_avariadas, falta: "avariada",
+        carga: l.diferenca_avariadas ? 0 : l.achadas_na_carga });
+      linhas.push({ nome: `${marca(l)} vazios`, esp: l.esperado_vazios, cont: l.contado_vazios, dif: l.diferenca_vazios, falta: "vazio" });
+    });
+    const erradas = linhas.filter((x) => x.dif !== 0);
+    const ordem = erradas.concat(linhas.filter((x) => x.dif === 0)); // as que não batem primeiro
+    const resumo = erradas.length
+      ? `${erradas.length} linha${erradas.length > 1 ? "s" : ""} não bate${erradas.length > 1 ? "m" : ""}: ${erradas.map((x) => `${x.dif > 0 ? "sobrando" : "faltando"} ${Math.abs(x.dif)} ${x.nome.split(" ")[0]} ${x.falta}${Math.abs(x.dif) > 1 ? "s" : ""}`).join(", ")}.`
+      : `Tudo bate: as ${linhas.length} linhas (cheias, vazios${linhas.length > 4 ? " e avariadas" : ""} das duas marcas).`;
+    const pedidos = d.pedidos.length;
     return `
-    <section class="cartao ${c.bate ? "sucesso" : "aviso"}" aria-labelledby="t-conf">
-      <h2 id="t-conf">${ic(c.bate ? "certo" : "alerta")}${c.bate ? "A volta bate com as vendas" : "A volta não bate com as vendas"}</h2>
+    <section class="faixa${c.bate ? " bate" : " nao-bate"}" aria-labelledby="t-conf">
+      <h2 id="t-conf" class="faixa-total">${ic(c.bate ? "certo" : "alerta")}${c.bate ? "A volta bate com as vendas" : "A volta não bate com as vendas"}</h2>
+      <p id="conf-resumo">${resumo}</p>
+    </section>
+    <table class="lado-a-lado" aria-describedby="conf-resumo">
+      <caption class="so-leitor">Esperado, contado e diferença de cada linha, as que não batem primeiro</caption>
+      <thead><tr><th scope="col">Linha</th><th scope="col">Esperado</th><th scope="col">Contado</th><th scope="col">Diferença</th></tr></thead>
+      <tbody>${ordem.map((x) => `<tr class="${x.dif ? "nao-bate" : "bate"}"><th scope="row">${x.nome}</th><td>${x.esp}</td><td>${x.cont}</td><td>${curta(x.dif)}${x.carga ? `<small>+${x.carga} achada${x.carga > 1 ? "s" : ""} na carga</small>` : ""}</td></tr>`).join("")}</tbody>
+    </table>
+    <section class="de-onde" aria-labelledby="t-de-onde">
+      <h3 id="t-de-onde" class="t-lista">De onde vem o esperado</h3>
+      <p class="ajuda">A carga da manhã (${d.viagem.saida_crystal} Crystal · ${d.viagem.saida_iaia} Iaiá) menos o que foi vendido nos
+        <a href="#/motorista/${d.rota.id}">${pedidos} pedido${pedidos === 1 ? "" : "s"} do dia</a>.</p>
       ${c.linhas.map((l) => `
         <table class="confronto">
           <caption>${ic("garrafao")}${esc(l.nome)}</caption>
@@ -500,6 +543,8 @@
       else if (partes[0] === "financeiro" && !partes[1]) await window.TelasFinanceiro.lista(FS);
       else if (partes[0] === "despesas") await (partes[1] === "nova" ? window.TelasDespesas.lancar(FS, "dono") : window.TelasDespesas.aPagar(FS, "dono"));
       else if (partes[0] === "financeiro" && partes[1] === "despesas") await (partes[2] === "nova" ? window.TelasDespesas.lancar(FS, "financeiro") : window.TelasDespesas.aPagar(FS, "financeiro"));
+      else if (partes[0] === "dre") await window.TelasResultado.tela(FS, "dono");
+      else if (partes[0] === "financeiro" && partes[1] === "dre") await window.TelasResultado.tela(FS, "financeiro");
       else if (partes[0] === "pendencias") await window.TelasPendencias.tela(FS, "dono");
       else if (partes[0] === "financeiro" && partes[1] === "pendencias") await window.TelasPendencias.tela(FS, "financeiro");
       else if (partes[0] === "financeiro") await window.TelasFinanceiro.rota(FS, Number(partes[1]));

@@ -480,7 +480,7 @@ test("pendências de todas as rotas, da mais antiga, com filtro por rota e por t
 });
 
 test("a lista de rotas da saúde (loop.config.json) é a mesma que a API atende", () => {
-  require("../public/shared/caixa.js"); require("../public/shared/cobranca.js"); require("../public/shared/despesas.js");
+  require("../public/shared/caixa.js"); require("../public/shared/cobranca.js"); require("../public/shared/despesas.js"); require("../public/shared/resultado.js");
   const Dominio = require("../public/shared/dominio.js");
   const lista = require("../loop.config.json").saude.rotas.lista;
   // cada rota da API vira o caminho com ":id" no lugar do número, como está na lista

@@ -63,6 +63,30 @@
    "apoio": "nenhum (dono: funcionalidades primeiro)",
    "item": "DRE do mês (pedido do dono)",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-17T12:56:12.056Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, loop verificar",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-17T12:57:53.915Z",
+   "tipo": "passo",
+   "texto": "Passo 2: DRE do mês — public/shared/resultado.js, API e demonstração de 2 meses",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-17T13:12:41.329Z",
+   "tipo": "passo",
+   "texto": "Passo 2: DRE pronta e testada; verificar antes do polimento do designer",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-17T13:18:33.865Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar e portão (Dev + Designer)",
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -76,5 +100,5 @@
   }
  ],
  "id": "2026-12-17T12:42:09.588Z",
- "atualizado": "2026-12-17T12:55:47.357Z"
+ "atualizado": "2026-12-17T13:18:33.865Z"
 }
