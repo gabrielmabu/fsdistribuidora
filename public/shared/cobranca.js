@@ -8,7 +8,7 @@
 (function (raiz) {
   "use strict";
   const Dominio = typeof module !== "undefined" && module.exports ? require("./dominio.js") : raiz.Dominio;
-  const { Recusa, dataValida, rotaOuRecusa, lancarPedido, pedidoPorId, contaDoCliente } = Dominio.interno;
+  const { Recusa, autor, dataValida, rotaOuRecusa, lancarPedido, pedidoPorId, contaDoCliente } = Dominio.interno;
 
   const FORMAS = ["dinheiro", "pix"];
   const QUEM = ["dono", "financeiro"];
@@ -56,7 +56,7 @@
   }
 
   // o cliente pagou depois (tudo ou uma parte, em dinheiro ou pix): baixa o saldo dele; quitado, o pedido vira pago
-  function receber(db, id, c) {
+  function receber(db, id, c, quem) {
     const p = pedidoOuRecusa(db, id);
     if (p.situacao === "a_confirmar") throw new Recusa("Esse pedido foi pago no pix e só falta confirmar: toque em \"Confirmar pix\".", 409);
     if (p.saldo_centavos <= 0) throw new Recusa("Esse pedido já está pago: não há nada a receber.", 409);
@@ -68,19 +68,19 @@
     const observacao = String(c.observacao || "").trim();
     if (observacao.length > 140) throw new Recusa("A observação passou de 140 letras: abrevie.");
     const data = dataValida(c.data);
-    db.run("INSERT INTO recebimentos (pedido_id, valor_centavos, forma, quem, observacao, data, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      [p.id, valor, forma, quemValido(c.quem), observacao, data, new Date().toISOString()]);
+    db.run("INSERT INTO recebimentos (pedido_id, valor_centavos, forma, quem, observacao, data, criado_em, quem_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      [p.id, valor, forma, quemValido(c.quem != null ? c.quem : quem && quem.papel), observacao, data, new Date().toISOString(), autor()]);
     const saldo = p.saldo_centavos - valor;
     db.run("UPDATE pedidos SET situacao = ? WHERE id = ?", [saldo === 0 ? "pago" : "parcial", p.id]);
     return { pedido: pedidoPorId(db, p.id), saldo_centavos: saldo, cliente: contaDoCliente(db, p.cliente_id) };
   }
 
   // o pix caiu na conta: o pedido sai das pendências (o valor já estava no pix do dia da rota)
-  function confirmarPix(db, id, c) {
+  function confirmarPix(db, id, c, quem) {
     const p = pedidoOuRecusa(db, id);
     if (p.situacao !== "a_confirmar") throw new Recusa("Esse pedido não tem pix esperando confirmação.", 409);
-    db.run("INSERT INTO recebimentos (pedido_id, valor_centavos, forma, quem, observacao, data, criado_em) VALUES (?, ?, 'pix_confirmado', ?, '', ?, ?)",
-      [p.id, p.recebido_centavos, quemValido(c.quem), dataValida(c.data), new Date().toISOString()]);
+    db.run("INSERT INTO recebimentos (pedido_id, valor_centavos, forma, quem, observacao, data, criado_em, quem_id) VALUES (?, ?, 'pix_confirmado', ?, '', ?, ?, ?)",
+      [p.id, p.recebido_centavos, quemValido(c.quem != null ? c.quem : quem && quem.papel), dataValida(c.data), new Date().toISOString(), autor()]);
     db.run("UPDATE pedidos SET situacao = 'pago' WHERE id = ?", [p.id]);
     return { pedido: pedidoPorId(db, p.id) };
   }
@@ -103,8 +103,8 @@
     semear,
     rotas: [
       ["GET", /^\/api\/pendencias$/, (db, m, q) => pendencias(db, q)],
-      ["POST", /^\/api\/pedidos\/(\d+)\/recebimento$/, (db, m, q, c) => receber(db, m[1], c)],
-      ["POST", /^\/api\/pedidos\/(\d+)\/confirmar-pix$/, (db, m, q, c) => confirmarPix(db, m[1], c)],
+      ["POST", /^\/api\/pedidos\/(\d+)\/recebimento$/, (db, m, q, c, quem) => receber(db, m[1], c, quem)],
+      ["POST", /^\/api\/pedidos\/(\d+)\/confirmar-pix$/, (db, m, q, c, quem) => confirmarPix(db, m[1], c, quem)],
     ],
   });
   if (typeof module !== "undefined" && module.exports) module.exports = Dominio;

@@ -12,7 +12,7 @@
 (function (raiz) {
   "use strict";
   const Dominio = typeof module !== "undefined" && module.exports ? require("./dominio.js") : raiz.Dominio;
-  const { Recusa, dataValida, rotaOuRecusa } = Dominio.interno;
+  const { Recusa, autor, dataValida, rotaOuRecusa } = Dominio.interno;
 
   // a categoria decide o tipo: é o tipo que a DRE separa (mercadoria → margem; variável; fixa)
   const CATEGORIAS = [
@@ -99,8 +99,8 @@
     const daEmpresa = c.rota_id === undefined || c.rota_id === null || c.rota_id === "" || c.rota_id === "empresa";
     const rotaId = daEmpresa ? null : rotaOuRecusa(db, c.rota_id).id;
     const recorrente = c.recorrente === true || c.recorrente === "1" || c.recorrente === 1 || c.recorrente === "sim";
-    db.run(`INSERT INTO despesas (descricao, categoria, tipo, valor_centavos, vencimento, rota_id, recorrente, criado_em)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [descricao, cat.id, cat.tipo, valor, vencimento, rotaId, recorrente ? 1 : 0, new Date().toISOString()]);
+    db.run(`INSERT INTO despesas (descricao, categoria, tipo, valor_centavos, vencimento, rota_id, recorrente, criado_em, quem_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, [descricao, cat.id, cat.tipo, valor, vencimento, rotaId, recorrente ? 1 : 0, new Date().toISOString(), autor()]);
     const id = db.get("SELECT MAX(id) AS id FROM despesas").id;
     if (recorrente) {
       db.run("UPDATE despesas SET origem_id = id WHERE id = ?", [id]);
@@ -117,7 +117,7 @@
     if (d.paga_em) throw new Recusa(`Essa despesa já foi paga em ${d.paga_em.split("-").reverse().join("/")}.`, 409);
     const data = dataValida(c.data);
     if (!dataReal(data)) throw new Recusa("Esse dia de pagamento não existe no calendário: confira.");
-    db.run("UPDATE despesas SET paga_em = ? WHERE id = ?", [data, d.id]);
+    db.run("UPDATE despesas SET paga_em = ?, paga_quem_id = ? WHERE id = ?", [data, autor(), d.id]);
     return { despesa: vestir(despesaPorId(db, d.id)) };
   }
 
@@ -181,6 +181,7 @@
   Dominio.Despesas = { CATEGORIAS, TIPOS, gerarRecorrentes, doPeriodo, somarDias, mesSeguinte };
   Dominio.estender({
     esquema: ESQUEMA,
+    colunas: [["despesas", "quem_id", "INTEGER"], ["despesas", "paga_quem_id", "INTEGER"]],
     semear,
     rotas: [
       ["GET", /^\/api\/despesas$/, (db, m, q) => aPagar(db, q)],

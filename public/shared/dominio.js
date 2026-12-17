@@ -47,6 +47,9 @@
   CREATE TABLE IF NOT EXISTS recebimentos (
     id INTEGER PRIMARY KEY, pedido_id INTEGER NOT NULL REFERENCES pedidos(id), valor_centavos INTEGER NOT NULL,
     forma TEXT NOT NULL, quem TEXT NOT NULL, observacao TEXT NOT NULL DEFAULT '', data TEXT NOT NULL, criado_em TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS pessoas (
+    id INTEGER PRIMARY KEY, nome TEXT NOT NULL, papel TEXT NOT NULL, rota_id INTEGER REFERENCES rotas(id),
+    pin_hash TEXT NOT NULL DEFAULT '', ativo INTEGER NOT NULL DEFAULT 1, criado_em TEXT NOT NULL DEFAULT '');
   `;
 
   // ── dados ──────────────────────────────────────────────────────────────────────────
@@ -57,10 +60,19 @@
     db.exec(ESQUEMA);
     // as tabelas dos módulos (despesas…): CREATE TABLE IF NOT EXISTS, então o banco antigo ganha a tabela ao abrir
     EXTENSOES.forEach((x) => { if (x.esquema) db.exec(x.esquema); });
-    const tem = db.all("PRAGMA table_info(pedidos)").map((c) => c.name);
-    TROCAS.filter((col) => !tem.includes(col))
-      .forEach((col) => db.exec(`ALTER TABLE pedidos ADD COLUMN ${col} INTEGER NOT NULL DEFAULT 0`));
+    // as colunas que entraram depois (a troca de avariada, quem lançou…): o banco que já existia ganha aqui
+    const colunas = TROCAS.map((col) => ["pedidos", col, "INTEGER NOT NULL DEFAULT 0"]);
+    EXTENSOES.forEach((x) => (x.colunas || []).forEach((c) => colunas.push(c)));
+    const tem = {};
+    colunas.forEach(([tabela, col, tipo]) => {
+      tem[tabela] = tem[tabela] || db.all(`PRAGMA table_info(${tabela})`).map((c) => c.name);
+      if (!tem[tabela].includes(col)) { db.exec(`ALTER TABLE ${tabela} ADD COLUMN ${col} ${tipo}`); tem[tabela].push(col); }
+    });
   }
+
+  // quem está fazendo a chamada (a pessoa que entrou com o PIN): cada lançamento guarda o id dela em quem_id
+  let quemAgora = null;
+  const autor = () => (quemAgora ? quemAgora.id : null);
 
   function hojeLocal(agora) {
     const d = agora ? new Date(agora) : new Date();
@@ -194,7 +206,7 @@
     if (crystal + iaia > MAX_CAMINHAO) throw new Recusa(`A carga somou ${milhar(crystal + iaia)} águas: passa de ${milhar(MAX_CAMINHAO)}, mais do que cabe num caminhão. Confira os números.`);
     const v = viagemDoDia(db, rotaId, data, true);
     if (v.conferida_em) throw new Recusa("Essa rota já foi conferida na volta: a carga da manhã não pode mais mudar.", 409);
-    db.run("UPDATE viagens SET placa = ?, saida_crystal = ?, saida_iaia = ?, carga_conferida = 1 WHERE id = ?", [placa, crystal, iaia, v.id]);
+    db.run("UPDATE viagens SET placa = ?, saida_crystal = ?, saida_iaia = ?, carga_conferida = 1, carga_quem_id = ? WHERE id = ?", [placa, crystal, iaia, autor(), v.id]);
     return db.get("SELECT * FROM viagens WHERE id = ?", [v.id]);
   }
 
@@ -243,8 +255,8 @@
     }
     const criado = new Date().toISOString();
     db.run(`INSERT INTO pedidos (viagem_id, cliente_id, crystal, iaia, vazios_crystal, vazios_iaia, ${TROCAS.join(", ")},
-              total_centavos, recebido_centavos, forma, situacao, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [v.id, cliente.id, q.crystal, q.iaia, q.vazios_crystal, q.vazios_iaia, ...TROCAS.map((k) => q[k]), total, recebido, forma, situacao, criado]);
+              total_centavos, recebido_centavos, forma, situacao, criado_em, quem_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [v.id, cliente.id, q.crystal, q.iaia, q.vazios_crystal, q.vazios_iaia, ...TROCAS.map((k) => q[k]), total, recebido, forma, situacao, criado, autor()]);
     const id = db.get("SELECT MAX(id) AS id FROM pedidos").id;
     return { pedido: pedidoPorId(db, id), cliente: contaDoCliente(db, cliente.id) };
   }
@@ -279,6 +291,14 @@
         saldo_crystal: saldo.crystal, saldo_iaia: saldo.iaia, situacao: m.situacao });
     });
     return { id: c.id, nome: c.nome, endereco: c.endereco, rota_id: c.rota_id, rota: c.rota, comodato: saldo, devendo_centavos: devendo, extrato };
+  }
+
+  // o nome de quem lançou (as regras das pessoas e do PIN moram em public/shared/acesso.js)
+  const QUEM_NOME = (col) => `(SELECT nome FROM pessoas WHERE id = ${col})`;
+  function nomeDe(db, id) {
+    if (id == null) return null;
+    const p = db.get("SELECT nome FROM pessoas WHERE id = ?", [id]);
+    return p ? p.nome : null;
   }
 
   function somaVendas(db, viagemId) {
@@ -337,9 +357,9 @@
     const naVolta = Object.keys(n).reduce((t, k) => t + n[k], 0);
     if (naVolta > MAX_CAMINHAO) throw new Recusa(`A volta somou ${milhar(naVolta)} garrafões entre cheias, avariadas e vazios: passa de ${milhar(MAX_CAMINHAO)}, mais do que cabe num caminhão. Confira os números.`);
     db.run(`UPDATE viagens SET volta_cheias_crystal = ?, volta_cheias_iaia = ?, volta_baixa_crystal = ?, volta_baixa_iaia = ?,
-      volta_verde_crystal = ?, volta_verde_iaia = ?, volta_vazios_crystal = ?, volta_vazios_iaia = ?, conferida_em = ? WHERE id = ?`,
+      volta_verde_crystal = ?, volta_verde_iaia = ?, volta_vazios_crystal = ?, volta_vazios_iaia = ?, conferida_em = ?, conferida_quem_id = ? WHERE id = ?`,
       [n.volta_cheias_crystal, n.volta_cheias_iaia, n.volta_baixa_crystal, n.volta_baixa_iaia, n.volta_verde_crystal, n.volta_verde_iaia,
-        n.volta_vazios_crystal, n.volta_vazios_iaia, new Date().toISOString(), v.id]);
+        n.volta_vazios_crystal, n.volta_vazios_iaia, new Date().toISOString(), autor(), v.id]);
     return diaDaRota(db, rotaId, data);
   }
 
@@ -349,10 +369,10 @@
     const v = viagemDoDia(db, rota.id, data, false);
     const clientes = db.all("SELECT id, nome, endereco FROM clientes WHERE rota_id = ? ORDER BY nome", [rota.id]);
     if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, confronto: null, fechamento: null };
-    const pedidos = db.all(`SELECT p.*, c.nome AS cliente FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
+    const pedidos = db.all(`SELECT p.*, c.nome AS cliente, ${QUEM_NOME("p.quem_id")} AS quem FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
       WHERE p.viagem_id = ? ORDER BY p.id DESC`, [v.id]);
     const s = somaVendas(db, v.id);
-    const vales = db.all("SELECT * FROM vales WHERE viagem_id = ? ORDER BY id DESC", [v.id]);
+    const vales = db.all(`SELECT vl.*, ${QUEM_NOME("vl.quem_id")} AS quem FROM vales vl WHERE viagem_id = ? ORDER BY id DESC`, [v.id]);
     const valesCentavos = vales.reduce((t, x) => t + x.valor_centavos, 0);
     const resumo = Object.assign({}, s, {
       // no caminhão: as boas que sobraram (a boa que saiu numa troca não está mais na carga)
@@ -360,7 +380,9 @@
       trocadas_crystal: trocadas(s, "crystal"), trocadas_iaia: trocadas(s, "iaia"),
       vales_centavos: valesCentavos, dinheiro_a_entregar_centavos: s.dinheiro_centavos - valesCentavos,
     });
-    return { rota, data, viagem: v, pedidos, vales, clientes, resumo, confronto: confronto(v, s), fechamento: fechamentoDa(db, v.id) };
+    const f = fechamentoDa(db, v.id);
+    const viagem = Object.assign({}, v, { carga_quem: nomeDe(db, v.carga_quem_id), conferida_quem: nomeDe(db, v.conferida_quem_id) });
+    return { rota, data, viagem, pedidos, vales, clientes, resumo, confronto: confronto(v, s), fechamento: f && Object.assign({}, f, { quem: nomeDe(db, f.quem_id) }) };
   }
 
   function listarRotas(db, dataPedida) {
@@ -381,9 +403,9 @@
     if (nome.length < 2) throw new Recusa("Escreva o nome do cliente (pelo menos 2 letras).");
     if (nome.length > 80) throw new Recusa("O nome do cliente passou de 80 letras: abrevie.");
     rotaOuRecusa(db, c.rota_id);
-    db.run("INSERT INTO clientes (nome, rota_id, endereco, telefone, comodato_inicial_crystal, comodato_inicial_iaia) VALUES (?, ?, ?, ?, ?, ?)",
+    db.run("INSERT INTO clientes (nome, rota_id, endereco, telefone, comodato_inicial_crystal, comodato_inicial_iaia, quem_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
       [nome, Number(c.rota_id), String(c.endereco || "").trim().slice(0, 160), String(c.telefone || "").trim().slice(0, 30),
-        inteiro(c.comodato_crystal, "Garrafões Crystal com o cliente", MAX_COMODATO), inteiro(c.comodato_iaia, "Garrafões Iaiá com o cliente", MAX_COMODATO)]);
+        inteiro(c.comodato_crystal, "Garrafões Crystal com o cliente", MAX_COMODATO), inteiro(c.comodato_iaia, "Garrafões Iaiá com o cliente", MAX_COMODATO), autor()]);
     const id = db.get("SELECT MAX(id) AS id FROM clientes").id;
     return contaDoCliente(db, id);
   }
@@ -402,18 +424,26 @@
     ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
   ];
 
-  function atender(db, metodo, url, corpo) {
+  // sessao: { pessoa_id } de quem entrou com o PIN (o servidor acha pelo token; a demonstração e a planilha guardam no
+  // aparelho). O acesso (public/shared/acesso.js) lê a pessoa de novo e diz se ela pode; sem o módulo, tudo é aberto.
+  function atender(db, metodo, url, corpo, sessao) {
     const [caminho, busca] = String(url).split("?");
     const q = {};
     new URLSearchParams(busca || "").forEach((v, k) => { q[k] = v; });
+    const acesso = EXTENSOES.find((x) => x.acesso);
     for (const [met, padrao, fazer, status] of ROTAS_API) {
       const m = caminho.match(padrao);
       if (!m || met !== metodo) continue;
-      try { return { status: status || 200, corpo: fazer(db, m, q, corpo || {}) }; }
-      catch (e) {
+      try {
+        const quem = acesso ? acesso.acesso.resolver(db, sessao) : null;
+        const recusa = acesso && acesso.acesso.autorizar(db, quem, metodo, caminho, m, corpo || {});
+        if (recusa) return recusa;
+        quemAgora = quem;
+        return { status: status || 200, corpo: fazer(db, m, q, corpo || {}, quem) };
+      } catch (e) {
         if (e instanceof Recusa) return { status: e.status, corpo: { erro: e.message } };
         return { status: 500, corpo: { erro: "Algo deu errado do nosso lado. Tente de novo em instantes." } };
-      }
+      } finally { quemAgora = null; }
     }
     return { status: 404, corpo: { erro: "Esse endereço não existe na F.S. Distribuidora." } };
   }
@@ -425,6 +455,6 @@
   const Dominio = { MARCAS, MAX_CAMINHAO, MAX_PEDIDO, ESQUEMA, preparar, semear, atender, hojeLocal, estender,
     rotasDaApi: ROTAS_API.map((r) => r[0] + " " + r[1].source),
     // as peças que os módulos usam: as mesmas regras, sem copiar
-    interno: { Recusa, dataValida, rotaOuRecusa, viagemDoDia, lancarPedido, pedidoPorId, contaDoCliente, diaDaRota, caixaAberto, fechamentoDa } };
+    interno: { Recusa, autor, QUEM_NOME, nomeDe, dataValida, rotaOuRecusa, viagemDoDia, lancarPedido, pedidoPorId, contaDoCliente, diaDaRota, caixaAberto, fechamentoDa } };
   if (typeof module !== "undefined" && module.exports) module.exports = Dominio; else raiz.Dominio = Dominio;
 })(typeof self !== "undefined" ? self : this);

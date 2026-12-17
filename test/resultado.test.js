@@ -12,8 +12,11 @@ async function subir() {
   const app = criarApp({ banco: ":memory:", demo: true, data: HOJE });
   const srv = await new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
   const base = `http://localhost:${srv.address().port}`;
+  // o acesso por PIN: os testes da API entram como o dono da demonstração (vê e lança tudo)
+  const token = (await (await fetch(base + "/api/entrar", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pin: "1212" }) })).json()).token;
   const chamar = async (metodo, url, corpo) => {
-    const r = await fetch(base + url, { method: metodo, headers: { "Content-Type": "application/json" }, body: corpo ? JSON.stringify(corpo) : undefined });
+    const r = await fetch(base + url, { method: metodo, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: corpo ? JSON.stringify(corpo) : undefined });
     return { status: r.status, corpo: await r.json() };
   };
   return { chamar, fechar: () => srv.close() };

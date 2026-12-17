@@ -10,6 +10,7 @@ const { criarApp } = require("../server.js");
 const despesas = require("./e2e-despesas.js");
 const resultado = require("./e2e-resultado.js");
 const desempenho = require("./e2e-desempenho.js");
+const acesso = require("./e2e-acesso.js");
 
 let falhas = 0;
 function conferir(nome, ok) {
@@ -145,6 +146,7 @@ async function toqueNoIcone(pagina, base) {
   await pagina.goto(base + "/#/motorista/2");
   await pagina.waitForSelector("#form-pedido");
   await pagina.locator('#form-pedido label:has(input[value="pix"]) svg.ic').click();
+  await pagina.click("#abrir-vale");
   await pagina.locator('#form-vale label:has(input[value="almoco"]) svg.ic').click();
   const r = await pagina.evaluate(() => ({ pix: document.querySelector('#form-pedido input[value="pix"]').checked,
     almoco: document.querySelector('#form-vale input[value="almoco"]').checked }));
@@ -154,7 +156,8 @@ async function toqueNoIcone(pagina, base) {
 
 async function lancarVale(pagina, base) {
   await pagina.goto(base + "/#/motorista/1");
-  await pagina.waitForSelector("#form-vale");
+  await pagina.waitForSelector("#abrir-vale");
+  await pagina.click("#abrir-vale"); // o vale é a ação secundária: abre com um toque
   const vista = { antes: await pagina.textContent("#r-entregar"), valesAntes: await pagina.locator(".vales li").count() };
   await pagina.check("input[name=tipo_vale][value=combustivel]");
   await pagina.fill("#valor-vale", "50,00");
@@ -306,6 +309,7 @@ async function tarefaPedido(pagina, base, rotulo) {
   const srv = await ouvir(criarApp({ banco: ":memory:", demo: true }));
   const base = `http://localhost:${srv.address().port}`;
   try {
+    await acesso(pagina, base, conferir, "servidor");
     await pagina.goto(base + "/");
     conferir("início mostra os papéis motorista, conferente, financeiro e dono", (await pagina.locator(".papel").count()) === 4
       && (await pagina.textContent(".papeis")).includes("Financeiro") && (await pagina.textContent(".papeis")).includes("Dono"));
@@ -439,6 +443,7 @@ async function tarefaPedido(pagina, base, rotulo) {
   conferir("demonstração: a página de endereço perdido diz F.S. Distribuidora", pagina404.includes("Abrindo a F.S. Distribuidora") && !pagina404.includes("Vai e Volta"));
   conferir("demonstração leva a logo, o ícone e o conjunto de ícones em SVG", ["logo.svg", "icone.svg", "icones.svg", "ramo.svg"].every((f) => require("node:fs").existsSync(path.join(pasta, f))));
   try {
+    await acesso(pagina, `http://localhost:${srv2.address().port}/app`, conferir, "demonstração");
     await conferirMarca(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
     await conferirIcones(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");
     await conferirRamo(pagina, `http://localhost:${srv2.address().port}/app`, "demonstração");

@@ -10,6 +10,8 @@ require("./public/shared/cobranca.js");
 require("./public/shared/despesas.js");
 require("./public/shared/resultado.js");
 require("./public/shared/desempenho.js");
+require("./public/shared/acesso.js");
+const { randomBytes } = require("node:crypto");
 
 function abrirBanco(arquivo) {
   const bruto = new DatabaseSync(arquivo || ":memory:");
@@ -31,8 +33,19 @@ function criarApp(opcoes = {}) {
   const app = express();
   try { require("./loop/painel").montar(app, { raiz: __dirname }); } catch (e) { /* o painel do loop é opcional */ }
   app.use(express.json({ limit: "2mb" }));
+  // quem entrou com o PIN ganha um token (o aparelho guarda e manda em "Authorization: Bearer …"); o token só diz QUEM
+  // é — o que a pessoa pode, o domínio decide a cada chamada (public/shared/acesso.js), lendo a pessoa de novo
+  const sessoes = new Map();
   const atender = (req, res) => {
-    const r = Dominio.atender(db, req.method, req.originalUrl, req.body);
+    const token = String(req.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    if (req.method === "POST" && req.path === "/sair") { sessoes.delete(token); return res.json({ ok: true }); }
+    const sessao = sessoes.get(token) || null;
+    const r = Dominio.atender(db, req.method, req.originalUrl, req.body, sessao);
+    if (r.status < 300 && req.method === "POST" && /^\/(entrar|primeiro-acesso)$/.test(req.path) && r.corpo.pessoa) {
+      const novo = randomBytes(24).toString("base64url");
+      sessoes.set(novo, { pessoa_id: r.corpo.pessoa.id });
+      r.corpo = Object.assign({ token: novo }, r.corpo);
+    }
     res.status(r.status).json(r.corpo);
   };
   // a API inteira passa por um despachante só: as regras e as rotas moram em public/shared/ (as mesmas da demonstração);

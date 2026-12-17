@@ -7,7 +7,7 @@
 (function (raiz) {
   "use strict";
   const Dominio = typeof module !== "undefined" && module.exports ? require("./dominio.js") : raiz.Dominio;
-  const { Recusa, dataValida, rotaOuRecusa, viagemDoDia, diaDaRota, caixaAberto, fechamentoDa } = Dominio.interno;
+  const { Recusa, autor, dataValida, rotaOuRecusa, viagemDoDia, diaDaRota, caixaAberto, fechamentoDa } = Dominio.interno;
 
   // o vale do motorista: gasto da rota pago com o dinheiro recebido, abatido do que ele entrega no caixa
   const TIPOS_VALE = [
@@ -43,8 +43,8 @@
     // o vale é dinheiro, não carga: depois da conferência da volta ele ainda entra; quem fecha o caixa é o financeiro
     const v = viagemDoDia(db, Number(rotaId), data, true);
     caixaAberto(db, v, "vale");
-    db.run("INSERT INTO vales (viagem_id, tipo, valor_centavos, foto, observacao, criado_em) VALUES (?, ?, ?, ?, ?, ?)",
-      [v.id, tipo.id, valor, foto, observacao, new Date().toISOString()]);
+    db.run("INSERT INTO vales (viagem_id, tipo, valor_centavos, foto, observacao, criado_em, quem_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [v.id, tipo.id, valor, foto, observacao, new Date().toISOString(), autor()]);
     const id = db.get("SELECT MAX(id) AS id FROM vales").id;
     return { vale: db.get("SELECT * FROM vales WHERE id = ?", [id]), dia: diaDaRota(db, rotaId, data) };
   }
@@ -64,9 +64,9 @@
     if (contado > CAIXA_MAX_CENTAVOS) throw new Recusa("O dinheiro contado passou de R$ 100.000,00: confira o valor digitado.");
     const observacao = observacaoValida(c.observacao);
     const r = diaDaRota(db, rotaId, data).resumo;
-    db.run(`INSERT INTO fechamentos (viagem_id, dinheiro_centavos, vales_centavos, esperado_centavos, contado_centavos, diferenca_centavos, observacao, fechado_em)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [v.id, r.dinheiro_centavos, r.vales_centavos, r.dinheiro_a_entregar_centavos, contado,
-      contado - r.dinheiro_a_entregar_centavos, observacao, new Date().toISOString()]);
+    db.run(`INSERT INTO fechamentos (viagem_id, dinheiro_centavos, vales_centavos, esperado_centavos, contado_centavos, diferenca_centavos, observacao, fechado_em, quem_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, [v.id, r.dinheiro_centavos, r.vales_centavos, r.dinheiro_a_entregar_centavos, contado,
+      contado - r.dinheiro_a_entregar_centavos, observacao, new Date().toISOString(), autor()]);
     return diaDaRota(db, rotaId, data);
   }
 

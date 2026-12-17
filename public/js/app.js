@@ -37,6 +37,7 @@
   function sub(t) { $("#topo-sub").textContent = t; }
   function erroNaTela(e) {
     conteudo.innerHTML = `<section class="cartao aviso" role="alert"><h1>Não deu pra abrir</h1><p>${esc(e.message)}</p><p><a class="botao" href="#/">Voltar ao início</a></p></section>`;
+    document.body.dataset.pronto = location.hash || "#/";
   }
 
   // os tetos por campo (os mesmos da API): o caminhão leva ~700 águas, até 1.500; um pedido é a porta de um cliente
@@ -69,25 +70,6 @@
     if (aoMudar) raiz.addEventListener("input", aoMudar);
   }
   const num = (form, nome) => parseInt(form.elements[nome] && form.elements[nome].value, 10) || 0;
-
-  // ── início ──────────────────────────────────────────────────────────────────────
-  function inicio() {
-    sub("distribuidora de água");
-    conteudo.innerHTML = `
-      <section class="capa" aria-label="F.S. Distribuidora">
-        <img src="logo.svg" alt="F.S. Distribuidora" width="360" height="266">
-        ${ramo("boas-vindas")}
-        <p id="o-que-e">O sistema da F.S. Distribuidora pra quem toca as 7 rotas de água Crystal e Iaiá 20L: motorista, conferente de carga, financeiro e dono acompanham vendas, garrafões em comodato, vales e o caixa de cada rota.</p>
-      </section>
-      <h1>Quem está usando?</h1>
-      <p class="apoio">Escolha o seu papel pra ver só o que é seu.</p>
-      <nav class="papeis" aria-label="Papéis">
-        <a class="papel" href="#/motorista">${bola("caminhao")}<strong>Motorista</strong><span>Lançar pedidos, vazios recolhidos, pagamento e vales</span></a>
-        <a class="papel" href="#/conferente">${bola("prancheta")}<strong>Conferente de carga</strong><span>Carga da manhã e conferência da volta</span></a>
-        <a class="papel" href="#/financeiro">${bola("dinheiro")}<strong>Financeiro</strong><span>Fechamento do caixa de cada rota, as pendências a receber, as despesas a pagar e a DRE do mês</span></a>
-        <a class="papel" href="#/pendencias">${bola("dono")}<strong>Dono</strong><span>O lucro do mês na DRE, o desempenho das rotas e dos clientes, quem cobrar e as despesas a pagar</span></a>
-      </nav>`;
-  }
 
   async function escolherRota(papel) {
     sub(papel === "motorista" ? "motorista" : "conferente de carga");
@@ -138,7 +120,8 @@
         <h2 id="t-vales">${ic("recibo")}Vales do dia</h2>
         <p class="apoio">Gasto da rota pago com o dinheiro recebido. Sai do dinheiro a entregar, com a foto do comprovante.</p>
         ${d.vales.length ? `<ul class="lista vales">${d.vales.map(linhaVale).join("")}</ul>` : vazio("Nenhum vale lançado hoje.")}
-        ${d.fechamento ? `<div class="cartao respiro" id="caixa-fechado">${ramo("pequeno")}<p>O financeiro já fechou o caixa desta rota: não entra mais vale hoje. Bom descanso!</p></div>` : formVale()}
+        ${d.fechamento ? `<div class="cartao respiro" id="caixa-fechado">${ramo("pequeno")}<p>O financeiro já fechou o caixa desta rota: não entra mais vale hoje. Bom descanso!</p></div>`
+          : `<details class="lancar-vale" id="lancar-vale"><summary class="botao" id="abrir-vale">${ic("recibo")}Novo vale</summary>${formVale()}</details>`}
       </section>`;
     if (!conferida) ligarPedido(d);
     if (!d.fechamento) ligarVale(d);
@@ -155,16 +138,15 @@
         <ul class="lista pedidos com-ic com-valor">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
   }
 
+  // um pedido por linha: o nome, a quantidade e o valor à direita; embaixo, numa linha só, a situação (e a troca, se houve)
   function linhaPedido(p) {
-    const ent = [p.crystal && `${p.crystal} Crystal`, p.iaia && `${p.iaia} Iaiá`].filter(Boolean).join(" + ") || "Sem água";
-    const vaz = [p.vazios_crystal && `${p.vazios_crystal} Crystal`, p.vazios_iaia && `${p.vazios_iaia} Iaiá`].filter(Boolean).join(" + ") || "nenhum";
-    // o ícone da situação na frente, o valor à direita e a situação em palavras embaixo (sem faixa colorida)
+    const ent = [p.crystal && `${p.crystal} Crystal`, p.iaia && `${p.iaia} Iaiá`].filter(Boolean).join(" + ") || "Só vazios";
+    const vaz = p.vazios_crystal + p.vazios_iaia;
     return `<li><a href="#/cliente/${p.cliente_id}">
       ${bola(SIT_IC[p.situacao] || "relogio")}<strong class="nome">${esc(p.cliente)}</strong>
       <span class="valor">${reais(p.total_centavos)}</span>
-      <span>Entregou ${ent} · vazios: ${vaz}</span>
+      <span>${ent}${vaz ? ` · ${vaz} vazio${vaz > 1 ? "s" : ""}` : ""} · <span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
       ${textoTroca(p) ? `<span>Trocou avariada: ${textoTroca(p)}</span>` : ""}
-      <span><span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
     </a></li>`;
   }
 
@@ -181,7 +163,7 @@
   function formVale() {
     return `
     <form id="form-vale" class="cartao" aria-labelledby="t-novo-vale" novalidate>
-      <h3 id="t-novo-vale">${ic("recibo")}Lançar vale</h3>
+      <h3 id="t-novo-vale" class="so-leitor">Lançar vale</h3>
       <fieldset><legend>Tipo do vale</legend>
         <div class="opcoes">${TIPOS_VALE.map((t) => `<label><input type="radio" name="tipo_vale" value="${t.id}"> ${ic(t.id)}${t.nome}</label>`).join("")}</div>
       </fieldset>
@@ -190,8 +172,9 @@
         <input id="valor-vale" name="valor_vale" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
       </div>
       <div class="campo">
-        <label for="foto-vale">${ic("camera")}Foto do comprovante <span aria-hidden="true">*</span></label>
-        <input id="foto-vale" name="foto_vale" type="file" accept="image/*" capture="environment" required aria-describedby="ajuda-foto">
+        <span class="rotulo" id="r-foto">Foto do comprovante <span aria-hidden="true">*</span></span>
+        <input id="foto-vale" class="arquivo-oculto" name="foto_vale" type="file" accept="image/*" capture="environment" required aria-labelledby="r-foto rf-acao" aria-describedby="ajuda-foto">
+        <label for="foto-vale" class="botao foto" id="rf-acao">${ic("camera")}<span id="foto-texto">Tirar foto do comprovante</span></label>
         <span id="ajuda-foto" class="ajuda">Tire a foto do cupom ou da nota. O app diminui a foto antes de enviar.</span>
         <img id="previa-vale" class="previa" alt="Prévia da foto do comprovante" hidden>
       </div>
@@ -200,7 +183,7 @@
         <input id="obs-vale" name="obs_vale" maxlength="140" autocomplete="off" placeholder="Ex.: posto da saída da cidade">
       </div>
       <p id="erro-vale" class="erro" role="alert" hidden></p>
-      <button type="submit" class="botao primario">${ic("recibo")}Lançar vale</button>
+      <button type="submit" class="botao secundario">${ic("recibo")}Lançar vale</button>
     </form>`;
   }
 
@@ -235,7 +218,7 @@
       foto = null; previa.hidden = true;
       const arq = campoFoto.files && campoFoto.files[0];
       if (!arq) return;
-      try { foto = await reduzirFoto(arq); previa.src = foto; previa.hidden = false; }
+      try { foto = await reduzirFoto(arq); previa.src = foto; previa.hidden = false; $("#foto-texto").textContent = "Tirar outra foto"; }
       catch (ex) { mostrar(ex.message, campoFoto); }
     });
     form.addEventListener("submit", async (e) => {
@@ -259,6 +242,7 @@
     return `
     <form id="form-pedido" class="cartao" aria-labelledby="t-novo" novalidate>
       <h2 id="t-novo">Novo pedido</h2>
+      <p class="apoio etapa" id="etapa-pedido" aria-live="polite"></p>
       <div class="campo">
         <label for="cliente">${ic("cliente")}Cliente <span aria-hidden="true">*</span></label>
         <select id="cliente" name="cliente_id" required>
@@ -313,6 +297,13 @@
     };
     ligarContadores(form, atualizar);
     form.addEventListener("change", atualizar);
+    // o cabeçalho do pedido diz de quem é e em que etapa está: escolher o cliente, as águas, o pagamento
+    const titulo = () => {
+      const op = form.elements.cliente_id.selectedOptions[0];
+      $("#t-novo").innerHTML = form.elements.cliente_id.value ? `Pedido de ${esc(op.textContent)}` : "Novo pedido";
+      $("#etapa-pedido").textContent = form.elements.cliente_id.value ? "Agora: as águas, os vazios e o pagamento" : "Primeiro: escolha o cliente";
+    };
+    form.elements.cliente_id.addEventListener("change", titulo); titulo();
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const erro = $("#erro-pedido"); erro.hidden = true;
@@ -369,6 +360,7 @@
   async function contaCliente(id) {
     const c = await api("GET", `api/clientes/${id}`);
     sub("conta do cliente");
+    const primeiro = (c.extrato.find((m) => m.data) || {}).data;
     conteudo.innerHTML = `
       ${cabecalho(esc(c.nome), esc(c.rota) + (c.endereco ? " · " + esc(c.endereco) : ""))}
       <section class="faixa" aria-label="Garrafões em comodato e o que deve">
@@ -379,7 +371,7 @@
       <h2 id="t-extrato" class="t-lista">Movimento dos garrafões<span class="ajuda">, o mais novo primeiro</span></h2>
       <ul class="lista extrato com-ic com-valor" aria-labelledby="t-extrato">${c.extrato.toReversed().map((m) => `
         <li><div>
-          ${bola(m.data ? "garrafao" : "cliente")}<strong class="nome">${m.data ? dataBR(m.data) + " — pedido" : esc(m.descricao)}</strong>
+          ${bola(m.data ? "garrafao" : "cliente")}<strong class="nome">${m.data ? dataBR(m.data) + " — pedido" : `${esc(m.descricao)}${primeiro ? ` (antes de ${dataBR(primeiro)})` : " (no cadastro)"}`}</strong>
           <span class="valor"><small>ficou com</small>${m.saldo_crystal} Crystal<br>${m.saldo_iaia} Iaiá</span>
           ${m.data ? `<span>Entregou ${m.entregue_crystal} Crystal e ${m.entregue_iaia} Iaiá · voltaram ${m.vazios_crystal} e ${m.vazios_iaia} vazios</span>` : ""}
         </div></li>`).join("")}</ul>
@@ -528,11 +520,26 @@
   // os ajudantes que as telas do financeiro (js/financeiro.js) usam
   const FS = { $, conteudo, esc, reais, dataBR, sub, centavos, ETAPA, ETAPA_IC, SITUACAO, linhaVale, ic, bola, seloEtapa, SIT_IC, ramo, vazio, cabecalho, api: (...a) => api(...a) };
 
+  // quem abre cada tela (a API confere de novo: public/shared/acesso.js); o motorista só a própria rota
+  const GESTAO = ["dono", "financeiro"];
+  const PODE = { financeiro: GESTAO, pendencias: GESTAO, despesas: GESTAO, dre: GESTAO, desempenho: GESTAO, pessoas: ["dono"],
+    conferente: ["dono", "financeiro", "conferente"], motorista: ["dono", "motorista"] };
+
   // ── roteador ────────────────────────────────────────────────────────────────────
   async function rotear() {
     const partes = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
     try {
-      if (!partes.length) inicio();
+      const eu = window.sessao.pessoa();
+      mostrarQuem(eu);
+      if (!eu || partes[0] === "entrar") { await window.TelasEntrada.entrar(FS, partes[0] === "entrar" ? "#/" : location.hash || "#/"); document.body.dataset.pronto = "#/entrar"; return; }
+      const pode = PODE[partes[0]];
+      if (pode && !pode.includes(eu.papel)) {
+        const nomes = pode.map((x) => window.TelasEntrada.PAPEL[x].toLowerCase());
+        throw new Error(`Essa parte do sistema é só do ${nomes.length > 1 ? nomes.slice(0, -1).join(", do ") + " e do " + nomes[nomes.length - 1] : nomes[0]}: você entrou como ${window.TelasEntrada.PAPEL[eu.papel].toLowerCase()} (${eu.nome}).`);
+      }
+      if (!partes.length) { if (!window.TelasEntrada.inicio(FS)) return; }
+      else if (partes[0] === "pessoas") await window.TelasEntrada.pessoas(FS);
+      else if (eu.papel === "motorista" && partes[0] === "motorista" && !partes[1]) { location.replace(`#/motorista/${eu.rota_id}`); return; }
       else if (partes[0] === "motorista" && !partes[1]) await escolherRota("motorista");
       else if (partes[0] === "motorista" && partes[2] === "cliente-novo") clienteNovo(Number(partes[1]));
       else if (partes[0] === "motorista") await diaMotorista(Number(partes[1]));
@@ -551,9 +558,24 @@
       else if (partes[0] === "financeiro") await window.TelasFinanceiro.rota(FS, Number(partes[1]));
       else throw new Error("Essa tela não existe.");
       document.body.dataset.pronto = location.hash || "#/";
-    } catch (e) { erroNaTela(e); }
+    } catch (e) {
+      if (e.entrar) { mostrarQuem(null); await window.TelasEntrada.entrar(FS, location.hash); }
+      else erroNaTela(e);
+    }
     window.scrollTo(0, 0);
   }
+  // no topo: quem está no sistema e o "Sair" (o aparelho pode passar de mão em mão)
+  function mostrarQuem(eu) {
+    const el = $("#quem");
+    el.hidden = !eu;
+    if (!eu) return;
+    const papel = window.TelasEntrada.PAPEL[eu.papel].toLowerCase();
+    $("#quem-nome").textContent = eu.nome.toLowerCase().includes(eu.papel) ? eu.nome : `${eu.nome} · ${papel}`;
+  }
+  $("#sair").addEventListener("click", async () => {
+    await window.api.sair();
+    if (location.hash === "#/entrar") rotear(); else location.hash = "#/entrar";
+  });
   window.addEventListener("hashchange", rotear);
   rotear();
 })();

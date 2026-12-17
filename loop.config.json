@@ -435,7 +435,13 @@
         "/api/despesas/:id/pagamento",
         "/api/resultado",
         "/api/desempenho/rotas",
-        "/api/desempenho/clientes"
+        "/api/desempenho/clientes",
+        "/api/acesso",
+        "/api/entrar",
+        "/api/primeiro-acesso",
+        "/api/eu",
+        "/api/pessoas",
+        "/api/pessoas/:id"
       ]
     },
     "extensoes": [

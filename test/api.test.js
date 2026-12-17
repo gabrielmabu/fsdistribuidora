@@ -9,8 +9,11 @@ async function subir(opcoes = { demo: true, data: DATA }) {
   const app = criarApp({ banco: ":memory:", ...opcoes });
   const srv = await new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
   const base = `http://localhost:${srv.address().port}`;
+  // o acesso por PIN: os testes da API entram como o dono da demonstração (vê e lança tudo)
+  const token = (await (await fetch(base + "/api/entrar", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pin: "1212" }) })).json()).token;
   const chamar = async (metodo, url, corpo) => {
-    const r = await fetch(base + url, { method: metodo, headers: { "Content-Type": "application/json" }, body: corpo ? JSON.stringify(corpo) : undefined });
+    const r = await fetch(base + url, { method: metodo, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: corpo ? JSON.stringify(corpo) : undefined });
     return { status: r.status, corpo: await r.json() };
   };
   return { chamar, fechar: () => srv.close() };
@@ -480,7 +483,7 @@ test("pendências de todas as rotas, da mais antiga, com filtro por rota e por t
 });
 
 test("a lista de rotas da saúde (loop.config.json) é a mesma que a API atende", () => {
-  require("../public/shared/caixa.js"); require("../public/shared/cobranca.js"); require("../public/shared/despesas.js"); require("../public/shared/resultado.js");
+  require("../public/shared/caixa.js"); require("../public/shared/cobranca.js"); require("../public/shared/despesas.js"); require("../public/shared/resultado.js"); require("../public/shared/acesso.js");
   const Dominio = require("../public/shared/dominio.js");
   const lista = require("../loop.config.json").saude.rotas.lista;
   // cada rota da API vira o caminho com ":id" no lugar do número, como está na lista
