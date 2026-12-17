@@ -3,35 +3,371 @@
   "atualizado": "2026-12-17",
   "apps": 8,
   "fontes": [
-    { "id": "sigo", "nome": "Sigo Water (Sigosoft) — app de entrega de água", "url": "https://sigosoft.com/pt/solu%C3%A7%C3%B5es/aplicativos-de-entrega-de-%C3%A1gua/" },
-    { "id": "actana-gas", "nome": "Actana — sistema para distribuidoras de gás", "url": "https://actana.com.br/sistema-para-distribuidoras-de-gas" },
-    { "id": "actana-bebidas", "nome": "Actana — sistema para distribuidora de bebidas", "url": "https://actana.com.br/sistema-para-distribuidora-de-bebidas" },
-    { "id": "totvs", "nome": "TOTVS — controle de fluxo de vasilhame", "url": "https://tdn.totvs.com.br/download/attachments/268796904/Tutorial%20Controle%20de%20Fluxo%20de%20Vasilhame.pdf?api=v2" },
-    { "id": "odoo", "nome": "Odoo — distribuidora de bebidas", "url": "https://www.odoo.com/pt_PT/industries/beverage-distributor" },
-    { "id": "maxima", "nome": "Máxima Sistemas — apps de entrega e motorista", "url": "https://mundologistica.com.br/noticias/maximatech-atualiza-aplicativos-para-otimizar-controle-de-entregas" },
-    { "id": "senior", "nome": "Senior — gestão de entregas com foto do comprovante", "url": "https://www.senior.com.br/?p=72903" },
-    { "id": "distributal", "nome": "Distributal (App Store)", "url": "https://apps.apple.com/br/app/distributal/id6742730621" },
-    { "id": "ra-rede-agua", "nome": "Reclame Aqui — rede de lojas de água sem acesso gerencial centralizado", "url": "https://www.reclameaqui.com.br/domtec-sistemas/suporte-ineficiente_FnP91V7hON6HTXil/" }
+    {
+      "id": "sigo",
+      "nome": "Sigo Water (Sigosoft) — app de entrega de água",
+      "url": "https://sigosoft.com/pt/solu%C3%A7%C3%B5es/aplicativos-de-entrega-de-%C3%A1gua/"
+    },
+    {
+      "id": "actana-gas",
+      "nome": "Actana — sistema para distribuidoras de gás",
+      "url": "https://actana.com.br/sistema-para-distribuidoras-de-gas"
+    },
+    {
+      "id": "actana-bebidas",
+      "nome": "Actana — sistema para distribuidora de bebidas",
+      "url": "https://actana.com.br/sistema-para-distribuidora-de-bebidas"
+    },
+    {
+      "id": "totvs",
+      "nome": "TOTVS — controle de fluxo de vasilhame",
+      "url": "https://tdn.totvs.com.br/download/attachments/268796904/Tutorial%20Controle%20de%20Fluxo%20de%20Vasilhame.pdf?api=v2"
+    },
+    {
+      "id": "odoo",
+      "nome": "Odoo — distribuidora de bebidas",
+      "url": "https://www.odoo.com/pt_PT/industries/beverage-distributor"
+    },
+    {
+      "id": "maxima",
+      "nome": "Máxima Sistemas — apps de entrega e motorista",
+      "url": "https://mundologistica.com.br/noticias/maximatech-atualiza-aplicativos-para-otimizar-controle-de-entregas"
+    },
+    {
+      "id": "senior",
+      "nome": "Senior — gestão de entregas com foto do comprovante",
+      "url": "https://www.senior.com.br/?p=72903"
+    },
+    {
+      "id": "distributal",
+      "nome": "Distributal (App Store)",
+      "url": "https://apps.apple.com/br/app/distributal/id6742730621"
+    },
+    {
+      "id": "ra-rede-agua",
+      "nome": "Reclame Aqui — rede de lojas de água sem acesso gerencial centralizado",
+      "url": "https://www.reclameaqui.com.br/domtec-sistemas/suporte-ineficiente_FnP91V7hON6HTXil/"
+    }
   ],
   "capacidades": [
-    { "id": "cadastro-cliente", "nome": "Cadastro de clientes por rota", "problema": "saber quem é atendido em cada rota e onde", "apps_com": 8, "reclamada": 0, "estado": "tem", "prova": "cliente novo na rota já entra com os garrafões que estão com ele", "fontes": ["sigo", "actana-gas", "actana-bebidas", "odoo", "maxima", "distributal", "totvs", "senior"], "serve": "tarefa 1" },
-    { "id": "pedido-na-rota", "nome": "Lançar o pedido na rua (motorista)", "problema": "o pedido anotado em papel se perde e não chega ao caixa", "apps_com": 7, "reclamada": 0, "estado": "tem", "prova": "pedido lançado mostra os garrafões em comodato do cliente", "fontes": ["sigo", "actana-gas", "actana-bebidas", "maxima", "senior", "distributal", "odoo"], "serve": "tarefa 1" },
-    { "id": "estoque", "nome": "Estoque de águas cheias e vazios", "problema": "não saber quantas águas e garrafões a empresa tem no depósito", "apps_com": 8, "reclamada": 0, "estado": "falta", "fontes": ["sigo", "actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "distributal", "senior"], "serve": "tarefa 2" },
-    { "id": "nota-fiscal", "nome": "Emissão de nota fiscal", "problema": "vender com nota sem digitar tudo de novo", "apps_com": 7, "reclamada": 1, "estado": "bloqueado", "motivo": "pede certificado digital e credenciamento na SEFAZ (cadastro e custo): decisão do dono", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "distributal", "sigo", "ra-rede-agua"] },
-    { "id": "vendas-por-rota", "nome": "Vendas por rota e da empresa toda", "problema": "o dono não sabe quanto cada rota vendeu nem o total", "apps_com": 7, "reclamada": 1, "estado": "tem", "prova": ["lista as 7 rotas com a etapa do dia", "desempenho por rota soma vendas, fiado, vales e diferenças de cada rota", "dono compara o desempenho das 7 rotas"], "fontes": ["sigo", "actana-gas", "actana-bebidas", "odoo", "maxima", "distributal", "totvs", "ra-rede-agua"], "serve": "tarefa 5" },
-    { "id": "desempenho-clientes", "nome": "Desempenho dos clientes: ranking, quem parou de comprar, fiado que cresce e comodato parado", "problema": "o cliente some ou o fiado cresce e ninguém percebe a tempo", "apps_com": 0, "reclamada": 0, "estado": "tem", "prova": ["desempenho por cliente mostra quem parou de comprar", "dono vê os clientes que pararam de comprar"], "fontes": [], "serve": "tarefa 5" },
-    { "id": "contas-a-receber", "nome": "Fiado e pagamento parcial a receber", "problema": "o fiado anotado no caderno some e ninguém cobra", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "receber pendência baixa o saldo do cliente", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 4" },
-    { "id": "despesas", "nome": "Despesas fixas, variáveis e contas a pagar futuras", "problema": "não saber o lucro real nem o que vence na semana", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "despesa futura aparece a pagar até a baixa", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal", "sigo"], "serve": "tarefa 5" },
-    { "id": "dre", "nome": "DRE do mês (receita, custo da mercadoria, despesas e lucro), por empresa ou rota", "problema": "vender muito e não saber se deu lucro no mês", "apps_com": 0, "reclamada": 0, "estado": "tem", "prova": "DRE do mês: vendas menos custos e despesas dá o lucro", "fontes": [], "serve": "tarefa 5" },
-    { "id": "acesso-por-papel", "nome": "Acesso por papel (motorista, conferente, financeiro, dono)", "problema": "motorista vendo o caixa da empresa; ninguém sabe quem lançou o quê", "apps_com": 6, "reclamada": 1, "estado": "falta", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "maxima", "senior", "ra-rede-agua"] },
-    { "id": "cobranca", "nome": "Lista de cobrança dos pendentes e parciais", "problema": "o dono não sabe quem cobrar nem quanto", "apps_com": 5, "reclamada": 0, "estado": "tem", "prova": "dono vê quem cobrar", "fontes": ["actana-gas", "actana-bebidas", "totvs", "odoo", "distributal"], "serve": "tarefa 4" },
-    { "id": "fechamento-caixa", "nome": "Fechamento de caixa por rota/entregador", "problema": "o dinheiro que o motorista entrega não bate e ninguém sabe por quê", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "fechamento de caixa mostra a diferença entre o esperado e o contado", "fontes": ["actana-gas", "actana-bebidas", "maxima", "distributal"], "serve": "tarefa 4" },
-    { "id": "conferencia-carga", "nome": "Conferência de carga e retorno do caminhão", "problema": "água e garrafão somem entre a saída e a volta do caminhão", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "conferência da volta aponta a diferença com as vendas", "fontes": ["maxima", "totvs", "odoo", "actana-bebidas"], "serve": "tarefa 2" },
-    { "id": "pix-a-confirmar", "nome": "Confirmar pagamentos por pix", "problema": "cliente mostra um pix que não caiu", "apps_com": 4, "reclamada": 0, "estado": "tem", "prova": "confirmar pix tira o pedido das pendências", "fontes": ["actana-gas", "actana-bebidas", "distributal", "odoo"], "serve": "tarefa 4" },
-    { "id": "rota-gps", "nome": "Rota otimizada e GPS do caminhão", "problema": "caminhão andando à toa", "apps_com": 5, "reclamada": 0, "estado": "bloqueado", "motivo": "pede serviço de mapas com chave/pagamento; o dono não pediu", "fontes": ["sigo", "maxima", "senior", "actana-gas", "distributal"] },
-    { "id": "comodato-vasilhame", "nome": "Conta corrente de garrafões em comodato por cliente", "problema": "garrafão emprestado que nunca volta e ninguém sabe com quem está", "apps_com": 3, "reclamada": 0, "estado": "tem", "prova": "conta corrente de garrafões do cliente por marca", "fontes": ["totvs", "sigo", "odoo"], "serve": "tarefa 1" },
-    { "id": "pedido-do-cliente", "nome": "O cliente pede pelo app/WhatsApp", "problema": "pedido por telefone perdido", "apps_com": 4, "reclamada": 0, "estado": "fora", "motivo": "o dono pediu o controle interno (rotas, caixa, despesas), não um canal de pedidos do cliente", "fontes": ["sigo", "distributal", "actana-gas", "maxima"] },
-    { "id": "funciona-offline", "nome": "Lançar sem internet e enviar depois", "problema": "zona rural e sem sinal: motorista volta a anotar no papel", "apps_com": 3, "reclamada": 0, "estado": "falta", "fontes": ["maxima", "senior", "sigo"], "serve": "tarefa 1" },
-    { "id": "vale-com-foto", "nome": "Despesa do motorista (vale) com foto do comprovante", "problema": "vale de combustível e almoço sem comprovante, descontado do dinheiro sem controle", "apps_com": 2, "reclamada": 0, "estado": "tem", "prova": "motorista lança vale com foto", "fontes": ["senior", "maxima"], "serve": "tarefa 3" }
+    {
+      "id": "cadastro-cliente",
+      "nome": "Cadastro de clientes por rota",
+      "problema": "saber quem é atendido em cada rota e onde",
+      "apps_com": 8,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "cliente novo na rota já entra com os garrafões que estão com ele",
+      "fontes": [
+        "sigo",
+        "actana-gas",
+        "actana-bebidas",
+        "odoo",
+        "maxima",
+        "distributal",
+        "totvs",
+        "senior"
+      ],
+      "serve": "tarefa 1"
+    },
+    {
+      "id": "pedido-na-rota",
+      "nome": "Lançar o pedido na rua (motorista)",
+      "problema": "o pedido anotado em papel se perde e não chega ao caixa",
+      "apps_com": 7,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "pedido lançado mostra os garrafões em comodato do cliente",
+      "fontes": [
+        "sigo",
+        "actana-gas",
+        "actana-bebidas",
+        "maxima",
+        "senior",
+        "distributal",
+        "odoo"
+      ],
+      "serve": "tarefa 1"
+    },
+    {
+      "id": "estoque",
+      "nome": "Estoque de águas cheias e vazios",
+      "problema": "não saber quantas águas e garrafões a empresa tem no depósito",
+      "apps_com": 8,
+      "reclamada": 0,
+      "estado": "fora",
+      "fontes": [
+        "sigo",
+        "actana-gas",
+        "actana-bebidas",
+        "totvs",
+        "odoo",
+        "maxima",
+        "distributal",
+        "senior"
+      ],
+      "serve": "tarefa 2",
+      "motivo": "Decisão do dono: \"Esse app é só entrega com caminhão, carrega e entrega tudo no mesmo dia\" — não há estoque de depósito; o controle é a carga da manhã e a conferência da volta de cada placa."
+    },
+    {
+      "id": "nota-fiscal",
+      "nome": "Emissão de nota fiscal",
+      "problema": "vender com nota sem digitar tudo de novo",
+      "apps_com": 7,
+      "reclamada": 1,
+      "estado": "bloqueado",
+      "motivo": "pede certificado digital e credenciamento na SEFAZ (cadastro e custo): decisão do dono",
+      "fontes": [
+        "actana-gas",
+        "actana-bebidas",
+        "totvs",
+        "odoo",
+        "maxima",
+        "distributal",
+        "sigo",
+        "ra-rede-agua"
+      ]
+    },
+    {
+      "id": "vendas-por-rota",
+      "nome": "Vendas por rota e da empresa toda",
+      "problema": "o dono não sabe quanto cada rota vendeu nem o total",
+      "apps_com": 7,
+      "reclamada": 1,
+      "estado": "tem",
+      "prova": [
+        "lista as 7 rotas com a etapa do dia",
+        "desempenho por rota soma vendas, fiado, vales e diferenças de cada rota",
+        "dono compara o desempenho das 7 rotas"
+      ],
+      "fontes": [
+        "sigo",
+        "actana-gas",
+        "actana-bebidas",
+        "odoo",
+        "maxima",
+        "distributal",
+        "totvs",
+        "ra-rede-agua"
+      ],
+      "serve": "tarefa 5"
+    },
+    {
+      "id": "desempenho-clientes",
+      "nome": "Desempenho dos clientes: ranking, quem parou de comprar, fiado que cresce e comodato parado",
+      "problema": "o cliente some ou o fiado cresce e ninguém percebe a tempo",
+      "apps_com": 0,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": [
+        "desempenho por cliente mostra quem parou de comprar",
+        "dono vê os clientes que pararam de comprar"
+      ],
+      "fontes": [],
+      "serve": "tarefa 5"
+    },
+    {
+      "id": "contas-a-receber",
+      "nome": "Fiado e pagamento parcial a receber",
+      "problema": "o fiado anotado no caderno some e ninguém cobra",
+      "apps_com": 6,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "receber pendência baixa o saldo do cliente",
+      "fontes": [
+        "actana-gas",
+        "actana-bebidas",
+        "totvs",
+        "odoo",
+        "distributal",
+        "sigo"
+      ],
+      "serve": "tarefa 4"
+    },
+    {
+      "id": "despesas",
+      "nome": "Despesas fixas, variáveis e contas a pagar futuras",
+      "problema": "não saber o lucro real nem o que vence na semana",
+      "apps_com": 6,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "despesa futura aparece a pagar até a baixa",
+      "fontes": [
+        "actana-gas",
+        "actana-bebidas",
+        "totvs",
+        "odoo",
+        "distributal",
+        "sigo"
+      ],
+      "serve": "tarefa 5"
+    },
+    {
+      "id": "dre",
+      "nome": "DRE do mês (receita, custo da mercadoria, despesas e lucro), por empresa ou rota",
+      "problema": "vender muito e não saber se deu lucro no mês",
+      "apps_com": 0,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "DRE do mês: vendas menos custos e despesas dá o lucro",
+      "fontes": [],
+      "serve": "tarefa 5"
+    },
+    {
+      "id": "acesso-por-papel",
+      "nome": "Acesso por papel (motorista, conferente, financeiro, dono)",
+      "problema": "motorista vendo o caixa da empresa; ninguém sabe quem lançou o quê",
+      "apps_com": 6,
+      "reclamada": 1,
+      "estado": "falta",
+      "fontes": [
+        "actana-gas",
+        "actana-bebidas",
+        "totvs",
+        "odoo",
+        "maxima",
+        "senior",
+        "ra-rede-agua"
+      ]
+    },
+    {
+      "id": "cobranca",
+      "nome": "Lista de cobrança dos pendentes e parciais",
+      "problema": "o dono não sabe quem cobrar nem quanto",
+      "apps_com": 5,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "dono vê quem cobrar",
+      "fontes": [
+        "actana-gas",
+        "actana-bebidas",
+        "totvs",
+        "odoo",
+        "distributal"
+      ],
+      "serve": "tarefa 4"
+    },
+    {
+      "id": "fechamento-caixa",
+      "nome": "Fechamento de caixa por rota/entregador",
+      "problema": "o dinheiro que o motorista entrega não bate e ninguém sabe por quê",
+      "apps_com": 4,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "fechamento de caixa mostra a diferença entre o esperado e o contado",
+      "fontes": [
+        "actana-gas",
+        "actana-bebidas",
+        "maxima",
+        "distributal"
+      ],
+      "serve": "tarefa 4"
+    },
+    {
+      "id": "conferencia-carga",
+      "nome": "Conferência de carga e retorno do caminhão",
+      "problema": "água e garrafão somem entre a saída e a volta do caminhão",
+      "apps_com": 4,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "conferência da volta aponta a diferença com as vendas",
+      "fontes": [
+        "maxima",
+        "totvs",
+        "odoo",
+        "actana-bebidas"
+      ],
+      "serve": "tarefa 2"
+    },
+    {
+      "id": "pix-a-confirmar",
+      "nome": "Confirmar pagamentos por pix",
+      "problema": "cliente mostra um pix que não caiu",
+      "apps_com": 4,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "confirmar pix tira o pedido das pendências",
+      "fontes": [
+        "actana-gas",
+        "actana-bebidas",
+        "distributal",
+        "odoo"
+      ],
+      "serve": "tarefa 4"
+    },
+    {
+      "id": "rota-gps",
+      "nome": "Rota otimizada e GPS do caminhão",
+      "problema": "caminhão andando à toa",
+      "apps_com": 5,
+      "reclamada": 0,
+      "estado": "bloqueado",
+      "motivo": "pede serviço de mapas com chave/pagamento; o dono não pediu",
+      "fontes": [
+        "sigo",
+        "maxima",
+        "senior",
+        "actana-gas",
+        "distributal"
+      ]
+    },
+    {
+      "id": "comodato-vasilhame",
+      "nome": "Conta corrente de garrafões em comodato por cliente",
+      "problema": "garrafão emprestado que nunca volta e ninguém sabe com quem está",
+      "apps_com": 3,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "conta corrente de garrafões do cliente por marca",
+      "fontes": [
+        "totvs",
+        "sigo",
+        "odoo"
+      ],
+      "serve": "tarefa 1"
+    },
+    {
+      "id": "pedido-do-cliente",
+      "nome": "O cliente pede pelo app/WhatsApp",
+      "problema": "pedido por telefone perdido",
+      "apps_com": 4,
+      "reclamada": 0,
+      "estado": "fora",
+      "motivo": "o dono pediu o controle interno (rotas, caixa, despesas), não um canal de pedidos do cliente",
+      "fontes": [
+        "sigo",
+        "distributal",
+        "actana-gas",
+        "maxima"
+      ]
+    },
+    {
+      "id": "funciona-offline",
+      "nome": "Lançar sem internet e enviar depois",
+      "problema": "zona rural e sem sinal: motorista volta a anotar no papel",
+      "apps_com": 3,
+      "reclamada": 0,
+      "estado": "falta",
+      "fontes": [
+        "maxima",
+        "senior",
+        "sigo"
+      ],
+      "serve": "tarefa 1"
+    },
+    {
+      "id": "vale-com-foto",
+      "nome": "Despesa do motorista (vale) com foto do comprovante",
+      "problema": "vale de combustível e almoço sem comprovante, descontado do dinheiro sem controle",
+      "apps_com": 2,
+      "reclamada": 0,
+      "estado": "tem",
+      "prova": "motorista lança vale com foto",
+      "fontes": [
+        "senior",
+        "maxima"
+      ],
+      "serve": "tarefa 3"
+    }
   ]
 }
