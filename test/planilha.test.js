@@ -39,6 +39,15 @@ test("o app da Web se configura sozinho na primeira chamada (sem rodar nada no e
   assert.equal(p.linhas("pessoas").length, 1);
 });
 
+test("a correção de dados à parte (fora do repositório) roda em cada chamada e decide sozinha se já rodou", () => {
+  const p = criarPlanilha();
+  let vezes = 0;
+  p.ctx.correcoes_ = () => { vezes += 1; };
+  p.ctx.doGet();
+  p.chamar({ acao: "estado" });
+  assert.equal(vezes, 2);
+});
+
 test("o dono entra com o nome e a senha padrão; senha errada e token falso não entram; o hash nunca sai", () => {
   const { p } = nova();
   const lista = p.chamar({ acao: "estado" }).pessoas;

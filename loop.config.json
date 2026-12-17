@@ -29,7 +29,8 @@
       "desempenho": "Esse desempenho tem que ser das rotas mas também tem que ser dos clientes",
       "estoque": "Como assim estoque do depósito? Esse app é só entrega com caminhão, carrega e entrega tudo no mesmo dia",
       "senha": "pra facilitar vamos deixar dono, financeiro e conferente com senha padrão \"fs2027\", os demais (os motoristas), pode deixar entrando direto sem senha",
-      "gas": "o ramo é venda de água e gás / Só água por agora"
+      "gas": "o ramo é venda de água e gás / Só água por agora",
+      "preco": "o preço não baixa, só aumenta, se tiver um recente mais barato, considerar o mais caro"
     }
   },
   "projeto": {

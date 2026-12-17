@@ -6,8 +6,11 @@ clientes, pessoas) e o histórico, pra subir no Google Drive convertido em Plani
 
 Os dados dos clientes NÃO entram no repositório (ele é público): só este script.
 - cliente: o nome repetido com outra grafia (acento, maiúscula, espaço, ponto no fim) vira um só;
-- preço de cada cliente: o mais recente de cada marca (Crystal 20L e Iaiá 20L), em centavos;
-- preço da tabela: o mais comum entre os preços mais recentes dos clientes;
+- preço de cada cliente: o MAIOR de cada marca (Crystal 20L e Iaiá 20L), em centavos — decisão do dono: "o preço não
+  baixa, só aumenta, se tiver um recente mais barato, considerar o mais caro";
+  o preço unitário acima do teto de cada marca (TETO) não conta: nas bases ele é o total de 2 ou mais águas lançado
+  como unitário (R$ 15,20 = 2 × 7,60; R$ 28,50…). Fica no histórico e na coluna "migracao", pro dono conferir;
+- preço da tabela: o mais comum entre os preços dos clientes;
 - rota: as bases não dizem; o cliente entra "sem rota" e o dono põe na rota pelo app (Clientes e preços) ou na aba;
 - os itens que não são Crystal 20L nem Iaiá 20L (Crystal 10L, envase…) ficam só no histórico.
 """
@@ -57,6 +60,11 @@ def ler(arquivos):
     return vendas
 
 
+# o maior preço unitário de verdade em cada marca: nas bases (maio a julho de 2026) a Crystal vai até R$ 8,10 e a Iaiá
+# até R$ 6,00; acima disso há um salto (R$ 10,00, 13,00, 15,20…; R$ 7,80, 8,80, 28,50…), que são totais
+TETO = {"crystal": 810, "iaia": 600}
+
+
 def migrar(saida, arquivos):
     vendas = ler(arquivos)
     grafias = collections.defaultdict(collections.Counter)
@@ -65,8 +73,9 @@ def migrar(saida, arquivos):
     # a grafia que mais aparece; no empate, a com acento (mais letras fora do ASCII) e a mais longa
     nome = {k: max(c.items(), key=lambda x: (x[1], sum(ord(ch) > 127 for ch in x[0]), len(x[0])))[0] for k, c in grafias.items()}
     ids = {k: i + 1 for i, k in enumerate(sorted(nome, key=lambda k: chave(nome[k])))}
-    ultimo = {}  # (cliente, marca) → (data, ordem, preço)
+    ultimo = {}  # (cliente, marca) → (data, ordem, preço): o maior preço (o preço não baixa, só aumenta)
     resumo = collections.defaultdict(lambda: {"compras": set(), "ultima": "", "agua": 0})
+    fora = collections.defaultdict(set)  # (cliente, marca) → preços acima do teto (não contam)
     for ordem, v in enumerate(vendas):
         k = chave(v["cliente"])
         marca = PRODUTO.get(v["item"])
@@ -74,8 +83,11 @@ def migrar(saida, arquivos):
         r["compras"].add(v["data"]); r["ultima"] = max(r["ultima"], v["data"])
         if marca:
             r["agua"] += v["qtd"]
-            if v["preco"] > 0 and (k, marca) not in ultimo or (v["preco"] > 0 and (v["data"], ordem) >= ultimo[(k, marca)][:2]):
-                ultimo[(k, marca)] = (v["data"], ordem, round(v["preco"] * 100))
+            p = round(v["preco"] * 100)
+            if p > TETO[marca]:
+                fora[(k, marca)].add(p)
+            elif p > 0 and ((k, marca) not in ultimo or p > ultimo[(k, marca)][2]):
+                ultimo[(k, marca)] = (v["data"], ordem, p)
     tabela = {}
     for marca in ("crystal", "iaia"):
         precos = collections.Counter(p for (k, m), (_, _, p) in ultimo.items() if m == marca)
@@ -94,7 +106,7 @@ def migrar(saida, arquivos):
     wb.remove(wb.active)
     leia = aba("LEIA-ME", ["F.S. Distribuidora — a planilha do sistema"], [
         ["Cada aba com nome em minúsculo é uma tabela do app: a coluna A é o id e a linha 1 são os nomes das colunas. Não mude os nomes das colunas."],
-        ["Clientes vieram das bases antigas de maio a julho de 2026: o preço de cada um é o mais recente de cada marca (em centavos: 760 = R$ 7,60)."],
+        ["Clientes vieram das bases antigas de maio a julho de 2026: o preço de cada um é o maior que ele já pagou em cada marca (o preço não baixa, só aumenta) (em centavos: 760 = R$ 7,60)."],
         ["As bases não dizem a rota de ninguém: os clientes estão sem rota. Ponha cada um na rota pelo app (Clientes e preços) ou na coluna rota_id (1 a 7)."],
         ["Na aba rotas, troque o nome, a placa e o motorista de cada uma pelos de verdade."],
         ["A aba historico_vendas é só consulta: o app não lê nem grava nela."],
@@ -112,6 +124,9 @@ def migrar(saida, arquivos):
         outras = [g for g in grafias[k] if g != nome[k]]
         nota = f"{len(r['compras'])} dias de compra, a última em {'/'.join(reversed(r['ultima'].split('-')))}, {r['agua']} águas de 20L"
         if outras: nota += "; também escrito " + " / ".join(outras)
+        for marca, nm in (("crystal", "Crystal"), ("iaia", "Iaiá")):
+            if fora[(k, marca)]:
+                nota += f"; CONFERIR: {nm} lançada a " + ", ".join(f"R$ {p / 100:.2f}".replace(".", ",") for p in sorted(fora[(k, marca)])) + " (não contou no preço)"
         clientes.append([ids[k], nome[k], "", "", "", 0, 0,
                          ultimo.get((k, "crystal"), (0, 0, None))[2], ultimo.get((k, "iaia"), (0, 0, None))[2], bairro(nome[k]), nota])
     aba("clientes", ["id", "nome", "rota_id", "endereco", "telefone", "comodato_inicial_crystal", "comodato_inicial_iaia",
@@ -124,6 +139,7 @@ def migrar(saida, arquivos):
     return {"vendas": len(vendas), "clientes": len(clientes), "grafias_juntadas": sum(len(c) - 1 for c in grafias.values()),
             "tabela": tabela, "com_crystal": sum(1 for c in clientes if c[7]), "com_iaia": sum(1 for c in clientes if c[8]),
             "com_bairro": sum(1 for c in clientes if c[9]), "periodo": (min(v["data"] for v in vendas), max(v["data"] for v in vendas)),
+            "conferir": sorted((nome[k], m, sorted(ps)) for (k, m), ps in fora.items() if ps),
             "outros_itens": collections.Counter(v["item"] for v in vendas if v["item"] not in PRODUTO)}
 
 

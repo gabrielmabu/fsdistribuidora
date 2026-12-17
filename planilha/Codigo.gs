@@ -28,6 +28,9 @@ function doGet() {
 // a primeira chamada ao app da Web (o dono abrindo o endereço pra autorizar) já deixa a planilha pronta
 function garantirConfigurado_() {
   if (PropertiesService.getScriptProperties().getProperty("VERSAO") == null) configurar();
+  // uma correção de dados que o dono mandou aplicar (ex.: os preços das bases antigas) vem num arquivo à parte, que
+  // não entra no repositório porque tem nome de cliente; ela mesma cuida de rodar uma vez só
+  if (typeof correcoes_ === "function") correcoes_();
 }
 
 function doPost(e) {
