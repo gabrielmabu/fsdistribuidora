@@ -87,6 +87,20 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar e portão (Dev + Designer)",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-17T13:24:25.163Z",
+   "tipo": "fim_rodada",
+   "commit": "64be052",
+   "portao": "PASSA",
+   "tokens": 609299,
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-17T13:24:25.246Z",
+   "tipo": "fim",
+   "motivo": "limite de uso do plano perto (dono pediu pra poupar; zera em 20/12)",
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -100,5 +114,5 @@
   }
  ],
  "id": "2026-12-17T12:42:09.588Z",
- "atualizado": "2026-12-17T13:18:33.865Z"
+ "atualizado": "2026-12-17T13:24:25.246Z"
 }
