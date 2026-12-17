@@ -22,14 +22,19 @@ var PASTA_FOTOS = "F.S. Distribuidora — comprovantes dos vales";
 
 // ── a porta de entrada ──────────────────────────────────────────────────────────
 function doGet() {
+  garantirConfigurado_();
   return json_({ ok: true, app: "F.S. Distribuidora", versao: versao_() });
+}
+// a primeira chamada ao app da Web (o dono abrindo o endereço pra autorizar) já deixa a planilha pronta
+function garantirConfigurado_() {
+  if (PropertiesService.getScriptProperties().getProperty("VERSAO") == null) configurar();
 }
 
 function doPost(e) {
   var pedido;
   try { pedido = JSON.parse((e && e.postData && e.postData.contents) || "{}"); }
   catch (x) { return json_({ erro: "O pedido chegou quebrado. Tente de novo." }); }
-  try { return json_(atender_(pedido)); }
+  try { garantirConfigurado_(); return json_(atender_(pedido)); }
   catch (x) {
     if (x && x.frase) return json_(x.resposta || { erro: x.frase });
     return json_({ erro: "A planilha não conseguiu responder agora. Tente de novo em instantes." });
@@ -51,7 +56,7 @@ function atender_(p) {
 function recusa_(frase, resposta) { return { frase: frase, resposta: resposta }; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
-// ── configurar (rode uma vez no editor) ─────────────────────────────────────────
+// ── configurar (roda sozinho na primeira chamada; dá pra rodar no editor também) ─────────────────────────────────────────
 function configurar() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var CABECALHOS = {

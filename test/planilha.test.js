@@ -28,6 +28,17 @@ test("configurar cria as abas, as 7 rotas e os 2 produtos; o primeiro acesso cri
   assert.equal(p.chamar({ acao: "estado" }).primeiro_acesso, false);
 });
 
+test("o app da Web se configura sozinho na primeira chamada (sem rodar nada no editor)", () => {
+  const p = criarPlanilha();
+  assert.equal(JSON.parse(p.ctx.doGet().texto).ok, true);
+  assert.equal(p.linhas("rotas").length, 7);
+  assert.equal(p.chamar({ acao: "estado" }).primeiro_acesso, true);
+  // a planilha que já tem dados (as bases antigas) não é mexida
+  p.chamar({ acao: "primeiro-acesso", nome: "Fábio" });
+  p.ctx.doGet();
+  assert.equal(p.linhas("pessoas").length, 1);
+});
+
 test("o dono entra com o nome e a senha padrão; senha errada e token falso não entram; o hash nunca sai", () => {
   const { p } = nova();
   const lista = p.chamar({ acao: "estado" }).pessoas;
