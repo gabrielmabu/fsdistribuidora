@@ -585,3 +585,9 @@ tudo verde
 - Guia web: forms
 - **Prova** (`node loop/cli.js verificar`): `npm test` → `# fail 0` (9 testes) · `npm run e2e` → 23 conferências, `tudo certo` ·
   `repetir` → `IGUAL — pedido-com-vazios`, `nada mexeu` · `tudo verde`. Portão: PASSA (primeira rodada). Commit desta entrada.
+
+## 2026-12-18 — Rotas e preços pelas listas do dono
+
+- O dono mandou as folhas de rota (fotos) e depois a lista de clientes de cada motorista com o preço. Com isso, 157 dos 247 clientes ganharam rota (Wellington, Carioca, William, Léo, Renato, Nino e André) e o preço de cada cliente passou a ser o da lista: "vale o preço da lista, pode baixar" (`produto.decidido_pelo_dono.preco`).
+- Como entrou: correções de dados no projeto do Apps Script, fora do repositório (têm nome de cliente), chamadas pelo gancho `correcoes_()` do `planilha/Codigo.gs`. Cada uma roda uma vez e não mexe no que alguém já mudou à mão. Testadas numa planilha falsa (`test/planilha-falsa.js`) antes de publicar.
+- Os 90 sem rota ficam com o dono, que escolhe a rota em "Clientes e preços" (o filtro "Sem rota" abre primeiro).

@@ -100,6 +100,7 @@
   const CUSTO = { crystal: 900, iaia: 780 }; // o garrafão comprado do fornecedor, em centavos
   const IMPOSTO = 0.06; // Simples Nacional sobre as vendas
   const REVENDAS = ["Água Boa", "Fonte Viva", "Gota Pura", "Poço Fundo"];
+  const DIAS_DE_HISTORICO = 60;
   function semear(db, data) {
     const somar = Dominio.Despesas.somarDias;
     const preco = {}; db.all("SELECT id, preco_centavos FROM produtos").forEach((x) => { preco[x.id] = x.preco_centavos; });
@@ -117,13 +118,20 @@
     const despesa = (descricao, categoria, tipo, valor, dia, rotaId) => db.run(`INSERT INTO despesas (descricao, categoria, tipo, valor_centavos,
       vencimento, paga_em, rota_id, recorrente, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)`, [descricao, categoria, tipo, valor, dia, dia, rotaId || null, agora]);
     const semanas = {}; // o 1º dia da semana do mês (1, 8, 15, 22, 29) → águas e vendas
-    const inicio = mesAnterior(data.slice(0, 7)) + "-01";
-    for (let d = inicio, n = 0; d < data; d = somar(d, 1), n++) {
-      if (new Date(d + "T12:00:00Z").getUTCDay() === 0) continue; // domingo o caminhão não sai
+    // cada rota ganha sempre os mesmos 60 dias de rota antes de hoje (uns 70 dias corridos: cobre o mês anterior
+    // inteiro), seja que dia for, pulando o domingo e o dia que outro módulo já semeou pra ela (o fiado da cobrança).
+    // Assim a demonstração tem o mesmo tamanho todo dia e os casos congelados não mudam com a data.
+    const diasDeRota = [], feitos = {};
+    for (let d = somar(data, -1); diasDeRota.length < DIAS_DE_HISTORICO + 10; d = somar(d, -1)) {
+      if (new Date(d + "T12:00:00Z").getUTCDay() !== 0) diasDeRota.push(d); // domingo o caminhão não sai
+    }
+    diasDeRota.forEach((d, n) => {
       const bloco = d.slice(0, 8) + String(Math.floor((Number(d.slice(8)) - 1) / 7) * 7 + 1).padStart(2, "0");
       const s = semanas[bloco] || (semanas[bloco] = { crystal: 0, iaia: 0, total: 0 });
       rotas.forEach((r) => {
+        if ((feitos[r.id] || 0) >= DIAS_DE_HISTORICO) return;
         if (db.get("SELECT id FROM viagens WHERE rota_id = ? AND data = ?", [r.id, d])) return; // dia que outro módulo já semeou
+        feitos[r.id] = (feitos[r.id] || 0) + 1;
         const k = n * 7 + r.id;
         const crystal = 330 + (k * 37) % 41, iaia = 270 + (k * 53) % 41;
         const sobra = { crystal: 15 + (k % 10), iaia: 15 + (k % 7) };
@@ -153,7 +161,7 @@
         db.run(`INSERT INTO fechamentos (viagem_id, dinheiro_centavos, vales_centavos, esperado_centavos, contado_centavos, diferenca_centavos, observacao, fechado_em)
           VALUES (?, ?, ?, ?, ?, 0, '', ?)`, [v, dinheiro, vale, dinheiro - vale, dinheiro - vale, d + "T22:00:00.000Z"]);
       });
-    }
+    });
     // a compra de água e o imposto de cada semana, no primeiro dia dela
     Object.keys(semanas).sort().forEach((dia) => {
       const s = semanas[dia];

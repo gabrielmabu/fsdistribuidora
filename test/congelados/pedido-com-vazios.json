@@ -95,8 +95,8 @@
         "status": 201,
         "corpo": {
           "pedido": {
-            "id": 1177,
-            "viagem_id": 281,
+            "id": 1777,
+            "viagem_id": 428,
             "cliente_id": 4,
             "crystal": 2,
             "iaia": 1,
@@ -137,7 +137,7 @@
               },
               {
                 "data": "2026-03-10",
-                "pedido_id": 1177,
+                "pedido_id": 1777,
                 "descricao": "Pedido",
                 "crystal": 1,
                 "iaia": 1,
@@ -195,7 +195,7 @@
             },
             {
               "data": "2026-03-10",
-              "pedido_id": 1177,
+              "pedido_id": 1777,
               "descricao": "Pedido",
               "crystal": 1,
               "iaia": 1,
@@ -220,5 +220,5 @@
       }
     }
   ],
-  "congelado_em": "2026-12-17"
+  "congelado_em": "2026-12-18"
 }

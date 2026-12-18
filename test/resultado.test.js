@@ -8,8 +8,8 @@ const { criarApp } = require("../server.js");
 
 const HOJE = "2026-03-10";
 const FOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==";
-async function subir() {
-  const app = criarApp({ banco: ":memory:", demo: true, data: HOJE });
+async function subir(hoje = HOJE) {
+  const app = criarApp({ banco: ":memory:", demo: true, data: hoje });
   const srv = await new Promise((ok) => { const s = app.listen(0, () => ok(s)); });
   const base = `http://localhost:${srv.address().port}`;
   // o acesso: os testes da API entram como o dono da demonstração (vê e lança tudo), com a senha padrão
@@ -118,4 +118,20 @@ test("DRE recusa mês e rota que não existem, com frase", async () => {
   const rota = await a.chamar("GET", "/api/resultado?rota=99");
   assert.equal(rota.status, 404);
   a.fechar();
+});
+
+// defeito de 18/12/2026: o histórico ia do dia 1º do mês anterior até hoje, então a demonstração crescia um dia a cada
+// dia e o caso congelado "pedido-com-vazios" mudava de número de pedido sozinho, sem mexer no código
+test("a demonstração tem o mesmo tamanho em qualquer dia: o pedido novo ganha o mesmo número", async () => {
+  const ids = [];
+  for (const hoje of ["2026-03-10", "2026-03-31", "2026-05-02", "2026-03-09", "2026-03-15"]) {
+    const { chamar, fechar } = await subir(hoje);
+    try {
+      const r = await chamar("POST", "/api/rotas/1/pedidos", { data: hoje, cliente_id: 4, crystal: 1, iaia: 0, vazios_crystal: 1, vazios_iaia: 0,
+        pagamento: { tipo: "total", forma: "dinheiro" } });
+      assert.equal(r.status, 201, JSON.stringify(r.corpo));
+      ids.push(r.corpo.pedido.id);
+    } finally { fechar(); }
+  }
+  assert.deepEqual(ids, ids.map(() => ids[0]));
 });
