@@ -221,6 +221,13 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .lista.com-valor > li:is(.pendencia, .despesa) > div > .receber, .lista.com-valor > li:is(.pendencia, .despesa) > div > .confirmar-pix { grid-column: 2; grid-row: 2 / span 2;
   justify-self: end; align-self: end; margin: 0; }
 .lista.com-valor > li:is(.pendencia, .despesa) > div > .receber[open] { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; }
+/* o pix que não caiu: um link discreto embaixo da linha; aberto, explica e pede o toque de confirmação */
+.lista.com-valor > li.pendencia > div > .nao-caiu { grid-column: 1 / -1; grid-row: 4; }
+.nao-caiu summary, .cancelar summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--primaria); text-decoration: underline; cursor: pointer; }
+.nao-caiu[open] summary, .cancelar[open] summary { margin-bottom: .25rem; }
+.nao-caiu p, .cancelar p { margin: 0 0 .5rem; color: var(--texto-2); font-size: .9375rem; }
+.lista.com-valor > li > .cancelar { padding: 0 .75rem .25rem 3.625rem; }
+.cancelar summary { font-size: .875rem; }
 .botao.pequeno, .receber summary { min-height: 48px; padding: 0 .875rem; width: auto; }
 .receber[open] summary { margin: .25rem 0 .5rem auto; }
 .faixa p .ic { margin-right: .3em; }
@@ -361,3 +368,9 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .lista.clientes-lista > li > div > .valor { grid-column: 2; font-size: .875rem; }
 .lista.clientes-lista > li > div > :not(.nome):not(.valor) { grid-column: 1 / -1; }
 .link-equipe { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .8125rem; user-select: all; }
+
+/* sem sinal: os pedidos guardados no aparelho */
+.guardados h2 { font-size: 1rem; margin: 0 0 .25rem; }
+.guardados p { margin: 0 0 .5rem; }
+.guardados ul { margin: 0 0 .5rem; padding-left: 1.25rem; }
+.guardados .recusado { border-top: 1px solid var(--borda); padding-top: .5rem; }

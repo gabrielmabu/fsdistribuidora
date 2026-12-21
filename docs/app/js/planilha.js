@@ -5,6 +5,7 @@
 (function () {
   "use strict";
   const CHAVE_URL = "fs-planilha-url";
+  const CHAVE_GUARDADOS = "fs-pedidos-guardados";
   const FRESCO_MS = 15000; // antes de ler, busca o que os outros celulares gravaram se a última conversa passou disso
   let db = null, versao = 0, ultimaConversa = 0, fila = Promise.resolve();
 
@@ -24,7 +25,7 @@
       // text/plain: o Apps Script não responde ao "preflight" do navegador; assim o pedido vai direto
       const resp = await fetch(url(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ acao }, dados)) });
       r = await resp.json();
-    } catch (e) { throw new Error("Sem conexão com a planilha. Confira a internet e tente de novo."); }
+    } catch (e) { const x = new Error("Sem conexão com a planilha. Confira a internet e tente de novo."); x.semRede = true; throw x; }
     ultimaConversa = Date.now();
     if (r.entrar) { window.sessao.gravar(null); db = null; const e = new Error(r.erro); e.entrar = true; throw e; }
     if (r.erro) throw new Error(r.erro);
@@ -113,6 +114,49 @@
   // uma chamada por vez: duas gravações do mesmo aparelho nunca se cruzam
   function enfileirar(f) { const p = fila.then(f, f); fila = p.catch(() => {}); return p; }
 
+  // ── sem sinal na rua: o pedido fica guardado no aparelho e vai pra planilha quando a internet volta ──────────
+  // Só o pedido (é o que não pode esperar o cliente). Vai com a data do dia em que foi feito: chegando depois da
+  // meia-noite, entra no dia certo. Quem manda é a mesma pessoa que lançou (o token dela).
+  const PEDIDO = /^api\/rotas\/(\d+)\/pedidos$/;
+  const lerGuardados = () => { try { return JSON.parse(localStorage.getItem(CHAVE_GUARDADOS) || "[]"); } catch (e) { return []; } };
+  const gravarGuardados = (l) => { if (l.length) localStorage.setItem(CHAVE_GUARDADOS, JSON.stringify(l)); else localStorage.removeItem(CHAVE_GUARDADOS); };
+  function guardar(caminho, corpo, s) {
+    const c = db && db.get("SELECT nome FROM clientes WHERE id = ?", [Number(corpo.cliente_id)]);
+    const l = lerGuardados();
+    l.push({ caminho, corpo: Object.assign({}, corpo, { data: corpo.data || window.Dominio.hojeLocal() }), pessoa_id: s.pessoa.id,
+      rota_id: Number(caminho.match(PEDIDO)[1]), cliente: c ? c.nome : "cliente", guardado_em: new Date().toISOString() });
+    gravarGuardados(l);
+    return l[l.length - 1];
+  }
+  // os pedidos guardados (e os que a planilha recusou ao chegar) desta rota, pra tela do motorista mostrar
+  function guardados(rotaId) { return lerGuardados().filter((g) => g.rota_id === Number(rotaId)); }
+  let enviando = false;
+  async function enviarGuardados() {
+    const s = window.sessao && window.sessao.ler && window.sessao.ler();
+    if (enviando || !s || !s.token || !lerGuardados().some((g) => !g.recusa && g.pessoa_id === s.pessoa.id)) return 0;
+    enviando = true;
+    let foram = 0;
+    try {
+      await enfileirar(async () => {
+        if (!db) await carregar(s.token); else await sincronizar(s.token);
+        for (const g of lerGuardados()) {
+          if (g.recusa || g.pessoa_id !== s.pessoa.id) continue;
+          const r = await executar("POST", g.caminho, g.corpo, s); // sem rede de novo: para aqui e tenta depois
+          const l = lerGuardados(), i = l.findIndex((x) => x.guardado_em === g.guardado_em);
+          if (r.status >= 400) l[i].recusa = r.corpo.erro; else { l.splice(i, 1); foram += 1; }
+          gravarGuardados(l);
+        }
+      });
+    } catch (e) { if (!e.semRede) throw e; }
+    finally { enviando = false; }
+    if (foram) window.dispatchEvent(new CustomEvent("fs-guardados-enviados", { detail: { foram } }));
+    return foram;
+  }
+  // o pedido recusado ao chegar (a volta já conferida, o cliente mudou de rota…): o motorista lê o porquê e descarta
+  function descartarGuardado(guardadoEm) { gravarGuardados(lerGuardados().filter((g) => g.guardado_em !== guardadoEm)); }
+  window.addEventListener("online", () => { enviarGuardados().catch(() => {}); });
+  setInterval(() => { if (navigator.onLine !== false) enviarGuardados().catch(() => {}); }, 30000);
+
   async function chamar(metodo, caminho, corpo, s) {
     if (caminho === "api/acesso") { const e = await conversar("estado", {}); return { primeiro_acesso: e.primeiro_acesso, pessoas: e.pessoas || [] }; }
     if (caminho === "api/entrar" || caminho === "api/primeiro-acesso") {
@@ -123,10 +167,20 @@
     if (!s || !s.token) { const e = new Error("Entre no sistema pra continuar: escolha o seu nome na entrada."); e.entrar = true; throw e; }
     return enfileirar(async () => {
       if (!db) await carregar(s.token);
-      else if (Date.now() - ultimaConversa > FRESCO_MS) await sincronizar(s.token);
-      return tratar(await executar(metodo, caminho, corpo, s));
-    });
+      else if (Date.now() - ultimaConversa > FRESCO_MS) {
+        // sem sinal: o aparelho segue com o que já tem (o motorista vê o dia e lança; o pedido fica guardado)
+        try { await sincronizar(s.token); } catch (e) { if (!e.semRede) throw e; }
+      }
+      try { return tratar(await executar(metodo, caminho, corpo, s)); }
+      catch (e) {
+        if (!e.semRede || metodo !== "POST" || !PEDIDO.test(caminho)) throw e;
+        const g = guardar(caminho, corpo, s);
+        const x = new Error(`Sem sinal: o pedido de ${g.cliente} ficou guardado neste aparelho e vai pra planilha sozinho quando a internet voltar.`);
+        x.guardado = true;
+        throw x;
+      }
+    }).finally(() => { if (metodo !== "GET" || lerGuardados().length) setTimeout(() => enviarGuardados().catch(() => {}), 0); });
   }
 
-  window.Planilha = { chamar, conectar, url, sair() { db = null; }, conversar };
+  window.Planilha = { chamar, conectar, url, sair() { db = null; }, conversar, guardados, enviarGuardados, descartarGuardado };
 })();

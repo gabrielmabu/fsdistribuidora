@@ -270,6 +270,21 @@
     return { pedido: pedidoPorId(db, id), cliente: contaDoCliente(db, cliente.id) };
   }
 
+  // o pedido lançado errado (o motorista com pressa erra o número): cancelado antes da conferência da volta, ele some
+  // do dia e da conta do cliente — os garrafões voltam pro saldo de antes. Corrigir é cancelar e lançar de novo, certo.
+  // Depois da conferência (ou com o caixa fechado, ou com dinheiro recebido depois) o dia já foi contado: não muda.
+  function cancelarPedido(db, id) {
+    const p = pedidoPorId(db, Number(id));
+    if (!p) throw new Recusa("Esse pedido não existe (talvez já tenha sido cancelado).", 404);
+    const v = db.get("SELECT * FROM viagens WHERE id = ?", [p.viagem_id]);
+    if (fechamentoDa(db, v.id)) throw new Recusa("O caixa dessa rota já foi fechado pelo financeiro: o pedido não pode mais ser cancelado.", 409);
+    if (v.conferida_em) throw new Recusa("A volta dessa rota já foi conferida: o pedido não pode mais ser cancelado. Fale com o dono.", 409);
+    if (db.get("SELECT COUNT(*) AS n FROM recebimentos WHERE pedido_id = ?", [p.id]).n)
+      throw new Recusa("Esse pedido já teve pagamento recebido depois, no escritório: não dá pra cancelar. Fale com o financeiro.", 409);
+    db.run("DELETE FROM pedidos WHERE id = ?", [p.id]);
+    return { cancelado: p, cliente: contaDoCliente(db, p.cliente_id) };
+  }
+
   // rota com o caixa fechado não aceita mais lançamento: o que o financeiro conferiu não muda depois
   function caixaAberto(db, v, oQue) {
     if (fechamentoDa(db, v.id)) throw new Recusa(`O caixa dessa rota já foi fechado pelo financeiro: não dá mais pra lançar ${oQue} nela hoje.`, 409);
@@ -286,7 +301,7 @@
     if (!c) throw new Recusa("Esse cliente não existe.", 404);
     // recebido_centavos é o que entrou na porta; o que o dono ou o financeiro receberam depois mora em recebimentos
     const mov = db.all(`SELECT p.id, v.data, p.crystal, p.iaia, p.vazios_crystal, p.vazios_iaia, p.total_centavos, p.situacao, p.forma,
-      p.recebido_centavos + (SELECT COALESCE(SUM(r.valor_centavos),0) FROM recebimentos r WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix')) AS recebido_centavos
+      p.recebido_centavos + (SELECT COALESCE(SUM(r.valor_centavos),0) FROM recebimentos r WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix','pix_nao_caiu')) AS recebido_centavos
       FROM pedidos p JOIN viagens v ON v.id = p.viagem_id WHERE p.cliente_id = ? ORDER BY v.data, p.id`, [c.id]);
     const saldo = { crystal: c.comodato_inicial_crystal, iaia: c.comodato_inicial_iaia };
     const extrato = [{ data: null, descricao: "Saldo anterior ao sistema", crystal: saldo.crystal, iaia: saldo.iaia, saldo_crystal: saldo.crystal, saldo_iaia: saldo.iaia }];
@@ -411,6 +426,19 @@
     });
   }
 
+  // o preço da tabela de cada marca (o do cliente sem preço combinado): só o dono muda. Vale pros pedidos seguintes —
+  // o pedido já lançado guardou o total dele e não muda.
+  const MAX_PRECO = 10000; // R$ 100,00 por garrafão: acima disso é engano de digitação
+  function mudarPreco(db, id, c) {
+    const p = db.get("SELECT * FROM produtos WHERE id = ?", [String(id)]);
+    if (!p) throw new Recusa("Esse produto não existe.", 404);
+    const preco = Number(c.preco_centavos);
+    if (!Number.isInteger(preco) || preco <= 0) throw new Recusa(`Informe o preço do ${p.nome} em reais, maior que zero.`);
+    if (preco > MAX_PRECO) throw new Recusa(`O preço do ${p.nome} passou de R$ 100,00 por garrafão: confira o número digitado.`);
+    db.run("UPDATE produtos SET preco_centavos = ? WHERE id = ?", [preco, p.id]);
+    return { produto: db.get("SELECT * FROM produtos WHERE id = ?", [p.id]) };
+  }
+
   function novoCliente(db, c) {
     const nome = String(c.nome || "").trim();
     if (nome.length < 2) throw new Recusa("Escreva o nome do cliente (pelo menos 2 letras).");
@@ -428,11 +456,13 @@
   const EXTENSOES = [];
   const ROTAS_API = [
     ["GET", /^\/api\/produtos$/, (db) => ({ marcas: MARCAS, produtos: db.all("SELECT * FROM produtos ORDER BY id") })],
+    ...MARCAS.map((x) => ["POST", new RegExp(`^\\/api\\/produtos\\/${x.id}$`), (db, m, q, c) => mudarPreco(db, x.id, c)]),
     ["GET", /^\/api\/rotas$/, (db, m, q) => ({ rotas: listarRotas(db, q.data) })],
     ["GET", /^\/api\/rotas\/(\d+)\/dia$/, (db, m, q) => diaDaRota(db, m[1], q.data)],
     ["POST", /^\/api\/rotas\/(\d+)\/carga$/, (db, m, q, c) => ({ viagem: carregar(db, Number(m[1]), c) })],
     ["POST", /^\/api\/rotas\/(\d+)\/pedidos$/, (db, m, q, c) => lancarPedido(db, Number(m[1]), c), 201],
     ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, (db, m, q, c) => conferirVolta(db, Number(m[1]), c)],
+    ["POST", /^\/api\/pedidos\/(\d+)\/cancelar$/, (db, m) => cancelarPedido(db, m[1])],
     ["GET", /^\/api\/clientes\/(\d+)$/, (db, m) => contaDoCliente(db, m[1])],
     ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
   ];
