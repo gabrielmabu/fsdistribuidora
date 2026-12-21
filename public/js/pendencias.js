@@ -43,6 +43,7 @@
       tela(fs, papel).then(() => document.getElementById(quem).focus()).catch(() => {}); // o foco fica no filtro tocado
     });
     fs.conteudo.querySelectorAll(".confirmar-pix").forEach((b) => b.addEventListener("click", () => confirmar(fs, papel, b)));
+    fs.conteudo.querySelectorAll(".pix-nao-caiu").forEach((b) => b.addEventListener("click", () => naoCaiu(fs, papel, b)));
     fs.conteudo.querySelectorAll(".form-receber").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); receber(fs, papel, f); }));
   }
 
@@ -60,7 +61,10 @@
       <a class="cliente nome" href="#/cliente/${x.cliente_id}"><strong>${fs.esc(x.cliente)}</strong></a>
       ${valor}
       <span class="detalhe"><span class="selo selo-${x.situacao}">${fs.ic(fs.SIT_IC[x.situacao])}${CURTO[x.situacao]}</span> · ${fs.esc(x.rota.split(" — ")[0])} <span class="sem-quebra" title="desde ${fs.dataBR(x.data)}">(${haQuanto(x.dias)})</span></span>
-      ${pix ? `<button type="button" class="botao pequeno confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar<span class="so-leitor"> o pix de ${fs.esc(x.cliente)}</span></button>`
+      ${pix ? `<button type="button" class="botao pequeno confirmar-pix" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">${fs.ic("pix")}Confirmar<span class="so-leitor"> o pix de ${fs.esc(x.cliente)}</span></button>
+        <details class="nao-caiu"><summary>O pix não caiu?<span class="so-leitor"> ${fs.esc(x.cliente)}</span></summary>
+          <p>Se o pix de ${fs.esc(x.cliente)} não entrou na conta, o pedido volta pra cá como fiado, pelo valor todo. O caixa da rota não muda.</p>
+          <button type="button" class="botao pix-nao-caiu" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}">Não caiu: voltar a cobrar</button></details>`
         : `<details class="receber"><summary>${fs.ic("dinheiro")}Receber<span class="so-leitor"> de ${fs.esc(x.cliente)}</span></summary>
         <form class="form-receber" data-pedido="${id}" data-cliente="${fs.esc(x.cliente)}" novalidate>
           <div class="campo"><label for="valor-${id}">Quanto ${fs.esc(x.cliente)} pagou (R$)</label>
@@ -94,6 +98,16 @@
     try {
       await fs.api("POST", `api/pedidos/${b.dataset.pedido}/confirmar-pix`, { quem: papel, data: window.Dominio.hojeLocal() });
       await tela(fs, papel, `<p class="cartao sucesso">Pix de <strong>${fs.esc(b.dataset.cliente)}</strong> confirmado: saiu da lista.</p>`);
+    } catch (ex) { await tela(fs, papel, `<p class="cartao aviso">${fs.esc(ex.message)}</p>`); }
+    fs.$("#aviso").focus();
+  }
+
+  // o pix que o motorista anotou não entrou na conta: o pedido volta a ser dívida do cliente (fiado), pelo valor todo
+  async function naoCaiu(fs, papel, b) {
+    b.disabled = true;
+    try {
+      const r = await fs.api("POST", `api/pedidos/${b.dataset.pedido}/pix-nao-caiu`, { quem: papel, data: window.Dominio.hojeLocal() });
+      await tela(fs, papel, `<p class="cartao aviso">O pix de <strong>${fs.esc(b.dataset.cliente)}</strong> não caiu: o pedido voltou a ser cobrado como fiado (deve <strong>${fs.reais(r.saldo_centavos)}</strong>).</p>`);
     } catch (ex) { await tela(fs, papel, `<p class="cartao aviso">${fs.esc(ex.message)}</p>`); }
     fs.$("#aviso").focus();
   }

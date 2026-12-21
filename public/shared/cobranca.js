@@ -18,7 +18,7 @@
 
   // o que o cliente ainda deve num pedido: o total − o que pagou na porta − o que pagou depois
   const SALDO = `p.total_centavos - p.recebido_centavos - (SELECT COALESCE(SUM(r.valor_centavos),0) FROM recebimentos r
-    WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix'))`;
+    WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix','pix_nao_caiu'))`;
 
   function pendencias(db, q) {
     const hoje = dataValida(q.hoje);
@@ -85,6 +85,21 @@
     return { pedido: pedidoPorId(db, p.id) };
   }
 
+  // o pix não caiu na conta (o cliente mostrou um comprovante que não vale, ou desistiu): o pedido volta a ser dívida
+  // do cliente, pelo valor que estava no pix, e reaparece no Quem cobrar como fiado. O caixa da rota não muda (o pix
+  // nunca entrou no dinheiro a entregar, e o fechamento já feito fica como está): fica só a anotação em recebimentos,
+  // com o valor negativo, pra conta do cliente e a cobrança somarem certo.
+  function pixNaoCaiu(db, id, c, quem) {
+    const p = pedidoOuRecusa(db, id);
+    if (p.situacao !== "a_confirmar") throw new Recusa("Esse pedido não tem pix esperando confirmação.", 409);
+    db.run("INSERT INTO recebimentos (pedido_id, valor_centavos, forma, quem, observacao, data, criado_em, quem_id) VALUES (?, ?, 'pix_nao_caiu', ?, ?, ?, ?, ?)",
+      [p.id, -p.recebido_centavos, quemValido(c.quem != null ? c.quem : quem && quem.papel), "O pix não caiu na conta: volta a ser cobrado",
+        dataValida(c.data), new Date().toISOString(), autor()]);
+    db.run("UPDATE pedidos SET situacao = 'pendente' WHERE id = ?", [p.id]);
+    const depois = pedidoOuRecusa(db, p.id);
+    return { pedido: pedidoPorId(db, p.id), saldo_centavos: depois.saldo_centavos, cliente: contaDoCliente(db, p.cliente_id) };
+  }
+
   // a demonstração: pendências de dias atrás em outras rotas, pro dono ver "desde quando" e cobrar
   function semear(db, data) {
     const antes = (n) => new Date(Date.parse(data) - n * 86400000).toISOString().slice(0, 10);
@@ -105,6 +120,7 @@
       ["GET", /^\/api\/pendencias$/, (db, m, q) => pendencias(db, q)],
       ["POST", /^\/api\/pedidos\/(\d+)\/recebimento$/, (db, m, q, c, quem) => receber(db, m[1], c, quem)],
       ["POST", /^\/api\/pedidos\/(\d+)\/confirmar-pix$/, (db, m, q, c, quem) => confirmarPix(db, m[1], c, quem)],
+      ["POST", /^\/api\/pedidos\/(\d+)\/pix-nao-caiu$/, (db, m, q, c, quem) => pixNaoCaiu(db, m[1], c, quem)],
     ],
   });
   if (typeof module !== "undefined" && module.exports) module.exports = Dominio;

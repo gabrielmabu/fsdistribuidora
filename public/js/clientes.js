@@ -4,11 +4,13 @@
   "use strict";
   const filtro = { rota: "", busca: "" };
   let abriuSemRota = false; // na primeira vez, os sem rota primeiro; depois vale o filtro que a pessoa escolheu
+  let papelAtual = ""; // o preço da tabela só o dono muda
   const LIMITE = 60; // a 327px, uma tela de busca: o resto aparece ao buscar
 
   const emReais = (c) => c == null ? "" : (c / 100).toFixed(2).replace(".", ",");
 
-  async function lista(fs, aviso) {
+  async function lista(fs, aviso, papel) {
+    if (papel) papelAtual = papel;
     fs.sub("clientes e preços");
     const busca = new URLSearchParams(Object.entries(filtro).filter(([, v]) => v)).toString();
     const [r, { rotas }] = await Promise.all([fs.api("GET", "api/clientes" + (busca ? "?" + busca : "")), fs.api("GET", "api/rotas")]);
@@ -25,6 +27,14 @@
         <div class="filtro-rota"><label for="c-rota">Rota</label>
           <select id="c-rota" name="rota">${op("", "Todas as rotas")}${r.sem_rota || filtro.rota === "sem" ? op("sem", `Sem rota (${r.sem_rota})`) : ""}${rotas.map((x) => op(x.id, x.nome)).join("")}</select></div>
       </form>
+      ${papelAtual === "dono" ? `<details class="mudar tabela-preco"><summary>Mudar o preço da tabela</summary>
+        <form id="form-tabela" class="cartao" novalidate>
+          <p class="apoio">Vale para quem não tem preço combinado, só nos pedidos lançados daqui pra frente. Os pedidos já feitos não mudam.</p>
+          <div class="campo"><label for="t-crystal">Crystal (R$)</label><input id="t-crystal" name="crystal" inputmode="decimal" autocomplete="off" value="${emReais(r.tabela.crystal)}"></div>
+          <div class="campo"><label for="t-iaia">Iaiá (R$)</label><input id="t-iaia" name="iaia" inputmode="decimal" autocomplete="off" value="${emReais(r.tabela.iaia)}"></div>
+          <p class="erro" role="alert" hidden></p>
+          <button type="submit" class="botao primario">Salvar a tabela</button>
+        </form></details>` : ""}
       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
       <h2 class="t-lista" id="t-cli">${r.clientes.length} cliente${r.clientes.length === 1 ? "" : "s"}${r.clientes.length > LIMITE ? `<span class="ajuda">, os ${LIMITE} primeiros: busque pelo nome pra achar os outros</span>` : ""}</h2>
       ${mostra.length ? `<ul class="lista com-valor clientes-lista" aria-labelledby="t-cli">${mostra.map((c) => `
@@ -45,6 +55,19 @@
     const f = fs.$("#filtro-cli");
     f.addEventListener("change", (e) => { if (e.target.name === "rota") { filtro.rota = e.target.value; lista(fs).then(() => fs.$("#c-rota").focus()); } });
     f.addEventListener("submit", (e) => { e.preventDefault(); filtro.busca = f.elements.busca.value.trim(); lista(fs).then(() => fs.$("#c-busca").focus()); });
+    const ft = fs.$("#form-tabela");
+    if (ft) ft.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const erro = ft.querySelector(".erro"); erro.hidden = true;
+      try {
+        for (const m of ["crystal", "iaia"]) {
+          const v = fs.centavos(ft.elements[m].value);
+          if (v !== r.tabela[m]) await fs.api("POST", `api/produtos/${m}`, { preco_centavos: v });
+        }
+        await lista(fs, `<p class="cartao sucesso">Tabela salva. Dos próximos pedidos em diante, quem não tem preço combinado paga o preço novo.</p>`);
+        fs.$("#aviso").focus();
+      } catch (ex) { erro.textContent = ex.message; erro.hidden = false; }
+    });
     fs.conteudo.querySelectorAll(".form-cliente").forEach((form) => form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const erro = form.querySelector(".erro"); erro.hidden = true;

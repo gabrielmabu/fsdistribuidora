@@ -105,7 +105,8 @@ test("só o dono grava pessoas; o motorista entra sem senha; a foto do vale vai 
   v = p.chamar({ acao: "gravar", token: dono.token, base: v, mudancas: [{ tabela: "pessoas", id: 3, linha: { nome: "Ana Souza", pin_hash: "" } }] }).versao;
   assert.equal(p.chamar({ acao: "entrar", pessoa_id: 3, senha: "fs2027" }).pessoa.nome, "Ana Souza");
   const foto = "data:image/jpeg;base64," + Buffer.from("jpeg de mentira").toString("base64");
-  const g = p.chamar({ acao: "gravar", token: josue.token, base: v, mudancas: [{ tabela: "vales", id: 1, linha: { viagem_id: 1, tipo: "almoco", valor_centavos: 2500, foto } }] });
+  const g = p.chamar({ acao: "gravar", token: josue.token, base: v, mudancas: [{ tabela: "viagens", id: 1, linha: { rota_id: 1, data: "2026-03-10", placa: "ABC1D23", carga_conferida: 0 } },
+    { tabela: "vales", id: 1, linha: { viagem_id: 1, tipo: "almoco", valor_centavos: 2500, foto } }] });
   assert.equal(g.ajustes[0].valor, "https://drive.google.com/thumbnail?id=foto1&sz=w1000");
   assert.equal(p.linhas("vales")[0].foto, g.ajustes[0].valor);
   assert.equal(p.fotos.length, 1);
@@ -122,4 +123,46 @@ test("a edição à mão numa aba vira uma versão nova que os celulares buscam"
   const d = p.chamar({ acao: "desde", token: dono.token, versao: v });
   assert.equal(d.versao, v + 1);
   assert.equal(d.mudancas[0].linha.nome, "Rota 3 — Boa Viagem");
+});
+
+test("na planilha, motorista não grava pedido de outra rota", () => {
+  const { p, dono } = nova();
+  let v = p.chamar({ acao: "tudo", token: dono.token }).versao;
+  const pessoa = (id, nome, papel, rota_id) => ({ tabela: "pessoas", id, linha: { nome, papel, rota_id: rota_id || "", pin_hash: "", ativo: 1 } });
+  v = p.chamar({ acao: "gravar", token: dono.token, base: v, mudancas: [pessoa(2, "Josué", "motorista", 1), pessoa(3, "Carlos", "conferente"),
+    { tabela: "clientes", id: 1, linha: { nome: "Bar do Zé", rota_id: 2 } }, { tabela: "clientes", id: 2, linha: { nome: "Padaria", rota_id: 1 } }] }).versao;
+  const josue = p.chamar({ acao: "entrar", pessoa_id: 2 }).token;
+  const gravar = (token, mudancas) => p.chamar({ acao: "gravar", token, base: v, mudancas });
+  const viagem = (id, rota_id, extra) => ({ tabela: "viagens", id, linha: Object.assign({ rota_id, data: "2026-03-10", placa: "ABC1D23", carga_conferida: 0 }, extra) });
+  const pedido = (id, viagem_id, cliente_id) => ({ tabela: "pedidos", id, linha: { viagem_id, cliente_id, crystal: 2, total_centavos: 2400, forma: "dinheiro", situacao: "pago", criado_em: "2026-03-10T10:00:00Z" } });
+
+  // a viagem e o pedido da rota 2, mandados pelo motorista da rota 1: nada entra (nem a viagem)
+  assert.match(gravar(josue, [viagem(1, 2), pedido(1, 1, 1)]).erro, /motorista da Rota 1: só lança o que é da sua rota/);
+  assert.equal(p.linhas("viagens").length, 0);
+  assert.equal(p.linhas("pedidos").length, 0);
+  // a viagem da rota 2 aberta pelo dono: o motorista da rota 1 não lança pedido nela
+  v = gravar(dono.token, [viagem(1, 2)]).versao;
+  assert.match(gravar(josue, [pedido(1, 1, 1)]).erro, /só lança o que é da sua rota/);
+  // na rota dele, o pedido entra (com a viagem do dia no mesmo lote) e ele mesmo cancela o lançado errado
+  let r = gravar(josue, [viagem(2, 1), pedido(2, 2, 2)]);
+  assert.ok(r.ok, r.erro); v = r.versao;
+  r = gravar(josue, [{ tabela: "pedidos", id: 2, linha: null }]);
+  assert.ok(r.ok, r.erro); v = r.versao;
+  assert.equal(p.linhas("pedidos").length, 0);
+  // não mexe no pedido do dono na rota 2, nem apaga
+  v = gravar(dono.token, [pedido(3, 1, 1)]).versao;
+  assert.match(gravar(josue, [{ tabela: "pedidos", id: 3, linha: null }]).erro, /só lança o que é da sua rota/);
+  assert.match(gravar(josue, [{ tabela: "pedidos", id: 3, linha: { viagem_id: 2 } }]).erro, /só lança o que é da sua rota/);
+  // a carga, a conferência, o caixa e o recebimento não são do motorista
+  assert.match(gravar(josue, [{ tabela: "viagens", id: 2, linha: { carga_conferida: 1, saida_crystal: 90 } }]).erro, /só lança o que é da sua rota/);
+  assert.match(gravar(josue, [{ tabela: "recebimentos", id: 1, linha: { pedido_id: 3, valor_centavos: 100 } }]).erro, /dono ou do financeiro/);
+  assert.match(gravar(josue, [{ tabela: "clientes", id: 1, linha: { rota_id: 1 } }]).erro, /só lança o que é da sua rota/);
+  // depois da volta conferida, nem na rota dele
+  v = gravar(dono.token, [{ tabela: "viagens", id: 2, linha: { conferida_em: "2026-03-10T18:00:00Z" } }]).versao;
+  assert.match(gravar(josue, [pedido(4, 2, 2)]).erro, /só lança o que é da sua rota/);
+  // o conferente só mexe nas viagens
+  const conf = p.chamar({ acao: "entrar", pessoa_id: 3, senha: "fs2027" }).token;
+  assert.match(gravar(conf, [pedido(4, 2, 2)]).erro, /O conferente só lança a carga/);
+  r = gravar(conf, [{ tabela: "viagens", id: 1, linha: { carga_conferida: 1, saida_crystal: 90 } }]);
+  assert.ok(r.ok, r.erro);
 });

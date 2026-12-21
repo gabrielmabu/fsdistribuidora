@@ -269,16 +269,64 @@ function guardarFoto_(dataUrl, nome) {
   return "https://drive.google.com/thumbnail?id=" + arq.getId() + "&sz=w1000";
 }
 
+// quem grava o quê: as mesmas regras do app (public/shared/acesso.js), conferidas de novo aqui, porque o celular pode
+// mandar qualquer lote. O dono grava tudo; o financeiro, tudo menos pessoas, rotas e preços da tabela; o conferente, só
+// as viagens (a carga e a volta); o motorista, só o que é da rota dele: o pedido e o vale do dia (antes da conferência
+// da volta), o cancelamento do pedido lançado errado, a viagem do dia e o cliente novo.
+var SO_DONO = { pessoas: "Só o dono cadastra as pessoas.", rotas: "Só o dono muda as rotas e os preços da tabela.",
+  produtos: "Só o dono muda as rotas e os preços da tabela." };
+function podeGravar_(quem, m, lote) {
+  if (TABELAS.indexOf(m.tabela) < 0) throw recusa_("A tabela " + m.tabela + " não é do app.");
+  var papel = quem.papel;
+  if (papel === "dono") return;
+  if (SO_DONO[m.tabela]) throw recusa_(SO_DONO[m.tabela]);
+  if (papel === "financeiro") return;
+  if (papel === "conferente") {
+    if (m.tabela === "viagens" && m.linha) return;
+    throw recusa_("O conferente só lança a carga e a conferência da volta: isso é do dono ou do financeiro.");
+  }
+  if (papel !== "motorista") throw recusa_("Essa pessoa não tem um papel que grava na planilha: fale com o dono.");
+  var rota = Number(quem.rota_id), nomeRota = (buscar_("rotas", rota) || {}).nome || "sua rota";
+  var fora = recusa_("Você é motorista da " + nomeRota + ": só lança o que é da sua rota.");
+  var atual = buscar_(m.tabela, m.id);
+  var misturar = function (a, b) { var r = {}; [a, b].forEach(function (o) { Object.keys(o || {}).forEach(function (k) { r[k] = o[k]; }); }); return r; };
+  var junto = function (o) { return misturar(atual, o); };
+  // a viagem pode estar chegando no mesmo lote (o primeiro pedido do dia cria a viagem)
+  var viagem = function (id) {
+    var v = buscar_("viagens", id);
+    for (var i = 0; i < lote.length; i++) if (lote[i].tabela === "viagens" && String(lote[i].id) === String(id) && lote[i].linha) return misturar(v, lote[i].linha);
+    return v;
+  };
+  var daRota = function (v) { return v && Number(v.rota_id) === rota; };
+  var aberta = function (v) { return daRota(v) && !v.conferida_em; };
+  if (m.tabela === "viagens") {
+    // o motorista só abre a viagem do dia da rota dele; a carga e a conferência são do conferente
+    if (atual || !m.linha || !daRota(m.linha) || m.linha.conferida_em || Number(m.linha.carga_conferida || 0)) throw fora;
+    return;
+  }
+  if (m.tabela === "pedidos" || m.tabela === "vales") {
+    var antes = atual ? viagem(atual.viagem_id) : null;
+    if (atual && !aberta(antes)) throw fora;
+    if (m.linha && !aberta(viagem(junto(m.linha).viagem_id))) throw fora;
+    if (!m.linha && m.tabela === "vales") throw fora;
+    return;
+  }
+  if (m.tabela === "clientes") {
+    if (atual || !m.linha || Number(m.linha.rota_id) !== rota) throw fora;
+    return;
+  }
+  throw recusa_("Isso é do dono ou do financeiro: você entrou como motorista.");
+}
+
 function gravar_(quem, base, mudancas) {
   var trava = LockService.getScriptLock(); trava.waitLock(25000);
   try {
     var v = versao_();
     if (base !== v) return { conflito: true, versao: v };
     var pares = [], ajustes = [];
+    // confere tudo antes de gravar a primeira linha: ou entra o lote inteiro, ou nada
+    mudancas.forEach(function (m) { podeGravar_(quem, m, mudancas); });
     mudancas.forEach(function (m) {
-      if (TABELAS.indexOf(m.tabela) < 0) throw recusa_("A tabela " + m.tabela + " não é do app.");
-      if (m.tabela === "pessoas" && quem.papel !== "dono") throw recusa_("Só o dono cadastra as pessoas.");
-      if ((m.tabela === "rotas" || m.tabela === "produtos") && quem.papel !== "dono") throw recusa_("Só o dono muda as rotas e os preços da tabela.");
       var aba = aba_(m.tabela) || SpreadsheetApp.getActiveSpreadsheet().insertSheet(m.tabela);
       var n = linhaDoId_(aba, m.id);
       if (!m.linha) { if (n) aba.deleteRow(n); pares.push([m.tabela, m.id]); return; }

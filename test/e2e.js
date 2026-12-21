@@ -233,6 +233,34 @@ async function cobranca(pagina, base) {
   await pagina.waitForSelector("#aviso .sucesso");
   conferir("confirmar pix tira o pedido da lista", (await txt("#aviso")).includes(`Pix de ${quem} confirmado`) && (await pagina.locator(".pendencias li").count()) === pix - 1
     && reaisDe(await txt("#p-pix")) === pixTotal - valorPix);
+  // o pix que não caiu na conta: volta a ser cobrado como fiado (o caixa da rota não muda)
+  const naoCaiu = pagina.locator(".pendencia", { has: pagina.locator(".nao-caiu") }).first();
+  const quemNao = await naoCaiu.locator(".pix-nao-caiu").getAttribute("data-cliente");
+  await naoCaiu.locator(".nao-caiu summary").click();
+  conferir("o pix que não caiu explica antes do toque e cabe em 327px", (await naoCaiu.locator(".nao-caiu p").textContent()).includes("O caixa da rota não muda")
+    && await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+  await naoCaiu.locator(".pix-nao-caiu").click();
+  await pagina.waitForFunction(() => document.querySelector("#aviso").textContent.includes("não caiu"));
+  conferir("o pix que não caiu volta a ser cobrado", (await txt("#aviso")).includes(`O pix de ${quemNao} não caiu: o pedido voltou a ser cobrado como fiado`)
+    && (await pagina.locator(".pendencias li").count()) === pix - 2);
+  // o preço da tabela: o dono muda e vale dali pra frente
+  await pagina.goto(base + "/#/clientes");
+  await pagina.waitForSelector(".clientes-lista");
+  await pagina.locator(".tabela-preco summary").click();
+  const crystalAntes = await pagina.inputValue("#t-crystal");
+  await pagina.fill("#t-crystal", "0");
+  await pagina.click("#form-tabela button[type=submit]");
+  await pagina.waitForSelector("#form-tabela .erro:not([hidden])");
+  conferir("preço da tabela zerado avisa com frase inteira", (await txt("#form-tabela .erro")).includes("Informe o preço do"));
+  await pagina.fill("#t-crystal", "13,50");
+  await pagina.click("#form-tabela button[type=submit]");
+  await pagina.waitForSelector("#aviso .sucesso");
+  conferir("o dono muda o preço da tabela", (await txt("#conteudo")).includes("Tabela: Crystal R$ 13,50")
+    && await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+  await pagina.locator(".tabela-preco summary").click();
+  await pagina.fill("#t-crystal", crystalAntes);
+  await pagina.click("#form-tabela button[type=submit]");
+  await pagina.waitForFunction((v) => document.querySelector("#conteudo").textContent.replace(/\s+/g, " ").includes("Tabela: Crystal R$ " + v), crystalAntes);
   await pagina.goto(base + "/#/financeiro");
   await pagina.getByRole("link", { name: "Pendências a receber de todas as rotas" }).click();
   await pagina.waitForSelector("#t-pend");

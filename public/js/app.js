@@ -111,10 +111,11 @@
         <div class="largo destaque"><span>${ic("dinheiro")}Dinheiro a entregar (dinheiro − vales)</span><strong id="r-entregar">${reais(r ? r.dinheiro_a_entregar_centavos : 0)}</strong></div>
       </section>
       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
+      ${cartaoGuardados(rotaId)}
       ${conferida ? `<p class="cartao">A volta desta rota já foi conferida: os pedidos de hoje estão fechados.</p>` : formPedido(d)}
       <section aria-labelledby="t-pedidos">
         <h2 id="t-pedidos">Pedidos de hoje${d.pedidos.length ? ` (${d.pedidos.length})` : ""}</h2>
-        ${listaPedidos(d.pedidos)}
+        ${listaPedidos(d.pedidos, !conferida && !d.fechamento)}
       </section>
       <section aria-labelledby="t-vales">
         <h2 id="t-vales">${ic("recibo")}Vales do dia</h2>
@@ -124,22 +125,55 @@
           : `<details class="lancar-vale" id="lancar-vale"><summary class="botao" id="abrir-vale">${ic("recibo")}Novo vale</summary>${formVale()}</details>`}
       </section>`;
     if (!conferida) ligarPedido(d);
+    conteudo.querySelectorAll(".descartar-guardado").forEach((b) => b.addEventListener("click", () => {
+      window.Planilha.descartarGuardado(b.dataset.guardado);
+      diaMotorista(rotaId, `<p class="cartao">Pedido guardado descartado. Se ainda vale, lance de novo.</p>`).then(() => $("#aviso").focus());
+    }));
+    conteudo.querySelectorAll(".cancelar-pedido").forEach((b) => b.addEventListener("click", () => cancelarPedido(rotaId, b)));
     if (!d.fechamento) ligarVale(d);
     clienteEscolhido = null;
   }
 
+  // sem sinal na rua (modo planilha): os pedidos que estão só neste aparelho, esperando a internet
+  function cartaoGuardados(rotaId) {
+    const l = window.MODO === "planilha" && window.Planilha ? window.Planilha.guardados(rotaId) : [];
+    if (!l.length) return "";
+    const esperando = l.filter((g) => !g.recusa), recusados = l.filter((g) => g.recusa);
+    const qtd = (g) => [g.corpo.crystal && `${g.corpo.crystal} Crystal`, g.corpo.iaia && `${g.corpo.iaia} Iaiá`].filter(Boolean).join(" + ") || "só vazios";
+    return `<section class="cartao aviso guardados" id="guardados" aria-labelledby="t-guardados">
+      ${esperando.length ? `<h2 id="t-guardados">${esperando.length === 1 ? "1 pedido guardado" : `${esperando.length} pedidos guardados`} no aparelho</h2>
+        <p>Feito${esperando.length > 1 ? "s" : ""} sem sinal. Vai${esperando.length > 1 ? "o" : ""} pra planilha sozinho${esperando.length > 1 ? "s" : ""} quando a internet voltar: não lance de novo.</p>
+        <ul>${esperando.map((g) => `<li><strong>${esc(g.cliente)}</strong>: ${qtd(g)}</li>`).join("")}</ul>` : `<h2 id="t-guardados">Pedido que a planilha não aceitou</h2>`}
+      ${recusados.map((g) => `<div class="recusado"><p><strong>${esc(g.cliente)}</strong> (${qtd(g)}): ${esc(g.recusa)}</p>
+        <button type="button" class="botao descartar-guardado" data-guardado="${esc(g.guardado_em)}">Entendi, descartar</button></div>`).join("")}
+    </section>`;
+  }
+
   // um dia de rota tem dezenas de pedidos: os mais recentes à vista, o resto a um toque
   const A_VISTA = 8;
-  function listaPedidos(pedidos) {
+  function listaPedidos(pedidos, podeCancelar) {
     if (!pedidos.length) return vazio("Nenhum pedido lançado ainda hoje. O primeiro entra no formulário acima.");
     const resto = pedidos.slice(A_VISTA);
-    return `<ul class="lista pedidos com-ic com-valor">${pedidos.slice(0, A_VISTA).map(linhaPedido).join("")}</ul>
+    const linha = (p) => linhaPedido(p, podeCancelar);
+    return `<ul class="lista pedidos com-ic com-valor">${pedidos.slice(0, A_VISTA).map(linha).join("")}</ul>
       ${resto.length ? `<details class="mais-pedidos"><summary>Ver os outros ${resto.length} pedidos</summary>
-        <ul class="lista pedidos com-ic com-valor">${resto.map(linhaPedido).join("")}</ul></details>` : ""}`;
+        <ul class="lista pedidos com-ic com-valor">${resto.map(linha).join("")}</ul></details>` : ""}`;
+  }
+
+  // pedido lançado errado: some inteiro (o garrafão e o dinheiro voltam) e o motorista lança de novo, certo
+  async function cancelarPedido(rotaId, b) {
+    b.disabled = true;
+    let aviso;
+    try {
+      await api("POST", `api/pedidos/${b.dataset.pedido}/cancelar`, {});
+      aviso = `<p class="cartao sucesso">O pedido de <strong>${esc(b.dataset.cliente)}</strong> foi cancelado. Se era pra corrigir, lance de novo, certo.</p>`;
+    } catch (ex) { aviso = `<p class="cartao aviso">${esc(ex.message)}</p>`; }
+    await diaMotorista(rotaId, aviso);
+    $("#aviso").focus();
   }
 
   // um pedido por linha: o nome, a quantidade e o valor à direita; embaixo, numa linha só, a situação (e a troca, se houve)
-  function linhaPedido(p) {
+  function linhaPedido(p, podeCancelar) {
     const ent = [p.crystal && `${p.crystal} Crystal`, p.iaia && `${p.iaia} Iaiá`].filter(Boolean).join(" + ") || "Só vazios";
     const vaz = p.vazios_crystal + p.vazios_iaia;
     return `<li><a href="#/cliente/${p.cliente_id}">
@@ -147,7 +181,9 @@
       <span class="valor">${reais(p.total_centavos)}</span>
       <span>${ent}${vaz ? ` · ${vaz} vazio${vaz > 1 ? "s" : ""}` : ""} · <span class="selo selo-${p.situacao}">${SITUACAO[p.situacao] || "Sem cobrança"}${p.situacao === "parcial" ? ` (${reais(p.recebido_centavos)})` : ""}</span></span>
       ${textoTroca(p) ? `<span>Trocou avariada: ${textoTroca(p)}</span>` : ""}
-    </a></li>`;
+    </a>${podeCancelar ? `<details class="cancelar"><summary>Lançou errado?<span class="so-leitor"> Pedido de ${esc(p.cliente)}</span></summary>
+      <p>Cancelar apaga o pedido de ${esc(p.cliente)}: os garrafões e o valor saem da conta. Depois é só lançar de novo, certo.</p>
+      <button type="button" class="botao cancelar-pedido" data-pedido="${p.id}" data-cliente="${esc(p.cliente)}">Cancelar este pedido</button></details>` : ""}</li>`;
   }
 
   function linhaVale(v) {
@@ -324,7 +360,10 @@
         const c = r.cliente, troca = textoTroca(r.pedido);
         await diaMotorista(d.rota.id, `<p class="cartao sucesso">Pedido lançado para <strong>${esc(c.nome)}</strong>. Garrafões com ele agora: <strong>${c.comodato.crystal} Crystal</strong> e <strong>${c.comodato.iaia} Iaiá</strong>.${troca ? ` Troca de avariada: <strong>${troca}</strong>, sem cobrar; a avariada volta no caminhão.` : ""} <a href="#/cliente/${c.id}">Ver conta do cliente</a></p>`);
         $("#aviso").focus();
-      } catch (ex) { erro.textContent = ex.message; erro.hidden = false; botao.disabled = false; }
+      } catch (ex) {
+        if (ex.guardado) { await diaMotorista(d.rota.id, `<p class="cartao aviso">${esc(ex.message)}</p>`); $("#aviso").focus(); return; }
+        erro.textContent = ex.message; erro.hidden = false; botao.disabled = false;
+      }
     });
     atualizar();
   }
@@ -544,7 +583,7 @@
       }
       if (!partes.length) { if (!window.TelasEntrada.inicio(FS)) return; }
       else if (partes[0] === "pessoas") await window.TelasEntrada.pessoas(FS);
-      else if (partes[0] === "clientes") await window.TelasClientes.lista(FS);
+      else if (partes[0] === "clientes") await window.TelasClientes.lista(FS, "", eu.papel);
       else if (eu.papel === "motorista" && partes[0] === "motorista" && !partes[1]) { location.replace(`#/motorista/${eu.rota_id}`); return; }
       else if (partes[0] === "motorista" && !partes[1]) await escolherRota("motorista");
       else if (partes[0] === "motorista" && partes[2] === "cliente-novo") clienteNovo(Number(partes[1]));
@@ -583,5 +622,12 @@
     if (location.hash === "#/entrar") rotear(); else location.hash = "#/entrar";
   });
   window.addEventListener("hashchange", rotear);
+  // o sinal voltou e os pedidos guardados subiram: a tela do motorista mostra que chegaram
+  window.addEventListener("fs-guardados-enviados", (e) => {
+    const m = location.hash.match(/^#\/motorista\/(\d+)$/);
+    if (!m) return;
+    const n = e.detail.foram;
+    diaMotorista(m[1], `<p class="cartao sucesso">O sinal voltou: ${n === 1 ? "o pedido guardado foi" : `os ${n} pedidos guardados foram`} pra planilha.</p>`).catch(() => {});
+  });
   rotear();
 })();

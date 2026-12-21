@@ -113,6 +113,28 @@ module.exports = async function planilha(navegador, ouvir, conferir) {
     await mot.waitForSelector("#aviso .sucesso");
     conferir("planilha: a foto do vale vai pro Drive e a planilha guarda o endereço", p.fotos.length === 1 && p.linhas("vales")[0].foto.startsWith("https://drive.google.com/thumbnail")
       && (await mot.getAttribute(".vales li .miniatura", "src")).startsWith("https://drive.google.com/thumbnail"));
+
+    // pedido feito sem rede chega depois: sem sinal na rua, o pedido fica guardado no aparelho e sobe quando a internet volta
+    await mot.context().setOffline(true);
+    await mot.waitForSelector("#form-pedido");
+    await mot.selectOption("#cliente", "1");
+    await mot.fill("#c-crystal", "2");
+    await mot.dispatchEvent("#c-crystal", "input");
+    await mot.click("#form-pedido button[type=submit]");
+    await mot.waitForSelector("#guardados");
+    conferir("planilha: pedido feito sem rede fica guardado no aparelho, com frase inteira", (await txt(mot, "#aviso")).includes("Sem sinal: o pedido de Ailton ficou guardado neste aparelho")
+      && (await txt(mot, "#guardados")).includes("Ailton: 2 Crystal") && p.linhas("pedidos").length === 1);
+    conferir("planilha: o cartão do pedido guardado cabe em 327px", await mot.evaluate(() => document.documentElement.scrollWidth <= 327));
+    await mot.context().setOffline(false);
+    for (let i = 0; i < 150 && p.linhas("pedidos").length < 2; i++) await mot.waitForTimeout(100);
+    await mot.waitForSelector("#aviso .sucesso");
+    conferir("planilha: pedido feito sem rede chega depois", p.linhas("pedidos").length === 2 && p.linhas("pedidos")[1].total_centavos === "1520"
+      && (await txt(mot, "#aviso")).includes("O sinal voltou") && !(await mot.$("#guardados")));
+    // o lançado errado: o motorista cancela antes da conferência, e a planilha apaga a linha
+    await mot.locator(".pedidos li", { hasText: "R$ 15,20" }).locator(".cancelar summary").click();
+    await mot.locator(".pedidos li", { hasText: "R$ 15,20" }).locator(".cancelar-pedido").click();
+    await mot.waitForSelector("#aviso .sucesso");
+    conferir("planilha: o motorista cancela o pedido lançado errado", p.linhas("pedidos").length === 1 && (await txt(mot, "#aviso")).includes("foi cancelado"));
     conferir("planilha: sem rolagem lateral a 327px", await mot.evaluate(() => document.documentElement.scrollWidth <= 327));
     conferir("planilha: nenhum erro de JavaScript nos dois celulares", !dono.erros.length && !mot.erros.length);
     if (dono.erros.length || mot.erros.length) console.log(dono.erros, mot.erros);

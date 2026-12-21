@@ -31,14 +31,14 @@ cadastro ou decisão do dono — a linha diz o quê).
 ## Prioridade média
 
 - [!] (produto, decisão do dono) As bases antigas não dizem a rota de cada cliente: o dono põe os 247 clientes nas rotas em "Clientes e preços" e confere os 6 preços que parecem fora do comum (a lista ficou com o dono, fora do repositório: nome de cliente não vai pro GitHub). Serve: tarefa 1.
-- [ ] (arquitetura) Na planilha, as regras de papel valem no aparelho; o Apps Script só barra pessoas, rotas e produtos pra quem não é dono. Levar o resto das regras de `public/shared/acesso.js` pro `planilha/Codigo.gs` (o motorista não grava fora da rota dele). Pronto quando: teste "na planilha, motorista não grava pedido de outra rota".
-- [ ] "Pix não caiu": na lista de cobrança, o pix a confirmar que não entrou na conta volta a ser dívida do cliente (sem mexer no caixa da rota já fechado). Serve: tarefa 4 (persona: cliente que paga no pix e o pix não cai). Pronto quando: teste "pix que não caiu volta a ser cobrado".
-- [ ] Corrigir ou cancelar um pedido lançado errado antes da conferência da volta (persona: motorista com pressa que erra o número). Serve: tarefa 1. Pronto quando: teste "pedido cancelado devolve os garrafões na conta do cliente".
+- [x] (2026-12-21, commit "Cancelar pedido, pix que não caiu, preço da tabela, regras na planilha e pedido sem sinal") (arquitetura) Na planilha, as regras de papel valem no aparelho; o Apps Script só barra pessoas, rotas e produtos pra quem não é dono. Levar o resto das regras de `public/shared/acesso.js` pro `planilha/Codigo.gs` (o motorista não grava fora da rota dele). Pronto quando: teste "na planilha, motorista não grava pedido de outra rota".
+- [x] (2026-12-21, commit "Cancelar pedido, pix que não caiu, preço da tabela, regras na planilha e pedido sem sinal") "Pix não caiu": na lista de cobrança, o pix a confirmar que não entrou na conta volta a ser dívida do cliente (sem mexer no caixa da rota já fechado). Serve: tarefa 4 (persona: cliente que paga no pix e o pix não cai). Pronto quando: teste "pix que não caiu volta a ser cobrado".
+- [x] (2026-12-21, commit "Cancelar pedido, pix que não caiu, preço da tabela, regras na planilha e pedido sem sinal") Corrigir ou cancelar um pedido lançado errado antes da conferência da volta (persona: motorista com pressa que erra o número). Serve: tarefa 1. Pronto quando: teste "pedido cancelado devolve os garrafões na conta do cliente".
 
 ## Prioridade baixa
 
-- [ ] (produto) Lançar sem internet e enviar quando o sinal voltar (zona rural). Serve: tarefa 1. Pronto quando: e2e "pedido feito sem rede chega depois".
-- [ ] Preços de cada produto editáveis pelo dono (hoje são de exemplo). Serve: tarefa 5. Pronto quando: teste "preço novo vale só para os pedidos seguintes".
+- [x] (2026-12-21, commit "Cancelar pedido, pix que não caiu, preço da tabela, regras na planilha e pedido sem sinal") (produto) Lançar sem internet e enviar quando o sinal voltar (zona rural). Serve: tarefa 1. Pronto quando: e2e "pedido feito sem rede chega depois".
+- [x] (2026-12-21, commit "Cancelar pedido, pix que não caiu, preço da tabela, regras na planilha e pedido sem sinal") Preços de cada produto editáveis pelo dono (hoje são de exemplo). Serve: tarefa 5. Pronto quando: teste "preço novo vale só para os pedidos seguintes".
 
 ## Bloqueados
 

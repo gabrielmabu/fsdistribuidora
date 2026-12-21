@@ -131,6 +131,10 @@
     const c = db.get("SELECT rota_id FROM clientes WHERE id = ?", [Number(clienteId)]);
     return !c || daRota(quem, c.rota_id); // cliente que não existe: a regra responde "não existe"
   };
+  const doPedido = (db, quem, pedidoId) => {
+    const v = db.get("SELECT v.rota_id FROM pedidos p JOIN viagens v ON v.id = p.viagem_id WHERE p.id = ?", [Number(pedidoId)]);
+    return !v || daRota(quem, v.rota_id);
+  };
   // [método, caminho, papéis que podem, (opcional) o motorista pode quando…]
   const REGRAS = [
     ["GET", /^\/api\/acesso$/, "todos"], ["POST", /^\/api\/entrar$/, "todos"], ["POST", /^\/api\/primeiro-acesso$/, "todos"],
@@ -142,13 +146,14 @@
     ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, ["dono", "conferente"]],
     ["POST", /^\/api\/rotas\/(\d+)\/pedidos$/, ["dono"], (db, q, m) => daRota(q, m[1])],
     ["POST", /^\/api\/rotas\/(\d+)\/vales$/, ["dono"], (db, q, m) => daRota(q, m[1])],
+    ["POST", /^\/api\/pedidos\/(\d+)\/cancelar$/, ["dono"], (db, q, m) => doPedido(db, q, m[1])],
     ["POST", /^\/api\/rotas\/(\d+)\/fechamento$/, GESTAO],
     ["GET", /^\/api\/clientes\/(\d+)$/, ["dono", "financeiro", "conferente"], (db, q, m) => doCliente(db, q, m[1])],
     ["POST", /^\/api\/clientes$/, GESTAO, (db, q, m, c) => daRota(q, c.rota_id)],
     // a gestão (o caixa da empresa): só o dono e o financeiro
     ["GET", /^\/api\/clientes$/, GESTAO], ["POST", /^\/api\/clientes\/(\d+)$/, GESTAO],
     ["GET", /^\/api\/pendencias$/, GESTAO], ["POST", /^\/api\/pedidos\/(\d+)\/recebimento$/, GESTAO],
-    ["POST", /^\/api\/pedidos\/(\d+)\/confirmar-pix$/, GESTAO],
+    ["POST", /^\/api\/pedidos\/(\d+)\/confirmar-pix$/, GESTAO], ["POST", /^\/api\/pedidos\/(\d+)\/pix-nao-caiu$/, GESTAO],
     ["GET", /^\/api\/despesas$/, GESTAO], ["POST", /^\/api\/despesas$/, GESTAO], ["POST", /^\/api\/despesas\/(\d+)\/pagamento$/, GESTAO],
     ["GET", /^\/api\/resultado$/, GESTAO], ["GET", /^\/api\/desempenho\/(rotas|clientes)$/, GESTAO],
     // as pessoas: só o dono (o que não está nesta lista também é só do dono)

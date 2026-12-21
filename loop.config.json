@@ -423,6 +423,8 @@
       ],
       "lista": [
         "/api/produtos",
+        "/api/produtos/crystal",
+        "/api/produtos/iaia",
         "/api/rotas",
         "/api/rotas/:id/dia",
         "/api/rotas/:id/carga",
@@ -435,6 +437,8 @@
         "/api/pendencias",
         "/api/pedidos/:id/recebimento",
         "/api/pedidos/:id/confirmar-pix",
+        "/api/pedidos/:id/pix-nao-caiu",
+        "/api/pedidos/:id/cancelar",
         "/api/despesas",
         "/api/despesas/:id/pagamento",
         "/api/resultado",

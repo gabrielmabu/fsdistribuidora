@@ -6,7 +6,7 @@
 //
 // Competência: a venda conta no dia do pedido (a data da viagem), a despesa no vencimento e o vale no dia dele, como
 // despesa variável da rota. Caixa: o dinheiro e o pix recebidos na hora (o pix "a confirmar" só quando confirmado),
-// os recebimentos depois (dinheiro, pix ou a confirmação do pix, na data em que chegaram), as despesas pagas (paga_em)
+// os recebimentos depois (dinheiro, pix ou a confirmação do pix, na data em que chegaram; o pix que não caiu não entra), as despesas pagas (paga_em)
 // e os vales (saíram do dinheiro da rota no dia). Filtro por rota: só as vendas, os vales e as despesas DELA; as da
 // empresa (aluguel, folha, compra de água) ficam só no total.
 (function (raiz) {
@@ -53,9 +53,9 @@
     // o caixa: o que entrou de fato e o que saiu (despesa paga e vale)
     const naHora = db.get(`SELECT COALESCE(SUM(p.recebido_centavos),0) AS t FROM pedidos p JOIN viagens v ON v.id = p.viagem_id
       WHERE v.data BETWEEN ? AND ?${rv} AND (p.forma = 'dinheiro' OR (p.forma = 'pix' AND p.situacao <> 'a_confirmar'
-        AND NOT EXISTS (SELECT 1 FROM recebimentos c WHERE c.pedido_id = p.id AND c.forma = 'pix_confirmado')))`, p).t;
+        AND NOT EXISTS (SELECT 1 FROM recebimentos c WHERE c.pedido_id = p.id AND c.forma IN ('pix_confirmado','pix_nao_caiu'))))`, p).t;
     const depois = db.get(`SELECT COALESCE(SUM(x.valor_centavos),0) AS t FROM recebimentos x JOIN pedidos p ON p.id = x.pedido_id
-      JOIN viagens v ON v.id = p.viagem_id WHERE x.data BETWEEN ? AND ?${rv}`, p).t;
+      JOIN viagens v ON v.id = p.viagem_id WHERE x.forma <> 'pix_nao_caiu' AND x.data BETWEEN ? AND ?${rv}`, p).t;
     const pagas = db.get(`SELECT COALESCE(SUM(valor_centavos),0) AS t FROM despesas WHERE paga_em BETWEEN ? AND ?${rotaId ? " AND rota_id = ?" : ""}`, p).t;
     r.caixa = { entrou: naHora + depois, recebido_na_hora: naHora, recebido_depois: depois, pago: pagas + vales,
       despesas_pagas: pagas, vales_pagos: vales, saldo: naHora + depois - pagas - vales };

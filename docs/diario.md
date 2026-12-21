@@ -3,6 +3,30 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-21 — O que faltava pra testar na rua: cancelar, pix que não caiu, preço da tabela, regras na planilha e sem sinal (Dev + Teste)
+
+- **Pedido do dono:** "pode fazer tudo que falta" (depois de rodar o configurar com as rotas e os preços das listas).
+- **Cancelar o pedido lançado errado:** na lista do dia, cada pedido tem "Lançou errado?", que explica e cancela
+  (os garrafões e o valor saem da conta do cliente; é só lançar de novo, certo). Só antes da conferência da volta,
+  com o caixa aberto e sem pagamento recebido depois no escritório; o motorista só cancela da rota dele.
+- **Pix que não caiu:** em "Quem cobrar", o pix a confirmar tem "O pix não caiu?": o pedido volta a ser fiado pelo
+  valor todo (um lançamento negativo de pix, com a frase do porquê). O caixa da rota e o dinheiro a entregar não
+  mudam; o que entrou no mês também não.
+- **Preço da tabela:** o dono muda em "Clientes e preços" → "Mudar o preço da tabela". Vale para quem não tem preço
+  combinado e só nos pedidos seguintes (o pedido guarda o valor do dia).
+- **Regras na planilha:** o `planilha/Codigo.gs` confere de novo, linha por linha, o que cada papel grava: o
+  motorista só a viagem, o pedido e o vale da rota dele (antes da volta conferida) e o cliente novo da rota; o
+  conferente só as viagens; o financeiro tudo menos pessoas, rotas e preços. O lote é conferido inteiro antes de
+  gravar a primeira linha.
+- **Sem sinal:** no modo planilha, o pedido feito sem internet fica guardado no aparelho (cartão "pedido guardado no
+  aparelho: não lance de novo") e sobe sozinho quando o sinal volta, com a data do dia em que foi feito. Se a
+  planilha recusar ao chegar (a volta já conferida, por exemplo), o motorista lê o porquê e descarta.
+- **Testes novos (falhavam antes):** "pedido cancelado devolve os garrafões na conta do cliente", "pedido não se
+  cancela depois da conferência da volta nem com pagamento recebido depois", "pix que não caiu volta a ser cobrado",
+  "preço novo vale só para os pedidos seguintes", "na planilha, motorista não grava pedido de outra rota"; no e2e,
+  "planilha: pedido feito sem rede chega depois", "planilha: o motorista cancela o pedido lançado errado", "o pix que
+  não caiu volta a ser cobrado" e "o dono muda o preço da tabela", tudo a 327px.
+
 ## 2026-12-17 18:10 — Entrada com o nome: senha padrão no escritório, motorista direto (Dev + Teste)
 
 - **Pedido do dono:** "pra facilitar vamos deixar dono, financeiro e conferente com senha padrão \"fs2027\", os

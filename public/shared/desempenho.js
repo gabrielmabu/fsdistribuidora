@@ -21,7 +21,7 @@
   const pctTexto = (p) => String(p).replace(".", ",") + "%";
   // o que o cliente ainda deve num pedido (o mesmo de public/shared/cobranca.js), olhando só o que foi pago até "ate"
   const SALDO = `p.total_centavos - p.recebido_centavos - (SELECT COALESCE(SUM(r.valor_centavos),0) FROM recebimentos r
-    WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix') AND r.data <= ?)`;
+    WHERE r.pedido_id = p.id AND r.forma IN ('dinheiro','pix','pix_nao_caiu') AND r.data <= ?)`;
 
   // o período: "de" e "ate" (ano-mês-dia); sem eles, os últimos 30 dias até hoje
   function periodo(q) {
