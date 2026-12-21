@@ -50,13 +50,13 @@
   }
 
   // o fechamento do caixa: dinheiro recebido − vales = o que o motorista entrega; o financeiro conta e vê a diferença.
-  // Só depois da volta conferida: antes disso ainda pode entrar pedido, e o caixa fechado mudaria por baixo.
+  // Não espera a carga nem a conferência da volta (decisão do dono: o financeiro segue com o fechamento "independente
+  // da quantidade de águas lançadas ou conferência, para não travar o processo"). A rota que não saiu fecha com o que
+  // tiver (normalmente zero). Fechado, o caixa não aceita mais pedido nem vale; a conferência do caminhão segue depois.
   function fecharCaixa(db, rotaId, c) {
     rotaOuRecusa(db, rotaId);
     const data = dataValida(c.data);
-    const v = viagemDoDia(db, Number(rotaId), data, false);
-    if (!v || !v.carga_conferida) throw new Recusa("Essa rota não saiu hoje: não há caixa pra fechar.", 409);
-    if (!v.conferida_em) throw new Recusa("A volta dessa rota ainda não foi conferida: o conferente confere o caminhão antes de o financeiro fechar o caixa.", 409);
+    const v = viagemDoDia(db, Number(rotaId), data, true);
     if (fechamentoDa(db, v.id)) throw new Recusa("O caixa dessa rota já foi fechado.", 409);
     if (c.contado === undefined || c.contado === null || c.contado === "") throw new Recusa("Informe quanto dinheiro foi contado, em reais.");
     const contado = Number(c.contado);

@@ -309,7 +309,12 @@ async function tarefaPedido(pagina, base, rotulo) {
   await pagina.selectOption("#cliente", { label: "Dona Lourdes" });
   await pagina.click('button[aria-label="Aumentar Crystal 20L"]');
   await pagina.click('button[aria-label="Aumentar Crystal 20L"]');
-  await pagina.click('button[aria-label="Aumentar Vazios Crystal"]');
+  // o vazio repete a entrega (2 cheias, 2 vazios); a Dona Lourdes só devolveu 1: o motorista diminui
+  conferir(`${rotulo}: os vazios repetem as cheias entregues`, (await pagina.inputValue("#c-vazios_crystal")) === "2" && (await pagina.inputValue("#c-vazios_iaia")) === "0");
+  await pagina.click('button[aria-label="Diminuir Vazios Crystal"]');
+  await pagina.click('button[aria-label="Aumentar Iaiá 20L"]');
+  await pagina.click('button[aria-label="Diminuir Iaiá 20L"]');
+  conferir(`${rotulo}: o vazio mudado à mão não volta a seguir as cheias`, (await pagina.inputValue("#c-vazios_crystal")) === "1" && (await pagina.inputValue("#c-vazios_iaia")) === "0");
   conferir(`${rotulo}: total do pedido aparece em reais`, (await pagina.textContent("#total")).includes("28,00"));
   await pagina.check('input[name=tipo][value=parcial]');
   conferir(`${rotulo}: pagamento parcial pede o valor pago`, await pagina.isVisible("#valor"));
@@ -366,10 +371,17 @@ async function tarefaPedido(pagina, base, rotulo) {
     // cliente novo já vem escolhido no pedido
     await pagina.getByRole("link", { name: "Cliente novo nesta rota" }).click();
     await pagina.fill("#nome", "Quitanda da Rosa");
+    await pagina.fill("#telefone", "(81) 98888-1234");
+    await pagina.fill("#preco-crystal", "13,00");
     await pagina.click('button[aria-label="Aumentar Crystal"]');
+    conferir("cliente novo do motorista sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
     await pagina.click("#form-cliente button[type=submit]");
     await pagina.waitForSelector("#form-pedido");
     conferir("cliente novo cadastrado já vem escolhido no pedido", (await pagina.$eval("#cliente", (s) => s.selectedOptions[0].textContent)) === "Quitanda da Rosa");
+    await pagina.fill("#c-crystal", "2");
+    await pagina.dispatchEvent("#c-crystal", "input");
+    conferir("o motorista cadastra o cliente já com o preço combinado", (await pagina.textContent("#preco-cliente")).replace(/\s+/g, " ").includes("Crystal R$ 13,00")
+      && (await pagina.textContent("#total")).includes("26,00"));
 
     // 2. conferente: carga da manhã numa rota sem carga, depois a volta
     await pagina.goto(base + "/#/conferente");
@@ -434,8 +446,14 @@ async function tarefaPedido(pagina, base, rotulo) {
     conferir("rota já fechada mostra a diferença na lista", /Rota 7[^]*Caixa fechado Faltando R\$ 20,00/.test(listaFin));
     await pagina.goto(base + "/#/financeiro/1");
     await pagina.waitForSelector("#f-esperado");
-    conferir("rota ainda na rua não fecha antes da conferência da volta", (await pagina.locator("#form-fechar").count()) === 0
-      && (await pagina.textContent("main")).includes("ainda não foi conferida"));
+    // decisão do dono: o financeiro fecha sem esperar a conferência; a tela só avisa
+    conferir("rota ainda na rua já pode fechar o caixa, com o aviso da conferência", (await pagina.locator("#form-fechar").count()) === 1
+      && (await pagina.textContent("#nota-fechar")).includes("ainda não foi conferida"));
+    const porCli = await pagina.locator(".por-cliente li").count();
+    conferir("o fechamento traz o resumo dos clientes com as águas, o valor e como pagou", porCli > 5
+      && /\d+ Crystal[^]*·[^]*(Dinheiro|Pix|Fiado)/.test((await pagina.textContent(".por-cliente li")).replace(/\s+/g, " "))
+      && (await pagina.textContent("#t-por-cliente")).includes(`(${porCli})`));
+    conferir("resumo dos clientes sem rolagem lateral a 327px", await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
     await pagina.goto(base + "/#/financeiro");
     await pagina.getByRole("link", { name: /Rota 6/ }).click();
     await pagina.waitForSelector("#form-fechar");

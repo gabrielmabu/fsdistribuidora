@@ -3,7 +3,7 @@
 // "fs2027", o motorista direto): a tela de entrada diz o que é no topo e tem "Entrar" como a ação principal sem
 // rolar; o motorista entra sem senha e cai direto na rota dele, não abre o caixa da empresa e sai; o dono entra com a
 // senha, cadastra uma pessoa e fica dentro pro resto do e2e. Chamado pelo test/e2e.js, no app de verdade e na demonstração.
-const QUEM = { dono: "1", motorista1: "4" };
+const QUEM = { dono: "1", financeiro: "2", motorista1: "4" };
 const SENHA = "fs2027";
 
 async function entrarCom(pagina, id, senha) {
@@ -57,6 +57,36 @@ module.exports = async function acesso(pagina, base, conferir, rotulo) {
   conferir(`${rotulo}: sair volta pra entrada`, await pagina.isHidden("#quem"));
   // o dono entra e vê os 4 papéis; cadastra uma conferente e fica dentro
   conferir(`${rotulo}: o aparelho lembra o último nome escolhido`, (await pagina.inputValue("#quem-entra")) === QUEM.motorista1);
+  // o financeiro cuida dos clientes (decisão do dono): cadastra com rota e preço, muda o cadastro, passa de rota e inativa
+  await entrarCom(pagina, QUEM.financeiro, SENHA);
+  await pagina.goto(base + "/#/financeiro");
+  await pagina.click("#ir-clientes-fin");
+  await pagina.waitForSelector(".cliente-novo summary");
+  conferir(`${rotulo}: o financeiro abre Clientes e preços, sem a tabela de preços do dono`, (await pagina.locator("#form-tabela").count()) === 0);
+  await pagina.locator(".cliente-novo summary").click();
+  await pagina.fill("#n-nome", "Mercearia Nova");
+  await pagina.fill("#n-tel", "(81) 97777-0000");
+  await pagina.selectOption("#n-rota", "2");
+  await pagina.fill("#n-pc", "12,50");
+  conferir(`${rotulo}: o cadastro do cliente cabe em 327px`, await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+  await pagina.click("#form-novo-cli button[type=submit]");
+  await pagina.waitForSelector("#aviso .sucesso");
+  conferir(`${rotulo}: o financeiro cadastra o cliente com a rota e o preço`, (await txt("#aviso")).includes("Mercearia Nova cadastrado: Rota 2")
+    && (await txt("#aviso")).includes("Crystal R$ 12,50") && (await txt(".clientes-lista")).includes("Mercearia Nova"));
+  let linha = pagina.locator(".cliente-linha", { hasText: "Mercearia Nova" });
+  await linha.locator("summary").click();
+  await linha.locator("input[name=endereco]").fill("Rua da Feira, 10");
+  await linha.locator("select[name=rota_id]").selectOption("3");
+  await linha.locator("button[type=submit]").click();
+  await pagina.waitForFunction(() => document.querySelector("#aviso").textContent.includes("Rota 3"));
+  conferir(`${rotulo}: o financeiro muda o cadastro e passa o cliente pra outra rota`, (await txt("#aviso")).includes("Mercearia Nova: Rota 3"));
+  linha = pagina.locator(".cliente-linha", { hasText: "Mercearia Nova" });
+  await linha.locator("summary").click();
+  await linha.locator(".alternar-ativo").click();
+  await pagina.waitForFunction(() => document.querySelector("#aviso").textContent.includes("inativado"));
+  conferir(`${rotulo}: o financeiro inativa o cliente e ele sai da lista`, (await pagina.locator(".cliente-linha", { hasText: "Mercearia Nova" }).count()) === 0
+    && (await txt("#c-rota")).includes("Inativos (1)") && await pagina.evaluate(() => document.documentElement.scrollWidth <= 327));
+  await pagina.click("#sair");
   await entrarCom(pagina, QUEM.dono, SENHA);
   await pagina.waitForSelector(".papel");
   await pagina.click("#ir-pessoas");

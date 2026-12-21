@@ -352,16 +352,51 @@ test("fechamento de caixa mostra a diferença entre o esperado e o contado", asy
   a.fechar();
 });
 
-test("o caixa só fecha depois da volta conferida", async () => {
+test("o caixa fecha sem esperar a conferência da volta, e a rota que não saiu fecha com zero", async () => {
+  // decisão do dono: o financeiro segue com o fechamento independente das águas lançadas ou da conferência
   const a = await subir();
-  const naRua = await a.chamar("POST", "/api/rotas/1/fechamento", { data: DATA, contado: 100 });
-  assert.equal(naRua.status, 409);
-  assert.match(naRua.corpo.erro, /A volta dessa rota ainda não foi conferida/);
+  const antes = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
+  assert.equal(antes.viagem.conferida_em, null);
+  const naRua = await a.chamar("POST", "/api/rotas/1/fechamento", { data: DATA, contado: antes.resumo.dinheiro_a_entregar_centavos });
+  assert.equal(naRua.status, 200, naRua.corpo.erro);
+  assert.equal(naRua.corpo.fechamento.diferenca_centavos, 0);
+  // fechado, não entra mais pedido; a conferência do caminhão ainda pode ser feita depois
+  const cliente = antes.clientes[0].id;
+  assert.equal((await a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id: cliente, crystal: 1, pagamento: { tipo: "total", forma: "dinheiro" } })).status, 409);
+  const conf = await a.chamar("POST", "/api/rotas/1/conferencia", { data: DATA, cheias_crystal: 222, cheias_iaia: 176, vazios_crystal: 172, vazios_iaia: 120 });
+  assert.equal(conf.status, 200, conf.corpo.erro);
+  // a Rota 3 não saiu (sem carga, sem pedido): fecha com zero e some da lista de espera
   const semCarga = await a.chamar("POST", "/api/rotas/3/fechamento", { data: DATA, contado: 0 });
-  assert.equal(semCarga.status, 409);
-  assert.match(semCarga.corpo.erro, /não saiu hoje/);
+  assert.equal(semCarga.status, 200, semCarga.corpo.erro);
+  assert.equal(semCarga.corpo.fechamento.diferenca_centavos, 0);
+  const rotas = (await a.chamar("GET", `/api/rotas?data=${DATA}`)).corpo.rotas;
+  assert.equal(rotas[0].etapa, "fechada");
+  assert.equal(rotas[2].etapa, "fechada");
+  a.fechar();
+});
+
+test("o fechamento traz o resumo por cliente: as águas de cada marca, o valor e como pagou", async () => {
+  const a = await subir();
   const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
-  assert.equal(dia.fechamento, null);
+  const c1 = dia.clientes[0].id, c2 = dia.clientes[1].id;
+  const pedir = (cliente_id, crystal, iaia, pagamento) => a.chamar("POST", "/api/rotas/1/pedidos", { data: DATA, cliente_id, crystal, iaia, pagamento });
+  await pedir(c1, 2, 0, { tipo: "total", forma: "dinheiro" });
+  await pedir(c1, 0, 1, { tipo: "fiado" });
+  await pedir(c2, 3, 0, { tipo: "total", forma: "pix" });
+  const r = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo.por_cliente;
+  const um = r.find((x) => x.cliente_id === c1), dois = r.find((x) => x.cliente_id === c2);
+  const p1 = dia.clientes[0].precos, p2 = dia.clientes[1].precos;
+  assert.ok(um.crystal >= 2 && um.iaia >= 1);
+  assert.match(um.pagamento, /Dinheiro/); assert.match(um.pagamento, /Fiado/);
+  assert.match(dois.pagamento, /Pix a confirmar/);
+  // o valor soma os pedidos do cliente no dia
+  const soDele = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo.pedidos.filter((p) => p.cliente_id === c1);
+  assert.equal(um.total_centavos, soDele.reduce((t, p) => t + p.total_centavos, 0));
+  assert.ok(soDele.some((p) => p.total_centavos === 2 * p1.crystal));
+  assert.ok(dois.total_centavos >= 3 * p2.crystal);
+  // a soma do resumo é o vendido no dia
+  const dia2 = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`)).corpo;
+  assert.equal(r.reduce((t, x) => t + x.total_centavos, 0), dia2.resumo.total_centavos);
   a.fechar();
 });
 

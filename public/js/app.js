@@ -291,6 +291,7 @@
         ${MARCAS.map((m) => contador(m.id, m.nome, 0, MAX.pedido, "garrafao")).join("")}
       </fieldset>
       <fieldset><legend>Garrafões vazios que subiram no caminhão</legend>
+        <p class="apoio" id="ajuda-vazios">Repete o que foi entregue: mude só se voltou diferente.</p>
         ${MARCAS.map((m) => contador("vazios_" + m.id, "Vazios " + m.nome.replace(" 20L", ""), 0, MAX.pedido, "garrafao")).join("")}
       </fieldset>
       <details class="troca" id="troca">
@@ -323,6 +324,14 @@
 
   function ligarPedido(d) {
     const form = $("#form-pedido");
+    // quase sempre volta um vazio pra cada cheia entregue: o vazio acompanha a entrega até o motorista mexer nele
+    MARCAS.forEach((m) => { form.elements["vazios_" + m.id].dataset.auto = "1"; });
+    form.addEventListener("input", (e) => {
+      const nome = e.target.name || "";
+      if (nome.startsWith("vazios_")) { e.target.dataset.auto = "0"; return; }
+      const vaz = form.elements["vazios_" + nome];
+      if (vaz && vaz.dataset.auto === "1") vaz.value = num(form, nome);
+    });
     // o preço de cada cliente (o combinado com ele ou o da tabela) vem junto da lista de clientes da rota
     const precoDe = () => { const c = d.clientes.find((x) => String(x.id) === form.elements.cliente_id.value); return c ? c.precos : null; };
     const atualizar = () => {
@@ -377,6 +386,15 @@
           <input id="nome" name="nome" required maxlength="80" autocomplete="off"></div>
         <div class="campo"><label for="endereco">Endereço</label>
           <input id="endereco" name="endereco" maxlength="160" autocomplete="off"></div>
+        <div class="campo"><label for="telefone">Telefone</label>
+          <input id="telefone" name="telefone" type="tel" inputmode="tel" maxlength="30" autocomplete="off"></div>
+        <fieldset><legend>Preço combinado com ele</legend>
+          <p class="apoio">Deixe vazio pra cobrar o preço da tabela. O financeiro confere depois.</p>
+          <div class="campo"><label for="preco-crystal">Crystal (R$)</label>
+            <input id="preco-crystal" name="preco_crystal" inputmode="decimal" autocomplete="off" placeholder="preço da tabela"></div>
+          <div class="campo"><label for="preco-iaia">Iaiá (R$)</label>
+            <input id="preco-iaia" name="preco_iaia" inputmode="decimal" autocomplete="off" placeholder="preço da tabela"></div>
+        </fieldset>
         <fieldset><legend>Garrafões que já estão com ele</legend>
           ${contador("comodato_crystal", "Crystal", 0, MAX.comodato)}${contador("comodato_iaia", "Iaiá", 0, MAX.comodato)}
         </fieldset>
@@ -389,7 +407,9 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
+        const pr = (v) => (String(v).trim() ? centavos(v) : null);
         const c = await api("POST", "api/clientes", { nome: form.elements.nome.value, endereco: form.elements.endereco.value, rota_id: rotaId,
+          telefone: form.elements.telefone.value, preco_crystal: pr(form.elements.preco_crystal.value), preco_iaia: pr(form.elements.preco_iaia.value),
           comodato_crystal: num(form, "comodato_crystal"), comodato_iaia: num(form, "comodato_iaia") });
         clienteEscolhido = c.id;
         location.hash = `#/motorista/${rotaId}`;

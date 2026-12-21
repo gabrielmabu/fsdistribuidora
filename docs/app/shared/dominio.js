@@ -64,6 +64,9 @@
     const colunas = TROCAS.map((col) => ["pedidos", col, "INTEGER NOT NULL DEFAULT 0"]);
     // o preço combinado com cada cliente (vazio: o preço da tabela de produtos)
     colunas.push(["clientes", "preco_crystal_centavos", "INTEGER"], ["clientes", "preco_iaia_centavos", "INTEGER"]);
+    // o cliente inativo (0) sai do pedido do motorista; o histórico e o que ele deve ficam. Vazio (NULL) é ativo: a
+    // planilha e as bases antigas não têm a coluna
+    colunas.push(["clientes", "ativo", "INTEGER"]);
     EXTENSOES.forEach((x) => (x.colunas || []).forEach((c) => colunas.push(c)));
     const tem = {};
     colunas.forEach(([tabela, col, tipo]) => {
@@ -230,6 +233,7 @@
     const data = dataValida(c.data);
     const cliente = db.get("SELECT * FROM clientes WHERE id = ?", [Number(c.cliente_id)]);
     if (!cliente) throw new Recusa("Escolha o cliente do pedido.");
+    if (cliente.ativo === 0) throw new Recusa(`${cliente.nome} está inativo: o dono ou o financeiro reativa em Clientes e preços.`);
     if (cliente.rota_id !== Number(rotaId)) throw new Recusa("Esse cliente é de outra rota.");
     const q = {
       crystal: inteiro(c.crystal, "Crystal cheias", MAX_PEDIDO), iaia: inteiro(c.iaia, "Iaiá cheias", MAX_PEDIDO),
@@ -388,15 +392,36 @@
     return diaDaRota(db, rotaId, data);
   }
 
+  // o resumo do caixa por cliente, pro fechamento: quanto de cada marca, o valor e como pagou (em palavras)
+  const reaisTxt = (c) => "R$ " + (c / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  function comoPagou(p) {
+    if (p.forma === "sem_cobranca") return "Sem cobrança";
+    if (p.forma === "fiado") return "Fiado";
+    const forma = p.forma === "pix" ? "Pix" : "Dinheiro";
+    if (p.situacao === "parcial") return `${forma} ${reaisTxt(p.recebido_centavos)} + fiado ${reaisTxt(p.total_centavos - p.recebido_centavos)}`;
+    return p.situacao === "a_confirmar" ? "Pix a confirmar" : forma;
+  }
+  function porCliente(pedidos) {
+    const m = new Map();
+    pedidos.slice().reverse().forEach((p) => {
+      const c = m.get(p.cliente_id) || { cliente_id: p.cliente_id, cliente: p.cliente, crystal: 0, iaia: 0, total_centavos: 0, pagamento: [] };
+      c.crystal += p.crystal; c.iaia += p.iaia; c.total_centavos += p.total_centavos;
+      const como = comoPagou(p);
+      if (!c.pagamento.includes(como)) c.pagamento.push(como);
+      m.set(p.cliente_id, c);
+    });
+    return [...m.values()].map((c) => Object.assign(c, { pagamento: c.pagamento.join(" e ") }));
+  }
+
   function diaDaRota(db, rotaId, dataPedida) {
     const rota = rotaOuRecusa(db, rotaId);
     const data = dataValida(dataPedida);
     const v = viagemDoDia(db, rota.id, data, false);
     const tabela = precos(db);
-    const clientes = db.all("SELECT id, nome, endereco, preco_crystal_centavos, preco_iaia_centavos FROM clientes WHERE rota_id = ? ORDER BY nome", [rota.id])
+    const clientes = db.all("SELECT id, nome, endereco, preco_crystal_centavos, preco_iaia_centavos FROM clientes WHERE rota_id = ? AND COALESCE(ativo, 1) = 1 ORDER BY nome", [rota.id])
       .map((c) => ({ id: c.id, nome: c.nome, endereco: c.endereco,
         precos: { crystal: c.preco_crystal_centavos != null ? c.preco_crystal_centavos : tabela.crystal, iaia: c.preco_iaia_centavos != null ? c.preco_iaia_centavos : tabela.iaia } }));
-    if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, confronto: null, fechamento: null };
+    if (!v) return { rota, data, viagem: null, pedidos: [], vales: [], clientes, resumo: null, por_cliente: [], confronto: null, fechamento: null };
     const pedidos = db.all(`SELECT p.*, c.nome AS cliente, ${QUEM_NOME("p.quem_id")} AS quem FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
       WHERE p.viagem_id = ? ORDER BY p.id DESC`, [v.id]);
     const s = somaVendas(db, v.id);
@@ -410,7 +435,8 @@
     });
     const f = fechamentoDa(db, v.id);
     const viagem = Object.assign({}, v, { carga_quem: nomeDe(db, v.carga_quem_id), conferida_quem: nomeDe(db, v.conferida_quem_id) });
-    return { rota, data, viagem, pedidos, vales, clientes, resumo, confronto: confronto(v, s), fechamento: f && Object.assign({}, f, { quem: nomeDe(db, f.quem_id) }) };
+    return { rota, data, viagem, pedidos, vales, clientes, resumo, por_cliente: porCliente(pedidos), confronto: confronto(v, s),
+      fechamento: f && Object.assign({}, f, { quem: nomeDe(db, f.quem_id) }) };
   }
 
   function listarRotas(db, dataPedida) {
@@ -419,7 +445,7 @@
       const v = viagemDoDia(db, r.id, data, false);
       const s = v ? somaVendas(db, v.id) : null;
       const f = v ? fechamentoDa(db, v.id) : null;
-      const etapa = !v || !v.carga_conferida ? "sem_carga" : f ? "fechada" : v.conferida_em ? "conferida" : "na_rua";
+      const etapa = f ? "fechada" : !v || !v.carga_conferida ? "sem_carga" : v.conferida_em ? "conferida" : "na_rua";
       const vales = v ? db.get("SELECT COALESCE(SUM(valor_centavos),0) AS t FROM vales WHERE viagem_id = ?", [v.id]).t : 0;
       return Object.assign({}, r, { data, etapa, pedidos: s ? s.pedidos : 0, vendido_centavos: s ? s.total_centavos : 0,
         a_entregar_centavos: s ? s.dinheiro_centavos - vales : -vales, diferenca_centavos: f ? f.diferenca_centavos : null });
@@ -439,18 +465,6 @@
     return { produto: db.get("SELECT * FROM produtos WHERE id = ?", [p.id]) };
   }
 
-  function novoCliente(db, c) {
-    const nome = String(c.nome || "").trim();
-    if (nome.length < 2) throw new Recusa("Escreva o nome do cliente (pelo menos 2 letras).");
-    if (nome.length > 80) throw new Recusa("O nome do cliente passou de 80 letras: abrevie.");
-    rotaOuRecusa(db, c.rota_id);
-    db.run("INSERT INTO clientes (nome, rota_id, endereco, telefone, comodato_inicial_crystal, comodato_inicial_iaia, quem_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      [nome, Number(c.rota_id), String(c.endereco || "").trim().slice(0, 160), String(c.telefone || "").trim().slice(0, 30),
-        inteiro(c.comodato_crystal, "Garrafões Crystal com o cliente", MAX_COMODATO), inteiro(c.comodato_iaia, "Garrafões Iaiá com o cliente", MAX_COMODATO), autor()]);
-    const id = db.get("SELECT MAX(id) AS id FROM clientes").id;
-    return contaDoCliente(db, id);
-  }
-
   // ── a API ──────────────────────────────────────────────────────────────────────────
   // um módulo de fora (public/shared/caixa.js, cobranca.js, despesas.js…) acrescenta as tabelas, as rotas e o que semeia: o mesmo nos dois lados
   const EXTENSOES = [];
@@ -464,7 +478,6 @@
     ["POST", /^\/api\/rotas\/(\d+)\/conferencia$/, (db, m, q, c) => conferirVolta(db, Number(m[1]), c)],
     ["POST", /^\/api\/pedidos\/(\d+)\/cancelar$/, (db, m) => cancelarPedido(db, m[1])],
     ["GET", /^\/api\/clientes\/(\d+)$/, (db, m) => contaDoCliente(db, m[1])],
-    ["POST", /^\/api\/clientes$/, (db, m, q, c) => novoCliente(db, c), 201],
   ];
 
   // sessao: { pessoa_id } de quem entrou (o servidor acha pelo token; a demonstração e a planilha guardam no

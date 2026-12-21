@@ -125,3 +125,59 @@ test("preço novo vale só para os pedidos seguintes", async () => {
   assert.equal(dia.pedidos.find((x) => x.id === velho.id).total_centavos, 3 * 1400 + 1200);
   a.fechar();
 });
+
+test("o motorista cadastra o cliente novo da rota dele já com o preço; o financeiro muda o cadastro e a rota", async () => {
+  const a = await subir();
+  const mot = await a.entrar(ID.motorista1), fin = await a.entrar(ID.financeiro);
+  const novo = await a.chamar("POST", "/api/clientes", { nome: "Quitanda da Rosa", rota_id: 1, telefone: "(81) 98888-1234", preco_crystal: 1300, preco_iaia: null }, mot);
+  assert.equal(novo.status, 201, JSON.stringify(novo.corpo));
+  assert.equal(novo.corpo.precos.crystal, 1300);
+  assert.equal(novo.corpo.telefone, "(81) 98888-1234");
+  // o preço vai pro pedido
+  const p = await a.chamar("POST", "/api/rotas/1/pedidos", pedido(novo.corpo.id, { crystal: 2, iaia: 0 }), mot);
+  assert.equal(p.corpo.pedido.total_centavos, 2600);
+  // preço inválido: frase inteira; e o motorista não cadastra em outra rota
+  assert.match((await a.chamar("POST", "/api/clientes", { nome: "Bar X", rota_id: 1, preco_crystal: -5 }, mot)).corpo.erro, /maior que zero/);
+  assert.equal((await a.chamar("POST", "/api/clientes", { nome: "Bar X", rota_id: 2, preco_crystal: 1300 }, mot)).status, 403);
+  // o financeiro cadastra (até sem rota) e muda o cadastro: nome, telefone, rota e preço
+  const semRota = await a.chamar("POST", "/api/clientes", { nome: "Mercearia Nova", preco_iaia: 900 }, fin);
+  assert.equal(semRota.status, 201, JSON.stringify(semRota.corpo));
+  assert.equal(semRota.corpo.rota_id, null);
+  const m = await a.chamar("POST", `/api/clientes/${novo.corpo.id}`, { nome: "Quitanda da Rosa Lima", telefone: "(81) 3333-0000", rota_id: 3, preco_crystal: 1250 }, fin);
+  assert.equal(m.status, 200, JSON.stringify(m.corpo));
+  assert.equal(m.corpo.nome, "Quitanda da Rosa Lima");
+  assert.equal(m.corpo.rota_id, 3);
+  assert.equal(m.corpo.precos.crystal, 1250);
+  // o motorista não muda o cadastro
+  assert.equal((await a.chamar("POST", `/api/clientes/${novo.corpo.id}`, { preco_crystal: 100 }, mot)).status, 403);
+  a.fechar();
+});
+
+test("cliente inativo sai do pedido do motorista e fica com o histórico; reativado, volta", async () => {
+  const a = await subir();
+  const fin = await a.entrar(ID.financeiro), mot = await a.entrar(ID.motorista1);
+  const dia = (await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`, null, mot)).corpo;
+  const c = dia.clientes[0];
+  const deve = (await a.chamar("GET", `/api/clientes/${c.id}`, null, fin)).corpo;
+  const total = (await a.chamar("GET", "/api/clientes", null, fin)).corpo.total;
+  const r = await a.chamar("POST", `/api/clientes/${c.id}`, { ativo: 0 }, fin);
+  assert.equal(r.status, 200, JSON.stringify(r.corpo));
+  assert.ok(!(await a.chamar("GET", `/api/rotas/1/dia?data=${DATA}`, null, mot)).corpo.clientes.some((x) => x.id === c.id));
+  const p = await a.chamar("POST", "/api/rotas/1/pedidos", pedido(c.id), mot);
+  assert.equal(p.status, 400);
+  assert.match(p.corpo.erro, /está inativo: o dono ou o financeiro reativa em Clientes e preços/);
+  // sai da lista do dia a dia e fica no filtro "Inativos", com o histórico e o que deve
+  const l = (await a.chamar("GET", "/api/clientes", null, fin)).corpo;
+  assert.equal(l.total, total - 1);
+  assert.equal(l.inativos, 1);
+  assert.deepEqual((await a.chamar("GET", "/api/clientes?rota=inativos", null, fin)).corpo.clientes.map((x) => x.id), [c.id]);
+  const depois = (await a.chamar("GET", `/api/clientes/${c.id}`, null, fin)).corpo;
+  assert.equal(depois.devendo_centavos, deve.devendo_centavos);
+  assert.equal(depois.extrato.length, deve.extrato.length);
+  // o motorista não inativa
+  assert.equal((await a.chamar("POST", `/api/clientes/${c.id}`, { ativo: 1 }, mot)).status, 403);
+  // reativado, volta pro pedido
+  await a.chamar("POST", `/api/clientes/${c.id}`, { ativo: 1 }, fin);
+  assert.equal((await a.chamar("POST", "/api/rotas/1/pedidos", pedido(c.id), mot)).status, 201);
+  a.fechar();
+});

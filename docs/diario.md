@@ -3,6 +3,25 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-21 — Correções do dono depois do primeiro uso (Dev + Teste)
+
+- **Pedido do dono:** "Essa rota não saiu hoje (o financeiro deve seguir com o fechamento independente da quantidade de
+  águas lançadas ou conferencia para não travar o processo)"; "No fechamento do caixa de cada rota deve ter um resumo
+  dos clientes com qtde de cada produto, valor da compra e forma de pagamento"; "Gerenciamento de clientes e preços,
+  transferência de rota e cadastro deve ser atributo também do financeiro"; "Motorista cadastra o cliente também com o
+  preço, financeiro pode editar o cadastro"; "na maioria das vezes o retorno do garrafão é igual a entrega, então repete
+  automático e deixa disponível para alteração"; e "tem que dar para inativar os clientes também".
+- **Regra que mudou por decisão do dono:** o teste "o caixa só fecha depois da volta conferida" saiu e entrou "o caixa
+  fecha sem esperar a conferência da volta, e a rota que não saiu fecha com zero" (fechado, não entra mais pedido; a
+  conferência do caminhão ainda pode ser feita). No e2e, "rota ainda na rua não fecha" virou "rota ainda na rua já pode
+  fechar o caixa, com o aviso da conferência". No pedido da Dona Lourdes do e2e, o vazio agora vem 2 (igual às cheias)
+  e o motorista diminui pra 1.
+- **Entrou:** resumo "Clientes do dia" no caixa de cada rota; "Clientes e preços" no menu do financeiro com "Cadastrar
+  cliente novo" (nome, endereço, telefone, rota, preços) e "Cadastro, rota e preço" em cada cliente; "Inativar" e
+  "Reativar" (o inativo some do pedido do motorista e da lista; fica no filtro "Inativos", com o histórico e o que
+  deve); o cliente novo do motorista com telefone e preço combinado; os vazios acompanham as cheias até o motorista
+  mexer. Coluna nova `clientes.ativo` (vazio = ativo, pra planilha e bases antigas).
+
 ## 2026-12-21 — O site abre ligado direto na planilha (Dev)
 
 - **Pedido do dono:** "ainda ta pedindo endereço da planilha aqui no meu celular tira isso" e, avisado de que sem

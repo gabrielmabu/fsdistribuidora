@@ -28,6 +28,8 @@ cadastro ou decisão do dono — a linha diz o quê).
 
 - [x] (2026-12-17, commit "Entrada com o nome: senha padrão no escritório, motorista direto") Entrada mais simples (pedido do dono, `produto.decidido_pelo_dono.senha`): cada pessoa escolhe o nome na entrada; dono, financeiro e conferente com a senha padrão "fs2027", o motorista entra direto, sem senha. Some o PIN de cada pessoa. Prova: teste "dono, financeiro e conferente entram com a senha padrão; o motorista entra direto, sem senha".
 
+- [x] (2026-12-21, commit "Correções do dono: fechamento sem conferência, resumo por cliente, clientes pelo financeiro, inativar e vazios automáticos") Correções do dono depois do primeiro uso: o financeiro fecha o caixa sem esperar a carga nem a conferência (a rota que não saiu fecha com zero); o fechamento mostra o resumo dos clientes (águas de cada marca, valor, forma de pagamento); o financeiro cadastra, edita, passa de rota e inativa o cliente; o motorista cadastra o cliente com o preço; os vazios repetem a entrega. Prova: testes "o caixa fecha sem esperar a conferência da volta, e a rota que não saiu fecha com zero", "o fechamento traz o resumo por cliente…", "o motorista cadastra o cliente novo da rota dele já com o preço…", "cliente inativo sai do pedido do motorista…" e no e2e "os vazios repetem as cheias entregues".
+
 ## Prioridade média
 
 - [!] (produto, decisão do dono) As bases antigas não dizem a rota de cada cliente: o dono põe os 247 clientes nas rotas em "Clientes e preços" e confere os 6 preços que parecem fora do comum (a lista ficou com o dono, fora do repositório: nome de cliente não vai pro GitHub). Serve: tarefa 1.

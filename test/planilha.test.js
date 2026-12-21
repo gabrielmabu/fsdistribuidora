@@ -78,7 +78,7 @@ test("gravar com a versão velha dá conflito; o desde traz o que o outro gravou
   assert.equal(p.linhas("clientes")[0].nome, "Ailton");
   const d = p.chamar({ acao: "desde", token: dono.token, versao: v0 });
   assert.deepEqual(d.mudancas, [{ tabela: "clientes", id: 1, linha: { id: "1", nome: "Ailton", rota_id: "1", endereco: "", telefone: "", comodato_inicial_crystal: "",
-    comodato_inicial_iaia: "", preco_crystal_centavos: "", preco_iaia_centavos: "" } }]);
+    comodato_inicial_iaia: "", preco_crystal_centavos: "", preco_iaia_centavos: "", ativo: "" } }]);
   // atualiza a linha (não duplica) e cria coluna nova quando o app tem uma
   p.chamar({ acao: "gravar", token: dono.token, base: d.versao, mudancas: [{ tabela: "clientes", id: 1, linha: { nome: "Ailton Silva", quem_id: 1 } }] });
   assert.equal(p.linhas("clientes").length, 1);

@@ -65,7 +65,7 @@ function configurar() {
   var CABECALHOS = {
     produtos: ["id", "nome", "preco_centavos"],
     rotas: ["id", "nome", "placa", "motorista"],
-    clientes: ["id", "nome", "rota_id", "endereco", "telefone", "comodato_inicial_crystal", "comodato_inicial_iaia", "preco_crystal_centavos", "preco_iaia_centavos"],
+    clientes: ["id", "nome", "rota_id", "endereco", "telefone", "comodato_inicial_crystal", "comodato_inicial_iaia", "preco_crystal_centavos", "preco_iaia_centavos", "ativo"],
     pessoas: ["id", "nome", "papel", "rota_id", "pin_hash", "ativo", "criado_em"],
   };
   TABELAS.concat(["_log"]).forEach(function (t) {

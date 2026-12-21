@@ -374,3 +374,9 @@ input[type=file]::file-selector-button { min-height: 44px; margin-right: .75rem;
 .guardados p { margin: 0 0 .5rem; }
 .guardados ul { margin: 0 0 .5rem; padding-left: 1.25rem; }
 .guardados .recusado { border-top: 1px solid var(--borda); padding-top: .5rem; }
+
+/* o resumo dos clientes no fechamento do caixa: nome e valor numa linha, as águas e como pagou embaixo */
+.lista.por-cliente > li > div { grid-template-columns: 1fr auto; column-gap: .5rem; }
+.lista.por-cliente > li > div > .nome { grid-column: 1; }
+.lista.por-cliente > li > div > .valor { grid-column: 2; }
+.lista.por-cliente > li > div > span:not(.valor) { grid-column: 1 / -1; }

@@ -15,16 +15,18 @@
     const prontas = rotas.filter((r) => r.etapa === "conferida").length;
     const fechadas = rotas.filter((r) => r.etapa === "fechada").length;
     const aEntregar = rotas.filter((r) => r.etapa !== "sem_carga").reduce((t, r) => t + r.a_entregar_centavos, 0);
-    const ACAO = { sem_carga: "Ver", na_rua: "Ver", conferida: "Fechar caixa", fechada: "Ver" };
+    // o financeiro fecha qualquer rota, conferida ou não (decisão do dono: o fechamento não trava no conferente)
+    const ACAO = { sem_carga: "Fechar caixa", na_rua: "Fechar caixa", conferida: "Fechar caixa", fechada: "Ver" };
     fs.conteudo.innerHTML = `
-      ${fs.cabecalho("Caixa das rotas de hoje", prontas ? `${prontas} rota${prontas > 1 ? "s" : ""} com a volta conferida esperando o fechamento.` : "Nenhuma rota esperando o fechamento agora.")}
+      ${fs.cabecalho("Caixa das rotas de hoje", rotas.length - fechadas ? `${rotas.length - fechadas} rota${rotas.length - fechadas > 1 ? "s" : ""} com o caixa aberto${prontas ? ` (${prontas} com a volta conferida)` : ""}.` : "Todas as rotas de hoje estão com o caixa fechado.")}
+      <p><a class="botao" id="ir-clientes-fin" href="#/clientes">${fs.ic("cliente")}Clientes e preços</a></p>
       <p><a class="botao" id="ir-pendencias" href="#/financeiro/pendencias">${fs.ic("relogio")}Pendências a receber de todas as rotas</a></p>
       <nav class="atalhos" aria-label="Outras telas do financeiro"><a class="botao pequeno" id="ir-dre" href="#/financeiro/dre">${fs.ic("resultado")}DRE do mês</a>
         <a class="botao pequeno" id="ir-despesas" href="#/financeiro/despesas">${fs.ic("recibo")}Despesas a pagar</a>
         <a class="botao pequeno" id="ir-desempenho" href="#/financeiro/desempenho">${fs.ic("resultado")}Desempenho</a></nav>
       <section class="faixa" aria-label="Caixa do dia" id="faixa-caixa">
         <p class="faixa-total"><span>${fs.ic("dinheiro")}A entregar hoje</span> <strong>${fs.reais(aEntregar)}</strong></p>
-        <p>${prontas} esperando o fechamento · ${fechadas} fechada${fechadas === 1 ? "" : "s"}</p>
+        <p>${rotas.length - fechadas} com o caixa aberto · ${fechadas} fechada${fechadas === 1 ? "" : "s"}</p>
       </section>
       <ul class="lista rotas com-ic com-valor com-acao fin">${rotas.map((r) => {
         const d = r.etapa === "fechada" ? diferenca(fs, r.diferenca_centavos) : null;
@@ -45,9 +47,12 @@
     const r = d.resumo, v = d.viagem, f = d.fechamento;
     let corpo;
     if (f) corpo = telaFechada(fs, f, d.rota.motorista);
-    else if (!v || !v.carga_conferida) corpo = `<p class="cartao aviso">Essa rota não saiu hoje: não há caixa pra fechar.</p>`;
-    else if (!v.conferida_em) corpo = `<p class="cartao aviso">A volta desta rota ainda não foi conferida. O caixa fecha depois que o conferente contar o caminhão: até lá ainda pode entrar pedido. <a href="#/conferente/${d.rota.id}">Ir à conferência</a></p>`;
-    else corpo = formFechar(fs, r);
+    else {
+      // fecha conferida ou não: o aviso só diz o que muda (depois de fechado, não entra mais pedido nem vale)
+      const nota = !d.pedidos.length && !d.vales.length ? `<p class="cartao aviso" id="nota-fechar">Essa rota não lançou nada hoje. Se não saiu, feche com R$ 0,00.</p>`
+        : v && !v.conferida_em ? `<p class="cartao aviso" id="nota-fechar">A volta desta rota ainda não foi conferida. Dá pra fechar o caixa agora: a conferência do caminhão fica pra depois, e a rota não aceita mais pedido nem vale.</p>` : "";
+      corpo = nota + formFechar(fs, r || { dinheiro_a_entregar_centavos: 0 });
+    }
     fs.conteudo.innerHTML = `
       ${fs.cabecalho(`Caixa da ${fs.esc(d.rota.nome)}`, `${fs.esc(d.rota.motorista)} · placa ${fs.esc(v ? v.placa : d.rota.placa)} · ${fs.dataBR(d.data)}`)}
       ${f ? corpo : ""}
@@ -60,6 +65,7 @@
       </section>
       <div id="aviso" role="status" tabindex="-1">${aviso || ""}</div>
       ${f ? "" : corpo}
+      ${resumoClientes(fs, d.por_cliente || [])}
       <section aria-labelledby="t-vales-f">
         <h2 id="t-vales-f">${fs.ic("recibo")}Vales do motorista</h2>
         ${d.vales.length ? `<ul class="lista vales">${d.vales.map(fs.linhaVale).join("")}</ul>` : fs.vazio("Nenhum vale lançado hoje.")}
@@ -67,6 +73,21 @@
       <p><a class="botao" href="#/financeiro">Outras rotas</a></p>`;
     const form = fs.$("#form-fechar");
     if (form) ligarFechar(fs, d, form);
+  }
+
+  // o resumo dos clientes do dia: quanto de cada marca, o valor e como pagou (o financeiro confere o caixa por ele)
+  function resumoClientes(fs, l) {
+    const qtd = (x) => [x.crystal && `${x.crystal} Crystal`, x.iaia && `${x.iaia} Iaiá`].filter(Boolean).join(" + ") || "Só vazios";
+    const soma = (k) => l.reduce((t, x) => t + x[k], 0);
+    return `<section aria-labelledby="t-por-cliente">
+      <h2 id="t-por-cliente">${fs.ic("cliente")}Clientes do dia${l.length ? ` (${l.length})` : ""}</h2>
+      ${l.length ? `<p class="apoio" id="total-por-cliente">${qtd({ crystal: soma("crystal"), iaia: soma("iaia") })} · vendido ${fs.reais(soma("total_centavos"))}</p>
+      <ul class="lista com-valor por-cliente">${l.map((x) => `<li><div>
+        <strong class="nome">${fs.esc(x.cliente)}</strong>
+        <span class="valor">${fs.reais(x.total_centavos)}</span>
+        <span>${qtd(x)} · ${fs.esc(x.pagamento)}</span>
+      </div></li>`).join("")}</ul>` : fs.vazio("Nenhum pedido lançado hoje nesta rota.")}
+    </section>`;
   }
 
   function telaFechada(fs, f, motorista) {
