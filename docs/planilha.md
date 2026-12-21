@@ -46,9 +46,11 @@ bases antigas: **"F.S. Distribuidora — banco do sistema"**.
 - A aba `_log` guarda cada gravação (quem e quando). Não apague.
 - Os preços estão em **centavos** (760 = R$ 7,60). O preço do cliente vazio usa o da aba `produtos`.
 - A aba `historico_vendas` é só consulta (maio a julho de 2026, das bases antigas); o app não mexe nela.
-- O endereço do app da planilha funciona como a chave de verdade: mande só pra equipe. Como o motorista entra sem
-  senha e a senha fs2027 está no código público do GitHub, quem tiver esse endereço consegue entrar. Se ele vazar,
-  faça uma implantação nova (endereço novo) e mande o link novo pra equipe.
+- **Risco aceito pelo dono (21/12):** o site já abre ligado à planilha (o endereço está em `planilha/endereco.txt` e
+  vai pro `docs/sistema/js/modo.js`). Como o código é público, o motorista entra sem senha e a senha fs2027 também
+  está no código, qualquer pessoa que olhar o repositório consegue entrar. Pra fechar isso sem pedir link: tirar a
+  senha do código (guardada só na planilha) e o dono aprovar cada celular novo de motorista. Endereço novo da
+  planilha: troque o `planilha/endereco.txt` e rode `npm run sistema`.
 - Mudou o `Codigo.gs` no GitHub? Cole de novo no editor e faça **Implantar › Gerenciar implantações › editar ›
   Versão: nova versão** (o endereço continua o mesmo).
 - A demonstração com dados de exemplo continua em **/app/**: ela não mexe na planilha.

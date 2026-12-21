@@ -27,3 +27,6 @@ Este projeto é desenvolvido por um **time de agentes em loop** (a pasta `loop/`
 (cada erro deixa rastro aqui, numerado)
 
 1. **A demonstração não pode crescer com o calendário.** O histórico da DRE ia do dia 1º do mês anterior até hoje: a cada dia a demo ganhava pedidos e o caso congelado `pedido-com-vazios` ficava vermelho sozinho, sem mexer no código. Semente da demo é sempre do mesmo tamanho, seja que dia for (teste "a demonstração tem o mesmo tamanho em qualquer dia").
+2. **Verificar num cano esconde o vermelho.** `node loop/cli.js verificar | grep … && git push` foi pra `main` com o e2e
+   vermelho: quem dá o código de saída é o `grep`, não o verificar. Rode o verificar sozinho (ou com `set -o pipefail`)
+   e só depois commit e push.

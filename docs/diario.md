@@ -3,6 +3,19 @@
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
 
+## 2026-12-21 — O site abre ligado direto na planilha (Dev)
+
+- **Pedido do dono:** "ainda ta pedindo endereço da planilha aqui no meu celular tira isso" e, avisado de que sem
+  criptografia de verdade fica inseguro, "segue inseguro mesmo mas faz oq eu pedi".
+- **Entrou:** `planilha/endereco.txt` com o endereço; `npm run sistema` grava em `docs/sistema/js/modo.js`. Celular
+  novo vai direto pra escolha do nome. Teste novo (falhava antes): "o sistema publicado já abre ligado à planilha, sem
+  pedir o endereço no celular". O e2e da planilha continua conferindo a tela de ligar (monta o site sem endereço).
+- **Achado:** o `docs/sistema` e o `docs/app` estavam montados desde 17/12, sem o cancelar, o pix que não caiu, o
+  preço da tabela e o sem sinal. Remontados.
+- **Erro meu:** um push foi pra `main` com o e2e vermelho (o verificar passou por um `grep`, que devolveu 0). Era o
+  teste de cancelar no e2e da planilha conferindo antes do cancelamento chegar; consertado (espera a frase "foi
+  cancelado") e rodado 3 vezes verde. Armadilha 2 no CLAUDE.md.
+
 ## 2026-12-21 — O que faltava pra testar na rua: cancelar, pix que não caiu, preço da tabela, regras na planilha e sem sinal (Dev + Teste)
 
 - **Pedido do dono:** "pode fazer tudo que falta" (depois de rodar o configurar com as rotas e os preços das listas).

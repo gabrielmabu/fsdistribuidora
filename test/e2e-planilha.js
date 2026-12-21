@@ -12,7 +12,7 @@ const { criarPlanilha, servir } = require("./planilha-falsa.js");
 
 module.exports = async function planilha(navegador, ouvir, conferir) {
   const pasta = path.join(__dirname, "..", "sistema-e2e");
-  execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "sistema.js")], { env: { ...process.env, SISTEMA_SAIDA: pasta } });
+  execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "sistema.js")], { env: { ...process.env, SISTEMA_SAIDA: pasta, SISTEMA_PLANILHA_URL: "" } });
   const p = criarPlanilha();
   p.configurar();
   // dois clientes migrados das bases antigas: sem rota, com o preço combinado
@@ -133,7 +133,8 @@ module.exports = async function planilha(navegador, ouvir, conferir) {
     // o lançado errado: o motorista cancela antes da conferência, e a planilha apaga a linha
     await mot.locator(".pedidos li", { hasText: "R$ 15,20" }).locator(".cancelar summary").click();
     await mot.locator(".pedidos li", { hasText: "R$ 15,20" }).locator(".cancelar-pedido").click();
-    await mot.waitForSelector("#aviso .sucesso");
+    // o aviso de "o sinal voltou" ainda está na tela: espera o do cancelamento
+    await mot.waitForFunction(() => document.querySelector("#aviso").textContent.includes("foi cancelado"));
     conferir("planilha: o motorista cancela o pedido lançado errado", p.linhas("pedidos").length === 1 && (await txt(mot, "#aviso")).includes("foi cancelado"));
     conferir("planilha: sem rolagem lateral a 327px", await mot.evaluate(() => document.documentElement.scrollWidth <= 327));
     conferir("planilha: nenhum erro de JavaScript nos dois celulares", !dono.erros.length && !mot.erros.length);

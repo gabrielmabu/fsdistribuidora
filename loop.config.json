@@ -30,6 +30,7 @@
       "estoque": "Como assim estoque do depósito? Esse app é só entrega com caminhão, carrega e entrega tudo no mesmo dia",
       "senha": "pra facilitar vamos deixar dono, financeiro e conferente com senha padrão \"fs2027\", os demais (os motoristas), pode deixar entrando direto sem senha",
       "gas": "o ramo é venda de água e gás / Só água por agora",
+      "planilha": "(21/12) o site abre ligado direto na planilha da F.S., sem pedir o link em cada celular: \"se não consegue criptografar segue inseguro mesmo mas faz oq eu pedi\" (o endereço fica no código público; avisado do risco)",
       "preco": "o preço não baixa, só aumenta, se tiver um recente mais barato, considerar o mais caro / (18/12, com as listas de cada motorista) vale o preço da lista, pode baixar"
     }
   },
